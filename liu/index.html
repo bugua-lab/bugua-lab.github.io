@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUBJECT_01 — ASCII Exhibition</title>
+  <style>
+    :root {
+      --bg: #0c0d0c;
+      --fg: #c8ccc8;
+      --muted: #5a625e;
+      --accent: #5ba88b;
+      --panel: rgba(16, 20, 18, 0.92);
+      --border: rgba(91, 168, 139, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: "SF Mono", "JetBrains Mono", "Fira Code", Consolas, monospace;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+      position: relative;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    #ascii-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    #hud-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hud-frame {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(44vw, 540px);
+      height: min(56vh, 520px);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .corner {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.78;
+    }
+    .tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+    .tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+    .bl { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+    .br { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+    .subject-tag {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .zoom-tag {
+      position: absolute;
+      top: -20px;
+      right: 0;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+    }
+
+    .center-cross {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .center-cross::before,
+    .center-cross::after {
+      content: "";
+      position: absolute;
+      background: var(--accent);
+    }
+    .center-cross::before {
+      left: 50%;
+      top: 0;
+      width: 1px;
+      height: 100%;
+    }
+    .center-cross::after {
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 1px;
+    }
+
+    /* 音频控制按钮 */
+    .audio-btn {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 35;
+      background: rgba(16, 20, 18, 0.85);
+      border: 1px solid rgba(91, 168, 139, 0.3);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      letter-spacing: 1.6px;
+      padding: 6px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.25s ease;
+    }
+
+    .audio-btn:hover {
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+
+    .audio-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .audio-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .audio-btn.active .audio-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulseDot 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .node {
+      position: absolute;
+      z-index: 10;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px;
+    }
+
+    .node-marker {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .node-marker::before,
+    .node-marker::after {
+      content: "";
+      position: absolute;
+      background: var(--muted);
+      transition: background 0.25s ease;
+    }
+    .node-marker::before { width: 1px; height: 16px; }
+    .node-marker::after { width: 16px; height: 1px; }
+
+    .node-box {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border: 1px solid transparent;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .node-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .node-id {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8a948e;
+      transition: color 0.25s ease;
+    }
+
+    .node-coords {
+      font-size: 9.5px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    .node:hover .node-marker::before,
+    .node:hover .node-marker::after {
+      background: var(--accent);
+    }
+    .node:hover .node-box {
+      border-color: var(--accent);
+      transform: scale(1.15);
+    }
+    .node:hover .node-id {
+      color: var(--accent);
+    }
+
+    .preview-card {
+      position: fixed;
+      z-index: 30;
+      width: 230px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 8px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+    }
+
+    .preview-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .preview-window {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      overflow: hidden;
+      background: #050605;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #preview-hd-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preview-scanline {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(91, 168, 139, 0.14) 0%,
+        transparent 45%
+      );
+      pointer-events: none;
+    }
+
+    .preview-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-title {
+      background: #141816;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 3px 7px;
+      font-size: 10.5px;
+      letter-spacing: 1.4px;
+      color: #e4eae6;
+    }
+
+    .preview-tag {
+      font-size: 9.5px;
+      color: var(--accent);
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 18px;
+      left: 24px;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <canvas id="ascii-canvas"></canvas>
+  <svg id="hud-lines"></svg>
+
+  <button class="audio-btn" id="audio-toggle" title="Toggle Procedural Space Audio">
+    <span class="audio-dot"></span>
+    <span id="audio-label">AUDIO: OFF</span>
+  </button>
+
+  <div class="hud-frame">
+    <span class="subject-tag">SUBJECT_01</span>
+    <span class="zoom-tag" id="zoom-tag">ZOOM 100%</span>
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+  </div>
+
+  <div class="center-cross"></div>
+  <div id="nodes-layer"></div>
+
+  <div class="preview-card" id="preview-card">
+    <div class="preview-window">
+      <canvas id="preview-hd-canvas" width="460" height="264"></canvas>
+      <div class="preview-scanline"></div>
+    </div>
+    <div class="preview-footer">
+      <div class="preview-title" id="preview-title">COSMIC PROCESS</div>
+      <div class="preview-tag" id="preview-tag">SEC_01 // HD</div>
+    </div>
+  </div>
+
+  <div class="hint">CLICK ANYWHERE TO ENABLE SYNTH AUDIO // SCROLL TO ZOOM // HOVER NODES [01–05]</div>
+
+  <script>
+    // ==========================================
+    // 1. Web Audio API 实时程序化深空合成器
+    // ==========================================
+    class SpaceSynth {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.masterGain = null;
+        this.droneFilter = null;
+        this.noiseGain = null;
+        this.lastScanTime = 0;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
+
+        // 低通滤波器（随滚轮缩放动态改变明暗）
+        this.droneFilter = this.ctx.createBiquadFilter();
+        this.droneFilter.type = "lowpass";
+        this.droneFilter.frequency.setValueAtTime(260, this.ctx.currentTime);
+        this.droneFilter.Q.setValueAtTime(2.5, this.ctx.currentTime);
+        this.droneFilter.connect(this.masterGain);
+
+        // 双失谐模拟振荡器：深空低频嗡鸣 (D1 + A1 五度泛音)
+        const freqs = [36.71, 36.95, 55.0, 110.0];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const oscGain = this.ctx.createGain();
+          osc.type = idx < 2 ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(f, this.ctx.currentTime);
+
+          // 缓慢呼吸感 LFO 调制音高微漂移
+          const lfo = this.ctx.createOscillator();
+          const lfoGain = this.ctx.createGain();
+          lfo.frequency.setValueAtTime(0.08 + idx * 0.03, this.ctx.currentTime);
+          lfoGain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          lfo.start();
+
+          oscGain.gain.setValueAtTime(idx < 2 ? 0.14 : 0.07, this.ctx.currentTime);
+          osc.connect(oscGain);
+          oscGain.connect(this.droneFilter);
+          osc.start();
+        });
+
+        // 宇宙背景磁带/电离层细微白噪
+        const bufferSize = this.ctx.sampleRate * 3;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.35;
+        }
+
+        const noiseSource = this.ctx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+        noiseSource.loop = true;
+
+        const bandpass = this.ctx.createBiquadFilter();
+        bandpass.type = "bandpass";
+        bandpass.frequency.setValueAtTime(1400, this.ctx.currentTime);
+        bandpass.Q.setValueAtTime(1.8, this.ctx.currentTime);
+
+        this.noiseGain = this.ctx.createGain();
+        this.noiseGain.gain.setValueAtTime(0.025, this.ctx.currentTime);
+
+        noiseSource.connect(bandpass);
+        bandpass.connect(this.noiseGain);
+        this.noiseGain.connect(this.masterGain);
+        noiseSource.start();
+      }
+
+      toggle(forceOn = false) {
+        this.init();
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        if (forceOn && this.isPlaying) return true;
+
+        this.isPlaying = forceOn ? true : !this.isPlaying;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+
+        if (this.isPlaying) {
+          this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+          this.masterGain.gain.exponentialRampToValueAtTime(0.42, now + 1.4);
+        } else {
+          this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+          this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+        }
+        return this.isPlaying;
+      }
+
+      // 滚轮缩放时同步调整滤波亮度
+      setZoomModulation(zoom) {
+        if (!this.ctx || !this.isPlaying) return;
+        const targetFreq = 180 + (zoom - 0.5) * 240;
+        this.droneFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.15);
+      }
+
+      // 悬停节点时的雷达双脉冲确认音
+      playNodePing(index = 0) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const baseFreq = 660 + index * 110;
+
+        [0, 0.065].forEach((offset, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(i === 0 ? baseFreq : baseFreq * 1.5, now + offset);
+
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.08, now + offset + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.18);
+        });
+      }
+
+      // 鼠标划过绿色字符时的极轻高频数据颗粒音
+      playScanTick(intensity) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastScanTime < 0.055) return;
+        this.lastScanTime = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(1200 + intensity * 1400, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.014, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+    }
+
+    const synth = new SpaceSynth();
+    const audioBtn = document.getElementById("audio-toggle");
+    const audioLabel = document.getElementById("audio-label");
+
+    function updateAudioUI(active) {
+      audioBtn.classList.toggle("active", active);
+      audioLabel.textContent = active ? "AUDIO: ON" : "AUDIO: OFF";
+    }
+
+    audioBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const active = synth.toggle();
+      updateAudioUI(active);
+    });
+
+    // 首次点击页面任意处自动温和淡入深空合成音效
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        if (!synth.isPlaying) {
+          const active = synth.toggle(true);
+          updateAudioUI(active);
+        }
+      },
+      { once: true }
+    );
+
+    // ==========================================
+    // 2. 展览视觉与交互逻辑
+    // ==========================================
+    const ARTWORKS = [
+      {
+        id: "01",
+        title: "COSMIC PROCESS",
+        ox: -0.92,
+        oy: 0.24,
+        palette: ["#1a2e28", "#4ca382", "#d8efe5"],
+        seed: 1.2,
+      },
+      {
+        id: "02",
+        title: "ORBITAL RESONANCE",
+        ox: -0.25,
+        oy: 0.56,
+        palette: ["#1e2433", "#6488cc", "#dce7ff"],
+        seed: 2.5,
+      },
+      {
+        id: "03",
+        title: "SILICON HORIZON",
+        ox: -0.07,
+        oy: 0.76,
+        palette: ["#2a231c", "#c8965a", "#fff0dc"],
+        seed: 3.8,
+      },
+      {
+        id: "04",
+        title: "ACCRETION DISK",
+        ox: 0.35,
+        oy: 0.58,
+        palette: ["#2b1d24", "#c46888", "#ffe0eb"],
+        seed: 5.1,
+      },
+      {
+        id: "05",
+        title: "EVENT BOUNDARY",
+        ox: 0.90,
+        oy: 0.25,
+        palette: ["#1b2b2b", "#59b2b2", "#dcfafa"],
+        seed: 6.4,
+      },
+    ];
+
+    const ASCII_RAMP = " .:-=+*#█";
+    const canvas = document.getElementById("ascii-canvas");
+    const ctx = canvas.getContext("2d");
+    const svg = document.getElementById("hud-lines");
+    const nodesLayer = document.getElementById("nodes-layer");
+    const previewCard = document.getElementById("preview-card");
+    const previewTitle = document.getElementById("preview-title");
+    const previewTag = document.getElementById("preview-tag");
+    const zoomTag = document.getElementById("zoom-tag");
+    const hdCanvas = document.getElementById("preview-hd-canvas");
+    const hdCtx = hdCanvas.getContext("2d");
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+    let time = 0;
+    let activeArt = null;
+    let hoveredId = null;
+
+    let mouseX = width / 2;
+    let mouseY = height / 2;
+    let prevMouseX = mouseX;
+    let prevMouseY = mouseY;
+
+    let zoom = 1.0;
+    let targetZoom = 1.0;
+    const MIN_ZOOM = 0.55;
+    const MAX_ZOOM = 2.6;
+
+    const cellW = 7;
+    const cellH = 11;
+    let cols = Math.floor(width / cellW);
+    let rows = Math.floor(height / cellH);
+    let greenHeat = new Float32Array(cols * rows);
+
+    const nodeRefs = [];
+    let outerPolyline = null;
+
+    function getBaseScale() {
+      return Math.min(width, height) * 0.285;
+    }
+
+    function buildHUD() {
+      nodesLayer.innerHTML = "";
+      svg.innerHTML = "";
+      nodeRefs.length = 0;
+
+      outerPolyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      outerPolyline.setAttribute("fill", "none");
+      outerPolyline.setAttribute("stroke", "rgba(120, 145, 135, 0.16)");
+      outerPolyline.setAttribute("stroke-width", "1");
+      svg.appendChild(outerPolyline);
+
+      ARTWORKS.forEach((art, idx) => {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("stroke", "rgba(120, 145, 135, 0.22)");
+        line.setAttribute("stroke-width", "1");
+        svg.appendChild(line);
+
+        const el = document.createElement("div");
+        el.className = "node";
+        el.innerHTML = `
+          <div class="node-marker"><div class="node-box"></div></div>
+          <div class="node-meta">
+            <span class="node-id">${art.id}</span>
+            <span class="node-coords">0.000 0.000</span>
+          </div>
+        `;
+
+        const coordsEl = el.querySelector(".node-coords");
+
+        el.addEventListener("mouseenter", () => {
+          activeArt = art;
+          hoveredId = art.id;
+          previewTitle.textContent = art.title;
+          previewTag.textContent = `SEC_${art.id} // HD`;
+          previewCard.classList.add("visible");
+          line.setAttribute("stroke", "rgba(91, 168, 139, 0.85)");
+          synth.playNodePing(idx);
+        });
+
+        el.addEventListener("mouseleave", () => {
+          activeArt = null;
+          hoveredId = null;
+          previewCard.classList.remove("visible");
+          line.setAttribute("stroke", "rgba(120, 145, 135, 0.22)");
+        });
+
+        nodesLayer.appendChild(el);
+        nodeRefs.push({ art, el, line, coordsEl });
+      });
+
+      updateHUDPositions();
+    }
+
+    function updateHUDPositions() {
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const currentScale = getBaseScale() * zoom;
+      let polyPoints = "";
+
+      nodeRefs.forEach(({ art, el, line, coordsEl }) => {
+        const nx = cx + art.ox * currentScale;
+        const ny = cy + art.oy * currentScale;
+        polyPoints += `${nx.toFixed(1)},${ny.toFixed(1)} `;
+
+        line.setAttribute("x1", cx);
+        line.setAttribute("y1", cy);
+        line.setAttribute("x2", nx);
+        line.setAttribute("y2", ny);
+
+        el.style.left = `${nx}px`;
+        el.style.top = `${ny}px`;
+        coordsEl.textContent = `${(nx / width).toFixed(3)} ${(ny / height).toFixed(3)}`;
+
+        if (hoveredId === art.id) {
+          positionPreview(nx, ny);
+        }
+      });
+
+      if (outerPolyline) {
+        outerPolyline.setAttribute("points", polyPoints.trim());
+      }
+    }
+
+    function positionPreview(nx, ny) {
+      const cardW = 230;
+      const cardH = 185;
+      let left = nx + 22;
+      let top = ny - cardH - 10;
+
+      if (left + cardW > width - 16) left = nx - cardW - 22;
+      if (top < 16) top = ny + 22;
+
+      previewCard.style.left = `${left}px`;
+      previewCard.style.top = `${top}px`;
+    }
+
+    function injectGreenTrail(x0, y0, x1, y1) {
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      const steps = Math.max(1, Math.ceil(dist / 4));
+      const brushRadius = 46;
+
+      if (dist > 3) {
+        synth.playScanTick(Math.min(1, dist / 45));
+      }
+
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const mx = x0 + (x1 - x0) * t;
+        const my = y0 + (y1 - y0) * t;
+
+        const minC = Math.max(0, Math.floor((mx - brushRadius) / cellW));
+        const maxC = Math.min(cols - 1, Math.ceil((mx + brushRadius) / cellW));
+        const minR = Math.max(0, Math.floor((my - brushRadius) / cellH));
+        const maxR = Math.min(rows - 1, Math.ceil((my + brushRadius) / cellH));
+
+        for (let r = minR; r <= maxR; r++) {
+          const cy = r * cellH + cellH * 0.5;
+          for (let c = minC; c <= maxC; c++) {
+            const cx = c * cellW + cellW * 0.5;
+            const d = Math.hypot(cx - mx, cy - my);
+            if (d < brushRadius) {
+              const falloff = Math.pow(1 - d / brushRadius, 1.6);
+              const idx = r * cols + c;
+              if (falloff > greenHeat[idx]) {
+                greenHeat[idx] = falloff;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      injectGreenTrail(prevMouseX, prevMouseY, mouseX, mouseY);
+      prevMouseX = mouseX;
+      prevMouseY = mouseY;
+    });
+
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const zoomFactor = Math.exp(-e.deltaY * 0.0011);
+        targetZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, targetZoom * zoomFactor));
+      },
+      { passive: false }
+    );
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      cols = Math.floor(width / cellW);
+      rows = Math.floor(height / cellH);
+      greenHeat = new Float32Array(cols * rows);
+      buildHUD();
+    });
+
+    function hash2(c, r) {
+      const n = Math.sin(c * 127.1 + r * 311.7) * 43758.5453;
+      return n - Math.floor(n);
+    }
+
+    function renderASCIIPlanet(t) {
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.font = `600 10px "SF Mono", "JetBrains Mono", Consolas, monospace`;
+      ctx.textBaseline = "top";
+
+      const tiltX = 0.41 + ((mouseY / height) - 0.5) * 0.1;
+      const tiltZ = -0.25 + ((mouseX / width) - 0.5) * 0.1;
+
+      const cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
+      const cosZ = Math.cos(tiltZ), sinZ = Math.sin(tiltZ);
+
+      const lx = 0.62, ly = -0.58, lz = 0.53;
+      const scale = getBaseScale() * zoom;
+
+      const planetR = 0.48;
+      const ringInner = 0.62;
+      const ringOuter = 1.54;
+
+      const baseR = 198, baseG = 205, baseB = 200;
+      const greenR = 91, greenG = 168, greenB = 139;
+
+      for (let r = 0; r < rows; r++) {
+        const py = (r * cellH + cellH * 0.5 - height * 0.5) / scale;
+        const rowOffset = r * cols;
+
+        for (let c = 0; c < cols; c++) {
+          const heatIdx = rowOffset + c;
+          const heat = greenHeat[heatIdx];
+          if (heat > 0.004) {
+            greenHeat[heatIdx] = heat * 0.962;
+          } else {
+            greenHeat[heatIdx] = 0;
+          }
+
+          const px = (c * cellW + cellW * 0.5 - width * 0.5) / scale;
+          const x1 = px * cosZ + py * sinZ;
+          const y1 = -px * sinZ + py * cosZ;
+
+          let intensity = 0;
+          let hitPlanet = false;
+          let zSphere = -Infinity;
+
+          const r2 = x1 * x1 + y1 * y1;
+          if (r2 <= planetR * planetR) {
+            zSphere = Math.sqrt(planetR * planetR - r2);
+            hitPlanet = true;
+
+            const nx = x1 / planetR;
+            const ny = y1 / planetR;
+            const nz = zSphere / planetR;
+
+            const ndotl = nx * lx + ny * ly + nz * lz;
+            const viewDot = nz;
+            const rim = Math.pow(1 - Math.max(0, viewDot), 2.5);
+
+            const crescent = Math.max(0, ndotl + 0.18) * rim * 2.5;
+            const termGlow = Math.pow(Math.max(0, ndotl + 0.25), 2.0) * 0.34;
+            const leftBounce = Math.max(0, -nx * 0.7 - ny * 0.2) * rim * 0.28;
+
+            const localY = ny * cosX - nz * sinX;
+            const localZ = ny * sinX + nz * cosX;
+            const lon = Math.atan2(nx, localZ) + t * 0.26;
+            const atmBand =
+              Math.sin(localY * 24 + Math.sin(lon * 2) * 0.5) * 0.055 +
+              Math.cos(localY * 46 - t * 0.4) * 0.035;
+
+            intensity = Math.max(0.05, crescent + termGlow + leftBounce + atmBand);
+          }
+
+          if (Math.abs(sinX) > 0.05) {
+            const zRing = (y1 * cosX) / sinX;
+            if (!hitPlanet || zRing > zSphere) {
+              const zLocal = y1 * sinX + zRing * cosX;
+              const dist = Math.sqrt(x1 * x1 + zLocal * zLocal);
+
+              if (dist >= ringInner && dist <= ringOuter) {
+                const angle = Math.atan2(zLocal, x1) - t * 0.16;
+
+                let ringEnv = 0;
+                if (dist < 0.78) {
+                  ringEnv = ((dist - ringInner) / 0.16) * 0.32;
+                } else if (dist < 1.07) {
+                  const u = (dist - 0.78) / 0.29;
+                  ringEnv = 0.58 + 0.42 * Math.sin(u * Math.PI);
+                } else if (dist < 1.13) {
+                  ringEnv = 0.08;
+                } else if (dist < 1.38) {
+                  const u = (dist - 1.13) / 0.25;
+                  ringEnv = 0.45 + 0.22 * Math.sin(u * Math.PI);
+                } else {
+                  ringEnv = Math.max(0, (1 - (dist - 1.38) / 0.16) * 0.34);
+                }
+
+                const fineGrooves =
+                  0.74 +
+                  0.18 * Math.sin(dist * 62 + Math.sin(angle * 2) * 0.35) +
+                  0.08 * Math.cos(dist * 130 - t * 0.9);
+
+                const sideBias = 0.78 + 0.26 * (-x1 / ringOuter);
+
+                let shadow = 1.0;
+                if (zLocal < 0 && x1 > 0.08) {
+                  const dAxis = Math.abs(zLocal * 0.85 + x1 * 0.25);
+                  if (dAxis < planetR * 0.95) {
+                    const edgeSoft = Math.min(1, (x1 - 0.08) * 2.2);
+                    shadow = 1.0 - 0.48 * edgeSoft * (1 - dAxis / (planetR * 0.95));
+                  }
+                }
+
+                const ringVal = ringEnv * fineGrooves * sideBias * shadow;
+                if (ringVal > intensity) {
+                  intensity = ringVal;
+                }
+              }
+            }
+          }
+
+          if (intensity > 0.07) {
+            const jitter = (hash2(c, r) - 0.5) * 0.12;
+            const mapped = Math.min(0.999, Math.max(0, intensity + jitter));
+            const charIdx = Math.floor(mapped * ASCII_RAMP.length);
+            const ch = ASCII_RAMP[charIdx];
+
+            if (ch !== " ") {
+              const xPos = c * cellW;
+              const yPos = r * cellH;
+              const alpha = Math.min(1, 0.32 + mapped * 0.72);
+
+              const rCol = Math.round(baseR + (greenR - baseR) * heat);
+              const gCol = Math.round(baseG + (greenG - baseG) * heat);
+              const bCol = Math.round(baseB + (greenB - baseB) * heat);
+
+              if (ch === "█") {
+                const blockAlpha = Math.min(1, 0.86 + mapped * 0.14);
+                const brCol = Math.round(236 + (greenR - 236) * heat);
+                const bgCol = Math.round(240 + (greenG - 240) * heat);
+                const bbCol = Math.round(237 + (greenB - 237) * heat);
+                ctx.fillStyle = `rgba(${brCol}, ${bgCol}, ${bbCol}, ${blockAlpha})`;
+                ctx.fillRect(xPos + 0.5, yPos + 1.5, cellW - 1.2, cellH - 3.2);
+              } else {
+                ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`;
+                ctx.fillText(ch, xPos, yPos);
+              }
+            }
+          } else if (heat > 0.22) {
+            const spark = hash2(c + Math.floor(t * 14), r);
+            if (spark > 0.72) {
+              const sparkChar = heat > 0.55 ? "+" : "·";
+              ctx.fillStyle = `rgba(${greenR}, ${greenG}, ${greenB}, ${heat * 0.58})`;
+              ctx.fillText(sparkChar, c * cellW, r * cellH);
+            }
+          }
+        }
+      }
+    }
+
+    function renderHDPreview(t) {
+      if (!activeArt) return;
+      const w = hdCanvas.width;
+      const h = hdCanvas.height;
+      const [cDark, cMid, cLight] = activeArt.palette;
+
+      const grad = hdCtx.createRadialGradient(w * 0.35, h * 0.4, 10, w * 0.5, h * 0.5, w * 0.7);
+      grad.addColorStop(0, cMid);
+      grad.addColorStop(0.55, cDark);
+      grad.addColorStop(1, "#050605");
+      hdCtx.fillStyle = grad;
+      hdCtx.fillRect(0, 0, w, h);
+
+      hdCtx.save();
+      hdCtx.translate(w * 0.5, h * 0.52);
+      hdCtx.rotate(-0.24);
+
+      for (let i = 0; i < 18; i++) {
+        const rx = 110 + i * 6.2;
+        const ry = rx * 0.32;
+        hdCtx.beginPath();
+        hdCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        const pulse = 0.25 + 0.55 * Math.abs(Math.sin(i * 0.6 + t * 1.4 + activeArt.seed));
+        hdCtx.strokeStyle = i % 5 === 0 ? cLight : cMid;
+        hdCtx.globalAlpha = i === 8 ? 0.08 : pulse * 0.65;
+        hdCtx.lineWidth = i % 3 === 0 ? 2.1 : 1.0;
+        hdCtx.stroke();
+      }
+
+      hdCtx.globalAlpha = 1;
+      const sphereGrad = hdCtx.createRadialGradient(26, -24, 6, 0, 0, 72);
+      sphereGrad.addColorStop(0, cLight);
+      sphereGrad.addColorStop(0.45, cMid);
+      sphereGrad.addColorStop(1, "#080a09");
+
+      hdCtx.beginPath();
+      hdCtx.arc(0, 0, 70, 0, Math.PI * 2);
+      hdCtx.fillStyle = sphereGrad;
+      hdCtx.fill();
+
+      for (let i = 0; i < 18; i++) {
+        const rx = 110 + i * 6.2;
+        const ry = rx * 0.32;
+        hdCtx.beginPath();
+        hdCtx.ellipse(0, 0, rx, ry, 0, 0.08, Math.PI - 0.08);
+        hdCtx.strokeStyle = cLight;
+        hdCtx.globalAlpha = 0.45;
+        hdCtx.lineWidth = 1.3;
+        hdCtx.stroke();
+      }
+
+      hdCtx.restore();
+    }
+
+    function loop() {
+      time += 0.022;
+
+      if (Math.abs(targetZoom - zoom) > 0.0005) {
+        zoom += (targetZoom - zoom) * 0.14;
+        zoomTag.textContent = `ZOOM ${Math.round(zoom * 100)}%`;
+        updateHUDPositions();
+        synth.setZoomModulation(zoom);
+      }
+
+      renderASCIIPlanet(time);
+      renderHDPreview(time);
+      requestAnimationFrame(loop);
+    }
+
+    buildHUD();
+    loop();
+  </script>
+</body>
+</html>
