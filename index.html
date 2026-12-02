@@ -806,7 +806,7 @@
 
     @media (max-width: 768px) {
       .top-bar {
-        top: 10px;
+        top: max(10px, env(safe-area-inset-top));
         left: 12px;
         right: 12px;
       }
@@ -817,54 +817,63 @@
         display: none;
       }
       .hud-btn {
-        padding: 5px 9px;
-        font-size: 9px;
+        padding: 6px 10px;
+        font-size: 9.5px;
       }
       .boot-terminal {
-        top: 46px;
+        top: 48px;
         left: 12px;
         font-size: 9px;
       }
       .boot-toast {
-        top: 48px;
-        font-size: 9px;
-        padding: 5px 10px;
-        max-width: calc(100vw - 24px);
-        overflow: hidden;
-        text-overflow: ellipsis;
+        display: none !important;
+      }
+      .frame-label {
+        font-size: 8px;
+        top: -15px;
       }
       .node-coords {
         display: none;
       }
       .node-id {
-        font-size: 9px;
+        font-size: 9.5px;
+      }
+      .node-meta {
+        left: 9px;
+        top: -6px;
       }
       .deck-bar {
-        bottom: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
         left: 12px;
         right: 12px;
-        padding: 8px 10px;
+        padding: 10px 12px;
         flex-direction: column;
         align-items: stretch;
-        gap: 7px;
+        gap: 8px;
+      }
+      .deck-track-line {
+        font-size: 11px;
+      }
+      .deck-bgm-line {
+        font-size: 9px;
       }
       .deck-controls {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 5px;
+        gap: 6px;
       }
       .deck-btn {
-        padding: 6px 4px;
+        padding: 9px 4px;
         font-size: 9px;
         text-align: center;
       }
       .modal-card {
         grid-template-columns: 1fr;
-        max-height: 88svh;
+        max-height: 86svh;
       }
       .modal-visual {
-        min-height: 165px;
-        max-height: 190px;
+        min-height: 150px;
+        max-height: 175px;
         border-right: none;
         border-bottom: 1px solid rgba(134, 187, 174, 0.25);
       }
@@ -942,28 +951,6 @@
     </div>
   </div>
 
-  <main id="mobile-deck-shell">
-    <section class="m-player-card">
-      <div class="m-player-top">
-        <div class="m-track-meta">
-          <div class="m-track-kicker" id="m-track-kicker">SIDE B · TRACK 04 // 2026.01–至今 杭州</div>
-          <div class="m-track-title" id="m-track-title">《跨越山海的弦乐》</div>
-          <div class="m-track-bgm" id="m-track-bgm">♪ BGM：《传奇（弦乐版）》</div>
-        </div>
-        <button class="m-play-btn" id="m-play-btn">▶ PLAY</button>
-      </div>
-      <div class="m-tabs" id="m-tabs">
-        <button class="m-tab" data-idx="0">01 舞池</button>
-        <button class="m-tab" data-idx="1">02 暗涌</button>
-        <button class="m-tab" data-idx="2">03 转场</button>
-        <button class="m-tab active" data-idx="3">04 弦乐</button>
-        <button class="m-tab" data-idx="4">05 档案</button>
-      </div>
-    </section>
-
-    <section class="m-dossier-card" id="m-dossier-body"></section>
-  </main>
-
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal-card" id="modal-card">
       <button class="modal-close" id="modal-close" aria-label="Close">×</button>
@@ -982,7 +969,7 @@
     </div>
   </div>
 
-  <audio id="bgm-player" loop preload="auto" playsinline webkit-playsinline></audio>
+  <audio id="bgm-player" loop preload="none" playsinline webkit-playsinline></audio>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
@@ -1149,15 +1136,6 @@
     const deckTrackTitle = document.getElementById("deck-track-title");
     const deckBgmText = document.getElementById("deck-bgm-text");
 
-    const mTrackKicker = document.getElementById("m-track-kicker");
-    const mTrackTitle = document.getElementById("m-track-title");
-    const mTrackBgm = document.getElementById("m-track-bgm");
-    const mPlayBtn = document.getElementById("m-play-btn");
-    const mTabs = document.querySelectorAll(".m-tab");
-    const mDossierBody = document.getElementById("m-dossier-body");
-
-    let activeMobileNodeIdx = 3;
-
     function isMobileViewport() {
       return window.innerWidth <= 768;
     }
@@ -1246,7 +1224,21 @@
     let mediaSourceConnected = false;
     let audioEnergy = 0;
     let ambientPadNodes = null;
+    let synthSequencerTimer = null;
+    let synthStep = 0;
+    let externalAudioReady = false;
     const audioBtn = document.getElementById("audio-btn");
+
+    const TRACK_SYNTH_PATTERNS = [
+      // 01: 复古迪斯科温暖律动
+      { tempo: 240, notes: [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63] },
+      // 02: 民谣摇滚空灵分解
+      { tempo: 310, notes: [220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 261.63] },
+      // 03: 沉静转场深邃低音
+      { tempo: 340, notes: [196.00, 246.94, 293.66, 369.99, 392.00, 369.99, 293.66, 246.94] },
+      // 04: 弦乐抒情宽广琶音
+      { tempo: 290, notes: [246.94, 293.66, 369.99, 440.00, 493.88, 587.33, 493.88, 369.99] }
+    ];
 
     function createReverbImpulse(ctx, duration = 3.2, decay = 2.4) {
       const rate = ctx.sampleRate;
@@ -1293,7 +1285,6 @@
     }
 
     function connectMediaAnalyser() {
-      // 跨域 <audio> 若直接接入 createMediaElementSource 会在无 CORS 头时被浏览器静音，因此改为安全频谱能量模拟
       mediaSourceConnected = false;
     }
 
@@ -1306,7 +1297,7 @@
         const gain = audioCtx.createGain();
         osc.type = idx % 2 === 0 ? "sine" : "triangle";
         osc.frequency.setValueAtTime(f, now);
-        gain.gain.setValueAtTime(0.012 / (idx + 1), now);
+        gain.gain.setValueAtTime(0.015 / (idx + 1), now);
         osc.connect(gain);
         gain.connect(filterNode);
         osc.start(now);
@@ -1314,6 +1305,49 @@
       });
       ambientPadNodes = oscs;
     }
+
+    function startSynthMusicLoop() {
+      if (synthSequencerTimer) return;
+      synthSequencerTimer = setInterval(() => {
+        if (!audioEnabled || !isSpinning || !audioCtx || audioCtx.state !== "running") return;
+        // 若外链 MP3 正在正常出声则降低合成旋律音量仅作和声点缀；若外链被手机拦截/未就绪则由合成旋律完整担纲主音乐
+        const isFallbackPrimary = !externalAudioReady || bgmPlayer.paused;
+        const pattern = TRACK_SYNTH_PATTERNS[currentTrackIdx] || TRACK_SYNTH_PATTERNS[3];
+        const freq = pattern.notes[synthStep % pattern.notes.length];
+        synthStep++;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const subOsc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        subOsc.type = "sine";
+        subOsc.frequency.setValueAtTime(freq * 0.5, now);
+
+        const peak = isFallbackPrimary ? 0.085 : 0.014;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(peak, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+        osc.connect(g);
+        subOsc.connect(g);
+        g.connect(filterNode);
+
+        osc.start(now);
+        subOsc.start(now);
+        osc.stop(now + 0.6);
+        subOsc.stop(now + 0.6);
+      }, 280);
+    }
+
+    bgmPlayer.addEventListener("playing", () => {
+      externalAudioReady = true;
+    });
+    bgmPlayer.addEventListener("error", () => {
+      externalAudioReady = false;
+    });
 
     function unlockAudioOnGesture() {
       if (bootToast && !bootToast.classList.contains("hidden")) {
@@ -1324,23 +1358,24 @@
         audioCtx.resume().catch(() => {});
       }
       startWarmAmbientBed();
+      startSynthMusicLoop();
       connectMediaAnalyser();
-      // 手机端浏览器（iOS Safari / 微信内核）需在点击手势同步栈内解锁 <audio> 元素
+
       if (bgmPlayer && !bgmPlayer.dataset.unlocked) {
+        bgmPlayer.dataset.unlocked = "1";
         const currentNode = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
         if (!bgmPlayer.src && currentNode && currentNode.audioSrc) {
           bgmPlayer.src = currentNode.audioSrc;
         }
-        bgmPlayer.muted = true;
-        const p = bgmPlayer.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            bgmPlayer.dataset.unlocked = "1";
-            if (!isSpinning) {
-              bgmPlayer.pause();
-            }
-            bgmPlayer.muted = !audioEnabled;
-          }).catch(() => {});
+        bgmPlayer.muted = !audioEnabled;
+        if (audioEnabled && bgmPlayer.src) {
+          updatePlayingUI(true);
+          const p = bgmPlayer.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              delete bgmPlayer.dataset.unlocked;
+            });
+          }
         }
       }
       audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
@@ -1414,9 +1449,9 @@
     function updatePlayingUI(playing) {
       isSpinning = playing;
       recDot.classList.toggle("playing", playing);
-      if (mPlayBtn) {
-        mPlayBtn.textContent = playing ? "❚❚ PAUSE" : "▶ PLAY";
-        mPlayBtn.classList.toggle("playing", playing);
+      const deckPlayBtn = document.getElementById("deck-play");
+      if (deckPlayBtn) {
+        deckPlayBtn.textContent = playing ? "PAUSE ||" : "SPIN ▶";
       }
       const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
       targetArmAngle = playing ? track.armAngle : REST_ARM_ANGLE;
@@ -1430,16 +1465,11 @@
       const node = ARCHIVE_NODES[idx];
       if (!node || node.type !== "track") return;
       currentTrackIdx = idx;
+      externalAudioReady = false;
 
       deckTrackNum.textContent = `TRACK ${node.id}`;
       deckTrackTitle.textContent = node.title;
       deckBgmText.textContent = `♪ BGM：${node.bgmName} // ${node.shortLabel}`;
-
-      if (mTrackKicker) {
-        mTrackKicker.textContent = `${node.id === "01" || node.id === "02" ? "SIDE A" : "SIDE B"} · TRACK ${node.id} // ${node.shortLabel}`;
-        mTrackTitle.textContent = node.title;
-        mTrackBgm.textContent = `♪ BGM：${node.bgmName}`;
-      }
 
       if (nodeElements.length) {
         nodeElements.forEach((el, i) => {
@@ -1449,22 +1479,17 @@
 
       if (node.audioSrc && bgmPlayer.src !== node.audioSrc) {
         bgmPlayer.src = node.audioSrc;
-        bgmPlayer.load();
       }
 
       if (autoPlay && node.audioSrc) {
         bgmPlayer.dataset.unlocked = "1";
         bgmPlayer.muted = !audioEnabled;
+        updatePlayingUI(true);
         const p = bgmPlayer.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
             if (bootToast) bootToast.classList.add("hidden");
-            updatePlayingUI(true);
-          }).catch(() => {
-            updatePlayingUI(true);
-          });
-        } else {
-          updatePlayingUI(true);
+          }).catch(() => {});
         }
       } else {
         updatePlayingUI(isSpinning);
@@ -1512,75 +1537,7 @@
     document.getElementById("open-profile-top").addEventListener("click", (e) => {
       e.stopPropagation();
       unlockAudioOnGesture();
-      if (isMobileViewport()) {
-        renderMobilePanel(4);
-      } else {
-        openModal(4);
-      }
-    });
-
-    if (mPlayBtn) {
-      mPlayBtn.addEventListener("click", () => {
-        toggleSpinPlayback();
-      });
-    }
-
-    function renderMobilePanel(idx) {
-      activeMobileNodeIdx = idx;
-      mTabs.forEach((tab, i) => tab.classList.toggle("active", i === idx));
-      const item = ARCHIVE_NODES[idx];
-      if (!item || !mDossierBody) return;
-
-      if (item.type === "profile") {
-        mDossierBody.innerHTML = `
-          <div class="modal-kicker">ALBUM CREDITS // NODE 05</div>
-          <h2 class="modal-title">${item.title}</h2>
-          <div class="modal-subtitle">${item.subtitle}</div>
-          <div class="modal-section-label">EDUCATION // 教育背景</div>
-          <ul class="modal-career-list">
-            <li><span class="time-tag">DEGREE</span>${item.education}</li>
-          </ul>
-          <div class="modal-section-label">CAPABILITIES // 四大核心能力矩阵</div>
-          <div class="profile-tags">
-            ${item.skills.map((s) => `<span class="skill-pill">${s}</span>`).join("")}
-          </div>
-          <div class="modal-section-label">GEAR & SOFTWARE // 工具武器库</div>
-          <div class="modal-liner-note" style="font-family: var(--mono); font-size: 11px;">${item.tools}</div>
-          <div class="modal-section-label">CONTACT & PORTFOLIO // 联系与作品集</div>
-          <div class="contact-grid">
-            <div class="contact-items">
-              <div>TEL : ${item.phone}</div>
-              <div>MAIL: ${item.email}</div>
-            </div>
-            <div class="qr-placeholder">WECHAT<br>QR CODE<br>[预留框]</div>
-          </div>
-          <a class="portfolio-cta" href="${item.portfolioUrl}" target="_blank" rel="noopener">↗ OPEN ONLINE PORTFOLIO // 在线作品集入口（预留链接）</a>
-        `;
-      } else {
-        mDossierBody.innerHTML = `
-          <div class="modal-kicker">TRACK ${item.id} // ${item.shortLabel}</div>
-          <h2 class="modal-title">${item.title}</h2>
-          <div class="modal-subtitle">${item.subtitle}</div>
-          <div class="modal-section-label">TIMELINE // 履历轨迹</div>
-          <ul class="modal-career-list">
-            ${item.careers.map((c) => `<li><span class="time-tag">${c.time}</span>${c.text}</li>`).join("")}
-          </ul>
-          <div class="modal-section-label">LINER NOTES // 内页手记</div>
-          <div class="modal-liner-note">${item.linerNote}</div>
-          <div class="modal-specs">${item.specs}</div>
-        `;
-      }
-    }
-
-    mTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const idx = Number(tab.dataset.idx);
-        unlockAudioOnGesture();
-        renderMobilePanel(idx);
-        if (idx < 4) {
-          selectTrack(idx, true);
-        }
-      });
+      openModal(4);
     });
 
     function getBreathFactor(t) {
@@ -1589,7 +1546,7 @@
 
     function getBaseScale(t = time) {
       if (isMobileViewport()) {
-        return Math.min(width * 0.29, height * 0.24) * zoom * getBreathFactor(t);
+        return Math.min(width * 0.22, height * 0.175) * zoom * getBreathFactor(t);
       }
       return Math.min(width, height) * 0.25 * zoom * getBreathFactor(t);
     }
@@ -1597,8 +1554,8 @@
     function getPlanetCenter() {
       if (isMobileViewport()) {
         return {
-          cx: width * 0.5 + smoothNormX * 14,
-          cy: height * 0.45 + smoothNormY * 10
+          cx: width * 0.5 + smoothNormX * 8,
+          cy: height * 0.39 + smoothNormY * 6
         };
       }
       return {
@@ -1610,6 +1567,21 @@
     function getNodeScreenPos(art) {
       const s = getBaseScale();
       const { cx, cy } = getPlanetCenter();
+      // 移动端采用两行错落弧形排布，彻底避免 01-05 标签与节点相互重叠
+      if (isMobileViewport()) {
+        const mobileOffsets = {
+          "01": { x: -1.25, y: 0.95 },
+          "02": { x: -0.45, y: 1.32 },
+          "03": { x: 0.45, y: 1.32 },
+          "04": { x: 1.22, y: 0.95 },
+          "05": { x: 0.0, y: 1.72 }
+        };
+        const off = mobileOffsets[art.id] || { x: art.dx * 0.85, y: art.dy * 1.4 };
+        return {
+          x: cx + off.x * s,
+          y: cy + off.y * s
+        };
+      }
       return {
         x: cx + art.dx * s,
         y: cy + art.dy * s
@@ -2265,9 +2237,6 @@
         armCamera.aspect = width / height;
         armCamera.updateProjectionMatrix();
         armRenderer.setSize(width, height);
-      }
-      if (isMobileViewport()) {
-        renderMobilePanel(activeMobileNodeIdx);
       }
       syncHUDLayout();
     });
@@ -3015,9 +2984,6 @@
 
     initHUD();
     selectTrack(3, false);
-    if (isMobileViewport()) {
-      renderMobilePanel(3);
-    }
     runBootSequence();
     loop();
   </script>
