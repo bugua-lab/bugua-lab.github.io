@@ -766,19 +766,66 @@
 
     @media (max-width: 720px) {
       .top-bar {
-        top: 12px;
+        top: 10px;
         left: 12px;
         right: 12px;
+      }
+      .brand-badge {
+        padding: 5px 9px;
       }
       .brand-sub {
         display: none;
       }
+      .hud-btn {
+        padding: 5px 9px;
+        font-size: 9px;
+      }
+      .boot-toast {
+        top: 46px;
+        left: 12px;
+        right: 12px;
+        transform: none;
+        white-space: normal;
+        text-align: center;
+        font-size: 9px;
+        padding: 5px 10px;
+      }
+      .boot-toast.hidden {
+        transform: translateY(-8px);
+      }
+      .frame-label {
+        font-size: 8px;
+        letter-spacing: 0.1em;
+      }
+      /* 移动端节点标签精简排版，避免文字相互重叠遮挡 */
+      .node-meta {
+        left: 9px;
+        top: -6px;
+        background: rgba(8, 11, 9, 0.72);
+        padding: 1px 4px;
+        border-radius: 2px;
+      }
+      .node-id {
+        font-size: 8.5px;
+      }
+      .node-coords {
+        display: none;
+      }
+      .node.is-left-label .node-meta {
+        left: auto;
+        right: 9px;
+        text-align: right;
+      }
+      .preview-card {
+        display: none !important;
+      }
       .deck-bar {
-        bottom: 12px;
+        bottom: 10px;
         left: 12px;
         right: 12px;
         padding: 8px 10px;
         flex-wrap: wrap;
+        gap: 8px;
       }
       .deck-controls {
         width: 100%;
@@ -787,23 +834,24 @@
       .deck-btn {
         flex: 1;
         text-align: center;
-        padding: 7px 6px;
+        padding: 7px 4px;
+        font-size: 9.5px;
       }
       .modal-card {
         grid-template-columns: 1fr;
-        max-height: 90svh;
+        max-height: 88svh;
       }
       .modal-visual {
-        min-height: 185px;
-        max-height: 210px;
+        min-height: 165px;
+        max-height: 190px;
         border-right: none;
         border-bottom: 1px solid rgba(134, 187, 174, 0.25);
       }
       .modal-info {
-        padding: 18px 16px;
+        padding: 16px 14px;
       }
       .modal-title {
-        font-size: 20px;
+        font-size: 19px;
       }
     }
   </style>
@@ -1131,6 +1179,9 @@
       return impulse;
     }
 
+    // 仅在桌面端且无跨域阻碍时挂载分析器；移动端跳过 createMediaElementSource 以防止 Safari/微信浏览器静音跨域音频
+    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+
     function initAudio() {
       if (audioCtx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1165,8 +1216,8 @@
       wetGain.connect(masterGain);
       masterGain.connect(audioCtx.destination);
 
-      // 仅在用户点击解锁后再挂载分析器，避免浏览器安全策略将未解锁的 MediaElement 静音
-      if (!mediaSourceNode) {
+      // 移动端不劫持 <audio> 节点，确保 iOS Safari / 微信内置浏览器直接走原生硬件解码出声
+      if (!mediaSourceNode && !isMobileDevice) {
         try {
           mediaSourceNode = audioCtx.createMediaElementSource(bgmPlayer);
           mediaSourceNode.connect(analyserNode);
@@ -1237,7 +1288,9 @@
       if (bgmPlayer.getAttribute("data-src") !== track.audioSrc) {
         bgmPlayer.src = track.audioSrc;
         bgmPlayer.setAttribute("data-src", track.audioSrc);
+        bgmPlayer.load();
       }
+      bgmPlayer.volume = 1.0;
       if (audioEnabled && isSpinning) {
         const playPromise = bgmPlayer.play();
         if (playPromise !== undefined) {
@@ -1247,9 +1300,9 @@
               bootToast.classList.add("hidden");
               audioBtn.textContent = "AUDIO: ON";
               audioBtn.classList.add("active");
+              recDot.classList.add("playing");
             })
             .catch(() => {
-              // 浏览器策略限制：刷新后首次未点击前不可直接发声
               bootToast.classList.remove("hidden");
               audioBtn.textContent = "AUDIO: STANDBY";
               audioBtn.classList.remove("active");
@@ -1278,6 +1331,12 @@
         }
       }
     }
+
+    bootToast.addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture();
+      selectTrack(currentTrackIdx, true);
+    });
 
     function toggleAudio(forceOn = false) {
       initAudio();
@@ -1412,22 +1471,35 @@
     }
 
     function getBaseScale(t = time) {
-      return Math.min(width, height) * 0.255 * zoom * getBreathFactor(t);
+      const mobile = width <= 720;
+      const factor = mobile ? 0.34 : 0.255;
+      return Math.min(width, height) * factor * zoom * getBreathFactor(t);
     }
 
     function getPlanetCenter() {
+      const mobile = width <= 720;
       return {
-        cx: width * 0.5 + smoothNormX * 26,
-        cy: height * 0.48 + smoothNormY * 18
+        cx: width * 0.5 + smoothNormX * (mobile ? 10 : 26),
+        cy: height * (mobile ? 0.43 : 0.48) + smoothNormY * (mobile ? 8 : 18)
       };
     }
 
     function getNodeScreenPos(art) {
       const s = getBaseScale();
       const { cx, cy } = getPlanetCenter();
+      const mobile = width <= 720;
+      // 移动端针对竖屏比例重新分散五个节点坐标，防止文字重叠
+      const mobileCoords = {
+        "01": { dx: -0.92, dy: -0.46 },
+        "02": { dx: -0.82, dy: 0.48 },
+        "03": { dx: 0.0, dy: 0.78 },
+        "04": { dx: 0.82, dy: 0.48 },
+        "05": { dx: 0.92, dy: -0.46 }
+      };
+      const coords = (mobile && mobileCoords[art.id]) ? mobileCoords[art.id] : { dx: art.dx, dy: art.dy };
       return {
-        x: cx + art.dx * s,
-        y: cy + art.dy * s
+        x: cx + coords.dx * s,
+        y: cy + coords.dy * s
       };
     }
 
@@ -1458,18 +1530,21 @@
         lineElements.push(line);
 
         const el = document.createElement("div");
-        el.className = "node" + (idx === currentTrackIdx ? " is-current" : "");
+        const isLeftLabel = art.id === "01" || art.id === "02";
+        el.className = "node" + (idx === currentTrackIdx ? " is-current" : "") + (isLeftLabel ? " is-left-label" : "");
         el.innerHTML = `
           <div class="node-hit"></div>
           <div class="node-cross"></div>
           <div class="node-box"></div>
           <div class="node-meta">
-            <span class="node-id">[${art.id}] ${art.type === "track" ? art.title.replace(/[《》]/g, "") : "DISCO // 主理人档案"}</span>
+            <span class="node-id">[${art.id}] ${art.type === "track" ? art.title.replace(/[《》]/g, "") : "DISCO 档案"}</span>
             <span class="node-coords">${art.shortLabel}</span>
           </div>
         `;
 
-        el.addEventListener("mouseenter", () => {
+        el.addEventListener("mouseenter", (e) => {
+          if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+          if (width <= 720) return;
           hoveredArt = art;
           el.classList.add("active");
           line.setAttribute("stroke", "rgba(134, 187, 174, 0.92)");
@@ -1480,7 +1555,7 @@
           positionPreviewCard(art);
           previewCard.classList.add("visible");
 
-          // 鼠标悬停到对应轨道节点时立即落针播放对应歌曲
+          // 桌面端鼠标悬停到对应轨道节点时立即落针播放对应歌曲
           if (art.type === "track") {
             selectTrack(idx, true);
           } else {
@@ -1489,6 +1564,7 @@
         });
 
         el.addEventListener("mouseleave", () => {
+          if (width <= 720) return;
           if (hoveredArt === art) hoveredArt = null;
           el.classList.remove("active");
           line.setAttribute("stroke", "rgba(134, 187, 174, 0.40)");
@@ -1503,6 +1579,7 @@
 
         el.addEventListener("click", (e) => {
           e.stopPropagation();
+          unlockAudioOnGesture();
           if (art.type === "track") {
             if (!audioEnabled) toggleAudio(true);
             selectTrack(idx, true);
@@ -1552,9 +1629,10 @@
     function syncHUDLayout() {
       const { cx, cy } = getPlanetCenter();
       const s = getBaseScale();
+      const mobile = width <= 720;
 
-      const frameW = Math.min(width - 32, s * 2.15);
-      const frameH = Math.min(height - 96, s * 1.48);
+      const frameW = Math.min(width - 24, s * (mobile ? 2.05 : 2.15));
+      const frameH = Math.min(height - 130, s * (mobile ? 1.85 : 1.48));
       hudFrame.style.left = `${cx}px`;
       hudFrame.style.top = `${cy}px`;
       hudFrame.style.width = `${frameW}px`;
@@ -1580,11 +1658,11 @@
       });
       polyElement.setAttribute("points", pointsStr.trim());
 
-      // 同步右上外侧 J 型唱臂位置与落针角度
+      // 同步右上外侧 J 型唱臂位置与落针角度（移动端自动缩放贴合屏幕边缘）
       if (tonearmGroup) {
-        const pivotX = cx + s * 1.48;
-        const pivotY = cy - s * 0.72;
-        const armScale = Math.max(0.65, Math.min(1.3, s / 215));
+        const pivotX = cx + s * (mobile ? 1.02 : 1.48);
+        const pivotY = cy - s * (mobile ? 0.68 : 0.72);
+        const armScale = mobile ? Math.max(0.46, Math.min(0.68, s / 235)) : Math.max(0.65, Math.min(1.3, s / 215));
         const deg = (currentArmAngle * 180) / Math.PI;
         tonearmGroup.setAttribute(
           "transform",
@@ -1990,13 +2068,16 @@
         spinAngle += 0.024 * (ARCHIVE_NODES[currentTrackIdx].spinSpeed || 1);
       }
 
-      // 实时提取当前音乐的低频节拍能量驱动星轨跳动
-      if (analyserNode && freqData && audioEnabled && isSpinning) {
+      // 实时提取当前音乐的低频节拍能量驱动星轨跳动（移动端基于播放状态生成平滑律动）
+      if (analyserNode && freqData && audioEnabled && isSpinning && !isMobileDevice) {
         analyserNode.getByteFrequencyData(freqData);
         let sum = 0;
         for (let i = 0; i < 8; i++) sum += freqData[i];
         const rawEnergy = sum / (8 * 255);
         audioEnergy += (rawEnergy - audioEnergy) * 0.25;
+      } else if (audioEnabled && isSpinning) {
+        const simBeat = 0.22 + 0.16 * Math.abs(Math.sin(time * 3.8));
+        audioEnergy += (simBeat - audioEnergy) * 0.2;
       } else {
         audioEnergy *= 0.88;
       }
