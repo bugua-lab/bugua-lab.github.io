@@ -753,22 +753,33 @@
 
     .boot-toast {
       position: fixed;
-      top: 58px;
+      top: 62%;
       left: 50%;
-      transform: translateX(-50%);
-      z-index: 36;
-      background: rgba(10, 14, 12, 0.9);
-      border: 1px solid rgba(209, 170, 134, 0.55);
-      color: var(--gold);
+      transform: translate(-50%, -50%);
+      z-index: 42;
+      background: rgba(10, 14, 12, 0.88);
+      border: 1px solid rgba(134, 187, 174, 0.55);
+      color: var(--mint);
       font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      padding: 6px 14px;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      padding: 9px 18px;
       backdrop-filter: blur(8px);
       cursor: pointer;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
       white-space: nowrap;
+      text-align: center;
+      animation: pulsePrompt 2.2s infinite ease-in-out;
+    }
+    @keyframes pulsePrompt {
+      0%, 100% { border-color: rgba(134, 187, 174, 0.42); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72); }
+      50% { border-color: rgba(209, 170, 134, 0.88); box-shadow: 0 0 18px rgba(134, 187, 174, 0.25); }
+    }
+    .boot-toast.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.96);
     }
     .boot-toast.hidden {
       opacity: 0;
@@ -826,7 +837,14 @@
         font-size: 8.5px;
       }
       .boot-toast {
-        display: none !important;
+        display: block !important;
+        top: 56%;
+        font-size: 9px;
+        letter-spacing: 0.11em;
+        padding: 8px 13px;
+        max-width: calc(100vw - 32px);
+        white-space: normal;
+        line-height: 1.5;
       }
       .frame-label {
         font-size: 7.5px;
@@ -906,7 +924,7 @@
     </div>
   </div>
 
-  <div class="boot-toast" id="boot-toast">[ CLICK ANYWHERE TO POWER ON AUDIO DECK // 点击任意处通电开启悬停试听 ]</div>
+  <div class="boot-toast" id="boot-toast">[ CLICK ANYWHERE TO INITIALIZE DECK // 点击任意处通电启动黑胶档案 ]</div>
 
   <canvas id="ascii-canvas"></canvas>
   <svg id="hud-lines" class="hud-reveal"></svg>
@@ -1162,8 +1180,9 @@
 
     let time = 0;
     let spinAngle = 0;
-    let bootStartTime = performance.now();
-    let bootProgress = 0;
+    let bootStarted = false;
+    let bootStartTime = null;
+    let bootProgress = 0.08;
     let introComplete = false;
     let hudRevealed = false;
     let zoom = 1.0;
@@ -1396,6 +1415,9 @@
     });
 
     function unlockAudioOnGesture() {
+      if (!bootStarted) {
+        startBootAnimation();
+      }
       if (bootToast && !bootToast.classList.contains("hidden")) {
         bootToast.classList.add("hidden");
       }
@@ -2530,9 +2552,13 @@
             ? 1
             : Math.max(0, Math.min(1, 1 - (effectiveRadial - revealLimit) / bootFeatherWidth));
           const smoothBootAlpha = bootRevealAlpha * bootRevealAlpha * (3 - 2 * bootRevealAlpha);
-          const isScanEdge = !introComplete && Math.abs(radialDist - revealLimit) < 0.085;
-          const ringGuideAlpha = !introComplete
-            ? Math.max(0, 1 - Math.abs(radialDist - revealLimit) / 0.085)
+          // 绿色扫描环随推进进度在末段（0.76 -> 1.0）平滑消散，避免到达终点时突然消失
+          const scanRingFade = introComplete
+            ? 0
+            : Math.max(0, Math.min(1, (1 - bootProgress) / 0.24));
+          const isScanEdge = !introComplete && scanRingFade > 0.01 && Math.abs(radialDist - revealLimit) < 0.085;
+          const ringGuideAlpha = isScanEdge
+            ? Math.max(0, 1 - Math.abs(radialDist - revealLimit) / 0.085) * scanRingFade
             : 0;
           // 基于字符单元格中心坐标计算扫描带位置，并加入轻微字符行错落形成自然字符锯齿边
           const relCellX = (cellScreenX - cx) / scale;
@@ -2564,10 +2590,12 @@
           if (intensity <= 0.045 && (heat > 0.15 || isScanEdge)) {
             const noiseChar = ((r * 31 + c * 17) % 5 === 0) ? "+" : ".";
             const edgeAlpha = isScanEdge
-              ? Math.max(0.18, ringGuideAlpha * 0.68) * (0.55 + 0.45 * smoothBootAlpha)
+              ? ringGuideAlpha * 0.68
               : heat * 0.58;
-            ctx.fillStyle = `rgba(134, 187, 174, ${edgeAlpha * lensFade})`;
-            ctx.fillText(noiseChar, c * CELL_W + rowJitter, r * CELL_H);
+            if (edgeAlpha > 0.015) {
+              ctx.fillStyle = `rgba(134, 187, 174, ${edgeAlpha * lensFade})`;
+              ctx.fillText(noiseChar, c * CELL_W + rowJitter, r * CELL_H);
+            }
             continue;
           }
 
@@ -2680,7 +2708,8 @@
 
             if (ch !== " ") {
               if (heat > 0.08 || isMintGroove || isScanEdge) {
-                const alpha = (0.48 + val * 0.52) * combinedFade;
+                const scanMix = isScanEdge ? scanRingFade : 1;
+                const alpha = (0.48 + val * 0.52) * combinedFade * (isScanEdge ? Math.max(0.35, scanMix) : 1);
                 ctx.fillStyle = `rgba(134, 187, 174, ${alpha})`;
               } else if (harmonicHighlight > 0.05) {
                 const mixGold = Math.min(1, harmonicHighlight * 1.25);
@@ -2942,29 +2971,37 @@
     function runBootSequence() {
       const l1 = document.getElementById("boot-l1");
       const l2 = document.getElementById("boot-l2");
-      const l3 = document.getElementById("boot-l3");
-      const term = document.getElementById("boot-terminal");
       const hudEls = document.querySelectorAll(".hud-reveal");
 
       hudRevealed = false;
       hudEls.forEach((el) => el.classList.remove("ready"));
 
-      // 参考视频开场节拍：逐行指令锁定 -> 星核与扫描环展开 -> HUD 节点浮现 -> 终端淡出
+      // 初始停留在星核微亮待机状态，等待用户点击后再展开完整开场动画
       setTimeout(() => l1 && l1.classList.add("show"), 140);
-      setTimeout(() => l2 && l2.classList.add("show"), 680);
-      setTimeout(() => l3 && l3.classList.add("show"), 1220);
+      setTimeout(() => l2 && l2.classList.add("show"), 620);
+    }
+
+    function startBootAnimation() {
+      if (bootStarted) return;
+      bootStarted = true;
+      bootStartTime = performance.now();
+
+      const l3 = document.getElementById("boot-l3");
+      const term = document.getElementById("boot-terminal");
+      const hudEls = document.querySelectorAll(".hud-reveal");
+
+      setTimeout(() => l3 && l3.classList.add("show"), 180);
 
       setTimeout(() => {
         if (!hudRevealed) {
           hudRevealed = true;
           hudEls.forEach((el) => el.classList.add("ready"));
         }
-      }, 3150);
+      }, 1950);
 
       setTimeout(() => {
-        introComplete = true;
         if (term) term.classList.add("faded");
-      }, 3950);
+      }, 2750);
     }
 
     function loop() {
@@ -2990,18 +3027,22 @@
         }
       }
 
-      const elapsedBoot = (performance.now() - bootStartTime) / 1000;
-      const rawBoot = Math.min(1, Math.max(0, (elapsedBoot - 1.25) / 2.65));
-      // 缓入缓出节奏，贴合参考视频从锁定中心向外扫描展开的呼吸感
-      bootProgress = rawBoot < 0.5
-        ? 4 * rawBoot * rawBoot * rawBoot
-        : 1 - Math.pow(-2 * rawBoot + 2, 3) / 2;
+      if (!bootStarted) {
+        // 待机状态：保持星核微脉冲呼吸，停留在中心准星处等待用户点击
+        bootProgress = 0.085 + Math.sin(time * 2.2) * 0.012;
+      } else {
+        const elapsedBoot = (performance.now() - bootStartTime) / 1000;
+        const rawBoot = Math.min(1, Math.max(0, elapsedBoot / 2.25));
+        // 先快后慢（easeOutQuart）：点击瞬间如脉冲弹开，随后平滑减速缓冲
+        const easeOutPop = 1 - Math.pow(1 - rawBoot, 4);
+        bootProgress = 0.085 + (1 - 0.085) * easeOutPop;
 
-      if (bootProgress >= 0.72 && !hudRevealed) {
-        hudRevealed = true;
-        document.querySelectorAll(".hud-reveal").forEach((el) => el.classList.add("ready"));
+        if (bootProgress >= 0.68 && !hudRevealed) {
+          hudRevealed = true;
+          document.querySelectorAll(".hud-reveal").forEach((el) => el.classList.add("ready"));
+        }
+        if (bootProgress >= 1) introComplete = true;
       }
-      if (bootProgress >= 1) introComplete = true;
 
       const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
       if (isSpinning) {
