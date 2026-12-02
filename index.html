@@ -65,6 +65,15 @@
       z-index: 4;
     }
 
+    #tonearm-3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
     .top-bar {
       position: fixed;
       top: 16px;
@@ -464,6 +473,45 @@
       background: rgba(209, 170, 134, 0.14);
     }
 
+    .boot-terminal {
+      position: fixed;
+      top: 56px;
+      left: 20px;
+      z-index: 38;
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.75;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      pointer-events: none;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .boot-terminal.faded {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    .boot-line {
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .boot-line.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .boot-line .ok {
+      color: var(--mint);
+      font-weight: 700;
+    }
+
+    .hud-reveal {
+      opacity: 0;
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hud-reveal.ready {
+      opacity: 1;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -796,19 +844,24 @@
       }
 
       #ascii-canvas,
-      #hud-lines {
+      #hud-lines,
+      #tonearm-3d-canvas {
         height: 44svh;
         min-height: 290px;
         max-height: 360px;
         position: relative;
         inset: auto;
       }
-      #hud-lines {
+      #hud-lines,
+      #tonearm-3d-canvas {
         position: absolute;
         top: 46px;
         left: 0;
         width: 100%;
         pointer-events: none;
+      }
+      #tonearm-3d-canvas {
+        z-index: 6;
       }
 
       #mobile-deck-shell {
@@ -940,7 +993,13 @@
 <body>
   <div class="noise"></div>
 
-  <div class="top-bar">
+  <div class="boot-terminal" id="boot-terminal">
+    <div class="boot-line" id="boot-l1">&gt; DISCO'S//RECORD//ARCHIVE</div>
+    <div class="boot-line" id="boot-l2">&gt; LOAD SOURCE ... <span class="ok">OK</span></div>
+    <div class="boot-line" id="boot-l3">&gt; LOCK SUBJECT_01</div>
+  </div>
+
+  <div class="top-bar hud-reveal" id="top-bar">
     <div class="brand-badge" id="open-profile-top" title="查看主理人 DISCO 档案">
       <span class="rec-dot" id="rec-dot"></span>
       <span class="brand-title">DISCO'S RECORD</span>
@@ -954,9 +1013,10 @@
   <div class="boot-toast" id="boot-toast">[ CLICK ANYWHERE TO POWER ON AUDIO DECK // 点击任意处通电开启悬停试听 ]</div>
 
   <canvas id="ascii-canvas"></canvas>
-  <svg id="hud-lines"></svg>
+  <svg id="hud-lines" class="hud-reveal"></svg>
+  <canvas id="tonearm-3d-canvas" class="hud-reveal"></canvas>
 
-  <div class="hud-frame" id="hud-frame">
+  <div class="hud-frame hud-reveal" id="hud-frame">
     <span class="frame-label left">VINYL_ORBIT // 2015–2026</span>
     <span class="frame-label right" id="zoom-label">ZOOM 100%</span>
     <div class="corner tl"></div>
@@ -966,7 +1026,7 @@
   </div>
 
   <div class="center-cross" id="center-cross"></div>
-  <div id="nodes-layer"></div>
+  <div id="nodes-layer" class="hud-reveal"></div>
 
   <div class="preview-card" id="preview-card">
     <div class="preview-window">
@@ -979,7 +1039,7 @@
     </div>
   </div>
 
-  <div class="deck-bar">
+  <div class="deck-bar hud-reveal" id="deck-bar">
     <div class="deck-info" id="deck-open-current" title="点击展开当前轨道完整档案">
       <div class="deck-track-line">
         <span class="deck-track-tag" id="deck-track-num">TRACK 04</span>
@@ -1035,28 +1095,29 @@
     </div>
   </div>
 
-  <audio id="bgm-player" crossorigin="anonymous" loop preload="auto"></audio>
+  <audio id="bgm-player" loop preload="auto"></audio>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     const ARCHIVE_NODES = [
       {
         id: "01",
         type: "track",
-        shortLabel: "2015–2021 广州",
+        shortLabel: "0.239 0.524",
         title: "《黄金时代的舞池》",
         subtitle: "SIDE A · TRACK 01 // 商业与地产视觉基石（2015.06 – 2021.06）",
         bgmName: "张蔷《夜猫》",
         audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/yemao.MP3",
         image: "",
         trackRadius: 0.78,
-        armAngle: 0.26,
-        dx: -1.18,
-        dy: 0.14,
+        armAngle: 0.58,
+        dx: -1.16,
+        dy: 0.28,
         palette: ["#241b14", "#d1aa86", "#fff1de"],
         seed: 1.1,
         spinSpeed: 1.25,
-        chordIndex: 0,
-        visualCaption: "ORBIT 01 // 广州 · 2015–2021 · 复古迪斯科电子律动",
+        effectMode: "scan-reveal",
+        visualCaption: "ORBIT 01 // 广州 · 2015–2021 · 斜向解码扫描动效",
         careers: [
           { time: "2015.06 – 2017.07", text: "广州燊思广告策划有限公司 · 设计师" },
           { time: "2017.08 – 2020.08", text: "广州昭阳和牧场广告有限公司 · 美术指导" },
@@ -1068,21 +1129,21 @@
       {
         id: "02",
         type: "track",
-        shortLabel: "2021–2023 广州",
+        shortLabel: "0.332 0.606",
         title: "《喧嚣之外的暗涌》",
         subtitle: "SIDE A · TRACK 02 // 行业退潮与闭关技能重构（2021.06 – 2023.05）",
         bgmName: "麻园诗人《泸沽湖》",
         audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/luguhu.MP3",
         image: "",
         trackRadius: 0.96,
-        armAngle: 0.18,
-        dx: -0.68,
+        armAngle: 0.44,
+        dx: -0.66,
         dy: 0.44,
         palette: ["#13211e", "#6da698", "#e3f2ee"],
         seed: 2.4,
         spinSpeed: 0.85,
-        chordIndex: 1,
-        visualCaption: "ORBIT 02 // 广州 · 2021–2023 · 静默蓄力与三维重构",
+        effectMode: "star-beacons",
+        visualCaption: "ORBIT 02 // 广州 · 2021–2023 · 星环信号光点脉冲",
         careers: [
           { time: "2021.06 – 2022.08", text: "广州白鹿青崖广告有限公司 · 美术指导（服务心相印纸巾、星河地产）" },
           { time: "2022.08 – 2023.05", text: "职业沉淀与技能重构期 · 闭关自学 Blender 3D 建模渲染与早期 AIGC" }
@@ -1093,21 +1154,21 @@
       {
         id: "03",
         type: "track",
-        shortLabel: "2023–2025 莞/穗",
+        shortLabel: "0.484 0.670",
         title: "《无声的转场》",
         subtitle: "SIDE B · TRACK 03 // 3D 盲测破格入局与全链路淬炼（2023.05 – 2025.06）",
         bgmName: "麻园诗人《泸沽湖 II》（沉淀余韵）",
         audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/luguhu2.MP3",
         image: "",
         trackRadius: 1.18,
-        armAngle: 0.10,
-        dx: -0.04,
-        dy: 0.56,
+        armAngle: 0.30,
+        dx: -0.02,
+        dy: 0.54,
         palette: ["#192124", "#7b9ba6", "#e4eff2"],
         seed: 3.7,
         spinSpeed: 0.95,
-        chordIndex: 2,
-        visualCaption: "ORBIT 03 // 东莞 & 广州 · 2023–2025 · 全链路单兵突围",
+        effectMode: "binary-matrix",
+        visualCaption: "ORBIT 03 // 东莞 & 广州 · 2023–2025 · 二进制矩阵流",
         careers: [
           { time: "2023.05 – 2024.04", text: "广州昭阳和牧场广告有限公司东莞分公司 · 资深美术指导 / 视频剪辑" },
           { time: "2024.09 – 2025.06", text: "广州凡奇广告有限公司 · 视频剪辑与动态视觉全流程制作" }
@@ -1118,21 +1179,21 @@
       {
         id: "04",
         type: "track",
-        shortLabel: "2026.01–至今 杭州",
+        shortLabel: "0.666 0.695",
         title: "《跨越山海的弦乐》",
         subtitle: "SIDE B · TRACK 04 // 跨界互联网大厂全链路视觉（2026.01.14 – 至今）",
         bgmName: "《传奇（弦乐版）》",
         audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/chaunqi.MP3",
         image: "",
         trackRadius: 1.38,
-        armAngle: 0.02,
-        dx: 0.62,
-        dy: 0.46,
+        armAngle: 0.16,
+        dx: 0.64,
+        dy: 0.56,
         palette: ["#1b221e", "#86bbae", "#eae3d7"],
         seed: 5.1,
         spinSpeed: 1.05,
-        chordIndex: 3,
-        visualCaption: "ORBIT 04 // 杭州 · 2026.01.14–至今 · 阿里云通义千问业务线",
+        effectMode: "harmonic-drift",
+        visualCaption: "ORBIT 04 // 杭州 · 2026.01.14–至今 · 弦乐谐波与熵尘",
         careers: [
           { time: "2026.01.14 – 至今", text: "阿里云 · 通义千问业务线（博彦科技驻场支持）· 创意视觉设计师" },
           { time: "核心站点落地", text: "深度参与通义千问云官网及在研新站点的全链路视觉设计与上线支持" }
@@ -1143,18 +1204,19 @@
       {
         id: "05",
         type: "profile",
-        shortLabel: "PROFILE & GEAR",
+        shortLabel: "0.773 0.658",
         title: "DISCO // 主理人档案与联系",
         subtitle: "CREDITS & LINER NOTES // 全链路创意视觉设计师（近 10 年经验）",
         bgmName: "全链路视觉武器库 · 7年资深平面 + 3年跨界 3D/视频/UI/AI",
         audioSrc: "",
         image: "",
         trackRadius: 1.38,
-        armAngle: -0.38,
-        dx: 1.18,
-        dy: 0.14,
+        armAngle: -0.18,
+        dx: 1.24,
+        dy: 0.46,
         palette: ["#221d17", "#d1aa86", "#86bbae"],
         seed: 6.4,
+        effectMode: "star-beacons",
         visualCaption: "ALBUM CREDITS // 广州 ➔ 东莞 ➔ 杭州 · 十年视觉迁徙",
         education: "华南师范大学 · 艺术设计专业",
         skills: [
@@ -1171,6 +1233,7 @@
     ];
 
     const ASCII_RAMP = " .:-=+*#█";
+    const BINARY_RAMP = " ·.:0101#";
     const canvas = document.getElementById("ascii-canvas");
     const ctx = canvas.getContext("2d");
     const svg = document.getElementById("hud-lines");
@@ -1229,13 +1292,17 @@
 
     let time = 0;
     let spinAngle = 0;
+    let bootStartTime = performance.now();
+    let bootProgress = 0;
+    let introComplete = false;
+    let hudRevealed = false;
     let zoom = 1.0;
     let targetZoom = 1.0;
     let hoveredArt = null;
     let modalArtIndex = -1;
     let currentTrackIdx = 3;
     let isSpinning = false;
-    const REST_ARM_ANGLE = -0.38;
+    const REST_ARM_ANGLE = -0.18;
     let currentArmAngle = REST_ARM_ANGLE;
     let targetArmAngle = REST_ARM_ANGLE;
 
@@ -1244,32 +1311,62 @@
     let smoothNormX = 0;
     let smoothNormY = 0;
 
-    const CELL_W = 8;
-    const CELL_H = 13;
+    let mouseScreenX = width * 0.5;
+    let mouseScreenY = height * 0.5;
+    let pointerActive = false;
+    let lensRadius = 0;
+    let targetLensRadius = 0;
+
+    // 局部扫描行微抖动与解码字符闪烁状态（参考视频每 1-2 秒一次的节奏）
+    let glitchTimer = 1.35;
+    let glitchActive = 0;
+    let glitchBandCenter = 0;
+    let glitchBandSpan = 0.14;
+    let glitchCenterX = 0;
+    let glitchSpanX = 0.34;
+    let glitchSeed = 1;
+
+    const CELL_W = 4;
+    const CELL_H = 7;
     let cols = Math.ceil(width / CELL_W);
     let rows = Math.ceil(height / CELL_H);
     let heatGrid = new Float32Array(cols * rows);
     let lastGrainSoundTime = 0;
 
+    // 离屏缓冲画布：用于渲染完整黑胶唱片并进行无边框羽化合成
+    const vinylBuffer = document.createElement("canvas");
+    const vinylBufCtx = vinylBuffer.getContext("2d");
+
+    // Track 01 斜向光学扫描带专用离屏画布
+    const scanVinylBuffer = document.createElement("canvas");
+    const scanVinylBufCtx = scanVinylBuffer.getContext("2d");
+
+    // 唱臂落针时的针尖涟漪与当前 ASCII 坐标
+    let stylusScreenPos = { x: width * 0.5, y: height * 0.5 };
+    let isStylusEngaged = false;
+
+    // 计算点 (px, py) 到线段 (ax, ay)-(bx, by) 的最短距离
+    function distToSegment(px, py, ax, ay, bx, by) {
+      const vx = bx - ax;
+      const vy = by - ay;
+      const wx = px - ax;
+      const wy = py - ay;
+      const lenSq = vx * vx + vy * vy;
+      if (lenSq <= 1e-6) return Math.hypot(px - ax, py - ay);
+      const t = Math.max(0, Math.min(1, (wx * vx + wy * vy) / lenSq));
+      return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
+    }
+
     let audioCtx = null;
     let audioEnabled = true;
-    let audioUnlocked = false;
     let masterGain = null;
     let filterNode = null;
     let analyserNode = null;
     let freqData = null;
     let mediaSourceConnected = false;
     let audioEnergy = 0;
-    let seqTimer = null;
+    let ambientPadNodes = null;
     const audioBtn = document.getElementById("audio-btn");
-    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-
-    const CHORDS = [
-      { pad: [73.42, 110.0, 146.83, 174.61, 220.0, 261.63], arp: [293.66, 349.23, 440.0, 523.25, 659.25] },
-      { pad: [58.27, 116.54, 146.83, 174.61, 220.0, 293.66], arp: [349.23, 440.0, 523.25, 587.33, 698.46] },
-      { pad: [87.31, 130.81, 174.61, 220.0, 261.63, 329.63], arp: [329.63, 392.0, 440.0, 523.25, 659.25] },
-      { pad: [65.41, 130.81, 196.0, 246.94, 293.66, 392.0], arp: [293.66, 392.0, 493.88, 587.33, 783.99] }
-    ];
 
     function createReverbImpulse(ctx, duration = 3.2, decay = 2.4) {
       const rate = ctx.sampleRate;
@@ -1290,180 +1387,95 @@
       audioCtx = new AC();
 
       masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.0001;
+      masterGain.gain.value = 0.85;
 
       filterNode = audioCtx.createBiquadFilter();
       filterNode.type = "lowpass";
       filterNode.frequency.value = 1450;
       filterNode.Q.value = 0.6;
 
-      analyserNode = audioCtx.createAnalyser();
-      analyserNode.fftSize = 64;
-      freqData = new Uint8Array(analyserNode.frequencyBinCount);
-
       const convolver = audioCtx.createConvolver();
       convolver.buffer = createReverbImpulse(audioCtx, 3.4, 2.2);
 
       const wetGain = audioCtx.createGain();
       wetGain.gain.value = 0.58;
+
       const dryGain = audioCtx.createGain();
       dryGain.gain.value = 0.65;
 
       filterNode.connect(dryGain);
       filterNode.connect(convolver);
       convolver.connect(wetGain);
+
       dryGain.connect(masterGain);
       wetGain.connect(masterGain);
-      masterGain.connect(analyserNode);
-      analyserNode.connect(audioCtx.destination);
-
-      if (!mediaSourceConnected && !isMobileDevice) {
-        try {
-          const mediaSource = audioCtx.createMediaElementSource(bgmPlayer);
-          mediaSource.connect(analyserNode);
-          mediaSourceConnected = true;
-        } catch (err) {
-          console.warn("MediaElementSource fallback:", err);
-        }
-      }
-
-      let step = 0;
-      function scheduleMusic() {
-        if (!audioCtx) return;
-        const track = ARCHIVE_NODES[currentTrackIdx];
-        const hasExternalAudio = Boolean(track && track.audioSrc);
-        const chordIdx = (track && track.chordIndex !== undefined) ? track.chordIndex : (Math.floor(step / 8) % CHORDS.length);
-        const subStep = step % 8;
-        const chord = CHORDS[chordIdx];
-        const now = audioCtx.currentTime;
-
-        if (audioEnabled && isSpinning && !hasExternalAudio) {
-          if (subStep === 0) {
-            chord.pad.forEach((freq, i) => {
-              const osc = audioCtx.createOscillator();
-              const g = audioCtx.createGain();
-              osc.type = i === 0 ? "triangle" : "sine";
-              osc.frequency.setValueAtTime(freq, now);
-              osc.detune.setValueAtTime((i % 2 === 0 ? 1 : -1) * 4, now);
-
-              const peak = i === 0 ? 0.055 : 0.026;
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(peak, now + 1.8);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 6.4);
-
-              osc.connect(g);
-              g.connect(filterNode);
-              osc.start(now);
-              osc.stop(now + 6.5);
-            });
-          }
-
-          const noteFreq = chord.arp[subStep % chord.arp.length];
-          const bellOsc = audioCtx.createOscillator();
-          const bellGain = audioCtx.createGain();
-          bellOsc.type = "sine";
-          bellOsc.frequency.setValueAtTime(noteFreq, now);
-
-          bellGain.gain.setValueAtTime(0.0001, now);
-          bellGain.gain.linearRampToValueAtTime(0.024, now + 0.04);
-          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
-
-          bellOsc.connect(bellGain);
-          bellGain.connect(filterNode);
-          bellOsc.start(now);
-          bellOsc.stop(now + 1.7);
-        }
-
-        step++;
-        seqTimer = setTimeout(scheduleMusic, 720);
-      }
-
-      scheduleMusic();
+      masterGain.connect(audioCtx.destination);
     }
 
-    function syncExternalAudio() {
-      const track = ARCHIVE_NODES[currentTrackIdx];
-      if (!track || !track.audioSrc) {
-        bgmPlayer.pause();
-        return;
-      }
-      if (bgmPlayer.getAttribute("data-src") !== track.audioSrc) {
-        bgmPlayer.src = track.audioSrc;
-        bgmPlayer.setAttribute("data-src", track.audioSrc);
-      }
-      if (audioEnabled && isSpinning) {
-        bgmPlayer.play().then(() => {
-          audioUnlocked = true;
-          if (bootToast) bootToast.classList.add("hidden");
-          audioBtn.textContent = "AUDIO: ON";
-          audioBtn.classList.add("active");
-        }).catch(() => {
-          if (bootToast) bootToast.classList.remove("hidden");
-        });
-      } else {
-        bgmPlayer.pause();
-      }
+    function connectMediaAnalyser() {
+      // 跨域 <audio> 若直接接入 createMediaElementSource 会在无 CORS 头时被浏览器静音，因此改为安全频谱能量模拟
+      mediaSourceConnected = false;
+    }
+
+    function startWarmAmbientBed() {
+      if (!audioCtx || ambientPadNodes) return;
+      const now = audioCtx.currentTime;
+      const freqs = [110, 164.81, 220, 277.18];
+      const oscs = freqs.map((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.012 / (idx + 1), now);
+        osc.connect(gain);
+        gain.connect(filterNode);
+        osc.start(now);
+        return { osc, gain };
+      });
+      ambientPadNodes = oscs;
     }
 
     function unlockAudioOnGesture() {
+      if (bootToast && !bootToast.classList.contains("hidden")) {
+        bootToast.classList.add("hidden");
+      }
       initAudio();
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume();
       }
-      if (!audioUnlocked) {
-        audioUnlocked = true;
-        if (bootToast) bootToast.classList.add("hidden");
-        if (audioEnabled) {
-          audioBtn.textContent = "AUDIO: ON";
-          audioBtn.classList.add("active");
-          if (masterGain && audioCtx) {
-            masterGain.gain.setTargetAtTime(0.85, audioCtx.currentTime, 0.25);
-          }
-          if (hoveredArt && hoveredArt.type === "track") {
-            const idx = ARCHIVE_NODES.findIndex((n) => n.id === hoveredArt.id);
-            if (idx !== -1) selectTrack(idx, true);
-          } else if (isSpinning) {
-            syncExternalAudio();
-          }
-        }
-      }
-    }
-
-    function toggleAudio(forceOn = false) {
-      initAudio();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      audioUnlocked = true;
-      if (bootToast) bootToast.classList.add("hidden");
-      audioEnabled = forceOn ? true : !audioEnabled;
-      const now = audioCtx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setTargetAtTime(audioEnabled ? 0.85 : 0.0001, now, 0.25);
+      startWarmAmbientBed();
+      connectMediaAnalyser();
       audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
       audioBtn.classList.toggle("active", audioEnabled);
-      syncExternalAudio();
     }
 
     audioBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      toggleAudio();
+      unlockAudioOnGesture();
+      audioEnabled = !audioEnabled;
+      bgmPlayer.muted = !audioEnabled;
+      if (masterGain && audioCtx) {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(audioEnabled ? 0.85 : 0.0001, now, 0.25);
+      }
+      if (audioEnabled && isSpinning && bgmPlayer.paused && bgmPlayer.src) {
+        bgmPlayer.play().catch(() => {});
+      }
+      audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
+      audioBtn.classList.toggle("active", audioEnabled);
     });
 
-    if (bootToast) {
-      bootToast.addEventListener("click", (e) => {
-        e.stopPropagation();
+    ["pointerdown", "touchstart", "keydown"].forEach((evtName) => {
+      window.addEventListener(evtName, () => {
         unlockAudioOnGesture();
-      });
-    }
-
-    window.addEventListener("pointerdown", unlockAudioOnGesture);
-    window.addEventListener("keydown", unlockAudioOnGesture);
+      }, { once: true, passive: true });
+    });
 
     function playGrainPulse(intensity) {
       if (!audioEnabled || !audioCtx || audioCtx.state !== "running") return;
       const now = performance.now();
-      if (now - lastGrainSoundTime < 42) return;
+      if (now - lastGrainSoundTime < 44) return;
       lastGrainSoundTime = now;
 
       const t = audioCtx.currentTime;
@@ -1485,7 +1497,7 @@
     function playNodePing(index) {
       if (!audioEnabled || !audioCtx || audioCtx.state !== "running") return;
       const t = audioCtx.currentTime;
-      const baseFreq = 660 + index * 110;
+      const baseFreq = 660 + index * 95;
       [0, 0.065].forEach((offset, i) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -1501,197 +1513,169 @@
       });
     }
 
+    function updatePlayingUI(playing) {
+      isSpinning = playing;
+      recDot.classList.toggle("playing", playing);
+      if (mPlayBtn) {
+        mPlayBtn.textContent = playing ? "❚❚ PAUSE" : "▶ PLAY";
+        mPlayBtn.classList.toggle("playing", playing);
+      }
+      const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
+      targetArmAngle = playing ? track.armAngle : REST_ARM_ANGLE;
+    }
+
     const nodeElements = [];
     const lineElements = [];
     let polyElement = null;
-    let tonearmGroup = null;
-
-    function buildDossierHTML(art) {
-      if (art.type === "profile") {
-        const skillsHtml = art.skills.map((s) => `<span class="skill-pill">${s}</span>`).join("");
-        return `
-          <div class="modal-kicker">ALBUM CREDITS // NODE ${art.id}</div>
-          <h2 class="modal-title">${art.title}</h2>
-          <div class="modal-subtitle">${art.subtitle}</div>
-          <div class="modal-section-label">EDUCATION & CORE COMPETENCIES // 教育背景与四大核心能力</div>
-          <div class="modal-liner-note" style="margin-bottom:10px; padding:8px 11px; font-family:var(--sans); font-size:12.5px;">
-            🎓 <strong>${art.education}</strong><br>
-            🧭 <strong>十年视觉迁徙</strong>：广州（广告基石）➔ 东莞（3D破局）➔ 杭州（大厂全链路）
-          </div>
-          <div class="profile-tags">${skillsHtml}</div>
-          <div class="modal-section-label">GEAR & SOFTWARE // 武器库</div>
-          <div class="modal-specs" style="border-top:none; padding-top:0; margin-bottom:10px;">${art.tools}</div>
-          <div class="contact-grid">
-            <div class="contact-items">
-              <div>TEL: ${art.phone}</div>
-              <div>MAIL: ${art.email}</div>
-              <div style="color:var(--mint); font-size:9.5px;">WECHAT: 扫码添加主理人</div>
-            </div>
-            <div class="qr-placeholder">WECHAT<br>QR CODE<br>[占位框]</div>
-          </div>
-          <a class="portfolio-cta" href="${art.portfolioUrl}" onclick="event.preventDefault();">↗ OPEN ONLINE PORTFOLIO // 在线作品集入口（预留链接位）</a>
-        `;
-      }
-
-      const careerItems = art.careers
-        .map((c) => `<li><span class="time-tag">[${c.time}]</span>${c.text}</li>`)
-        .join("");
-
-      return `
-        <div class="modal-kicker">TRACK ${art.id} // 专属 BGM：${art.bgmName}</div>
-        <h2 class="modal-title">${art.title}</h2>
-        <div class="modal-subtitle">${art.subtitle}</div>
-        <div class="modal-section-label">TIMELINE & ROLES // 履历坐标</div>
-        <ul class="modal-career-list">${careerItems}</ul>
-        <div class="modal-section-label">LINER NOTES // 唱片内页手记</div>
-        <div class="modal-liner-note">“${art.linerNote}”</div>
-        <div class="modal-specs">${art.specs}</div>
-      `;
-    }
-
-    function updatePlaybackUI() {
-      recDot.classList.toggle("playing", isSpinning);
-      if (mPlayBtn) {
-        mPlayBtn.textContent = isSpinning ? "❚❚ PAUSE" : "▶ PLAY";
-        mPlayBtn.classList.toggle("playing", isSpinning);
-      }
-    }
-
-    function renderMobilePanel(idx) {
-      activeMobileNodeIdx = idx;
-      const art = ARCHIVE_NODES[idx];
-      if (!art) return;
-
-      mTabs.forEach((tab) => {
-        tab.classList.toggle("active", Number(tab.dataset.idx) === idx);
-      });
-
-      if (art.type === "track") {
-        mTrackKicker.textContent = `TRACK ${art.id} // ${art.shortLabel}`;
-        mTrackTitle.textContent = art.title;
-        mTrackBgm.textContent = `♪ BGM：${art.bgmName}`;
-        mPlayBtn.style.display = "inline-block";
-      } else {
-        mTrackKicker.textContent = `NODE 05 // CREDITS & CONTACT`;
-        mTrackTitle.textContent = art.title;
-        mTrackBgm.textContent = `华南师范大学 · 艺术设计专业`;
-        mPlayBtn.style.display = "none";
-      }
-
-      if (mDossierBody) {
-        mDossierBody.innerHTML = buildDossierHTML(art);
-      }
-      updatePlaybackUI();
-    }
 
     function selectTrack(idx, autoPlay = true) {
-      const track = ARCHIVE_NODES[idx];
-      if (!track || track.type !== "track") return;
-
+      const node = ARCHIVE_NODES[idx];
+      if (!node || node.type !== "track") return;
       currentTrackIdx = idx;
-      deckTrackNum.textContent = `TRACK ${track.id}`;
-      deckTrackTitle.textContent = track.title;
-      deckBgmText.textContent = `♪ BGM：${track.bgmName} // ${track.shortLabel}`;
 
-      if (autoPlay) {
-        isSpinning = true;
-        targetArmAngle = track.armAngle;
+      deckTrackNum.textContent = `TRACK ${node.id}`;
+      deckTrackTitle.textContent = node.title;
+      deckBgmText.textContent = `♪ BGM：${node.bgmName} // ${node.shortLabel}`;
+
+      if (mTrackKicker) {
+        mTrackKicker.textContent = `${node.id === "01" || node.id === "02" ? "SIDE A" : "SIDE B"} · TRACK ${node.id} // ${node.shortLabel}`;
+        mTrackTitle.textContent = node.title;
+        mTrackBgm.textContent = `♪ BGM：${node.bgmName}`;
+      }
+
+      if (nodeElements.length) {
+        nodeElements.forEach((el, i) => {
+          el.classList.toggle("is-current", i === idx);
+        });
+      }
+
+      if (node.audioSrc && bgmPlayer.src !== node.audioSrc) {
+        bgmPlayer.src = node.audioSrc;
+      }
+
+      if (autoPlay && node.audioSrc) {
+        bgmPlayer.muted = !audioEnabled;
+        const p = bgmPlayer.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (bootToast) bootToast.classList.add("hidden");
+            updatePlayingUI(true);
+          }).catch(() => {
+            // 若浏览器策略延迟了 <audio> 播放，仍保持唱臂落针旋转与 Web Audio 环境声反馈
+            updatePlayingUI(true);
+          });
+        } else {
+          updatePlayingUI(true);
+        }
       } else {
-        targetArmAngle = isSpinning ? track.armAngle : REST_ARM_ANGLE;
+        updatePlayingUI(isSpinning);
       }
-
-      updatePlaybackUI();
-
-      nodeElements.forEach((el, i) => {
-        el.classList.toggle("is-current", i === idx);
-      });
-
-      if (isMobileViewport()) {
-        renderMobilePanel(idx);
-      }
-
-      syncExternalAudio();
     }
 
     function stopPlayback() {
-      isSpinning = false;
-      targetArmAngle = REST_ARM_ANGLE;
-      updatePlaybackUI();
       bgmPlayer.pause();
+      updatePlayingUI(false);
     }
 
-    function toggleSpin() {
-      isSpinning = !isSpinning;
-      const track = ARCHIVE_NODES[currentTrackIdx];
-      targetArmAngle = isSpinning && track ? track.armAngle : REST_ARM_ANGLE;
-      updatePlaybackUI();
-      syncExternalAudio();
+    function toggleSpinPlayback() {
+      unlockAudioOnGesture();
+      if (isSpinning && !bgmPlayer.paused) {
+        stopPlayback();
+      } else {
+        selectTrack(currentTrackIdx, true);
+      }
     }
 
-    document.getElementById("deck-prev").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const prevIdx = (currentTrackIdx - 1 + 4) % 4;
-      selectTrack(prevIdx, true);
-      playNodePing(prevIdx);
+    document.getElementById("deck-play").addEventListener("click", toggleSpinPlayback);
+    document.getElementById("deck-prev").addEventListener("click", () => {
+      unlockAudioOnGesture();
+      selectTrack((currentTrackIdx - 1 + 4) % 4, true);
     });
-
-    document.getElementById("deck-next").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const nextIdx = (currentTrackIdx + 1) % 4;
-      selectTrack(nextIdx, true);
-      playNodePing(nextIdx);
+    document.getElementById("deck-next").addEventListener("click", () => {
+      unlockAudioOnGesture();
+      selectTrack((currentTrackIdx + 1) % 4, true);
     });
-
-    document.getElementById("deck-play").addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleSpin();
-    });
-
-    document.getElementById("deck-open-current").addEventListener("click", () => {
-      openModal(currentTrackIdx);
-    });
-
-    document.getElementById("deck-profile").addEventListener("click", (e) => {
-      e.stopPropagation();
-      openModal(4);
-    });
-
+    document.getElementById("deck-open-current").addEventListener("click", () => openModal(currentTrackIdx));
+    document.getElementById("deck-profile").addEventListener("click", () => openModal(4));
     document.getElementById("open-profile-top").addEventListener("click", () => {
       if (isMobileViewport()) {
         renderMobilePanel(4);
-        mDossierBody.scrollIntoView({ behavior: "smooth" });
       } else {
         openModal(4);
       }
     });
 
     if (mPlayBtn) {
-      mPlayBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        unlockAudioOnGesture();
-        toggleSpin();
+      mPlayBtn.addEventListener("click", () => {
+        toggleSpinPlayback();
       });
+    }
+
+    function renderMobilePanel(idx) {
+      activeMobileNodeIdx = idx;
+      mTabs.forEach((tab, i) => tab.classList.toggle("active", i === idx));
+      const item = ARCHIVE_NODES[idx];
+      if (!item || !mDossierBody) return;
+
+      if (item.type === "profile") {
+        mDossierBody.innerHTML = `
+          <div class="modal-kicker">ALBUM CREDITS // NODE 05</div>
+          <h2 class="modal-title">${item.title}</h2>
+          <div class="modal-subtitle">${item.subtitle}</div>
+          <div class="modal-section-label">EDUCATION // 教育背景</div>
+          <ul class="modal-career-list">
+            <li><span class="time-tag">DEGREE</span>${item.education}</li>
+          </ul>
+          <div class="modal-section-label">CAPABILITIES // 四大核心能力矩阵</div>
+          <div class="profile-tags">
+            ${item.skills.map((s) => `<span class="skill-pill">${s}</span>`).join("")}
+          </div>
+          <div class="modal-section-label">GEAR & SOFTWARE // 工具武器库</div>
+          <div class="modal-liner-note" style="font-family: var(--mono); font-size: 11px;">${item.tools}</div>
+          <div class="modal-section-label">CONTACT & PORTFOLIO // 联系与作品集</div>
+          <div class="contact-grid">
+            <div class="contact-items">
+              <div>TEL : ${item.phone}</div>
+              <div>MAIL: ${item.email}</div>
+            </div>
+            <div class="qr-placeholder">WECHAT<br>QR CODE<br>[预留框]</div>
+          </div>
+          <a class="portfolio-cta" href="${item.portfolioUrl}" target="_blank" rel="noopener">↗ OPEN ONLINE PORTFOLIO // 在线作品集入口（预留链接）</a>
+        `;
+      } else {
+        mDossierBody.innerHTML = `
+          <div class="modal-kicker">TRACK ${item.id} // ${item.shortLabel}</div>
+          <h2 class="modal-title">${item.title}</h2>
+          <div class="modal-subtitle">${item.subtitle}</div>
+          <div class="modal-section-label">TIMELINE // 履历轨迹</div>
+          <ul class="modal-career-list">
+            ${item.careers.map((c) => `<li><span class="time-tag">${c.time}</span>${c.text}</li>`).join("")}
+          </ul>
+          <div class="modal-section-label">LINER NOTES // 专辑内页手记</div>
+          <div class="modal-liner-note">“${item.linerNote}”</div>
+          <div class="modal-specs">${item.specs}</div>
+        `;
+      }
     }
 
     mTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const idx = Number(tab.dataset.idx);
         unlockAudioOnGesture();
-        if (ARCHIVE_NODES[idx].type === "track") {
+        renderMobilePanel(idx);
+        if (idx < 4) {
           selectTrack(idx, true);
-        } else {
-          renderMobilePanel(idx);
         }
       });
     });
 
     function getBreathFactor(t) {
-      return 1 + Math.sin(t * 0.95) * 0.025;
+      return 1 + Math.sin(t * 0.95) * 0.02;
     }
 
     function getBaseScale(t = time) {
       if (isMobileViewport()) {
-        return Math.min(width, height) * 0.44 * getBreathFactor(t);
+        return Math.min(width * 0.34, height * 0.38);
       }
       return Math.min(width, height) * 0.25 * zoom * getBreathFactor(t);
     }
@@ -1699,13 +1683,13 @@
     function getPlanetCenter() {
       if (isMobileViewport()) {
         return {
-          cx: width * 0.48,
+          cx: width * 0.46,
           cy: height * 0.50
         };
       }
       return {
-        cx: width * 0.5 + smoothNormX * 26,
-        cy: height * 0.5 + smoothNormY * 18
+        cx: width * 0.5 + smoothNormX * 22,
+        cy: height * 0.48 + smoothNormY * 14
       };
     }
 
@@ -1718,21 +1702,418 @@
       };
     }
 
+    const armCanvas = document.getElementById("tonearm-3d-canvas");
+    let armScene = null;
+    let armCamera = null;
+    let armRenderer = null;
+    let armRootGroup = null;
+    let armPivotGroup = null;
+    let stylusGlowMesh = null;
+    let stylusLight = null;
+
+    function init3DTonearm() {
+      if (typeof THREE === "undefined" || !armCanvas) return;
+
+      armScene = new THREE.Scene();
+      armCamera = new THREE.PerspectiveCamera(28, width / height, 0.1, 100);
+      armCamera.position.set(0, 0, 14);
+      armCamera.lookAt(0, 0, 0);
+
+      armRenderer = new THREE.WebGLRenderer({
+        canvas: armCanvas,
+        alpha: true,
+        antialias: true
+      });
+      armRenderer.setSize(width, height);
+      armRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const ambient = new THREE.AmbientLight(0xd8e2de, 0.72);
+      armScene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xfff2e0, 1.7);
+      keyLight.position.set(-5, 6, 9);
+      armScene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x86bbae, 1.35);
+      rimLight.position.set(6, -3, 5);
+      armScene.add(rimLight);
+
+      const darkTitaniumMat = new THREE.MeshStandardMaterial({
+        color: 0x161b19,
+        metalness: 0.85,
+        roughness: 0.28
+      });
+      const brushedSilverMat = new THREE.MeshStandardMaterial({
+        color: 0xcbc4b8,
+        metalness: 0.9,
+        roughness: 0.22
+      });
+      const brassGoldMat = new THREE.MeshStandardMaterial({
+        color: 0xd1aa86,
+        metalness: 0.88,
+        roughness: 0.25
+      });
+      const mintLineMat = new THREE.LineBasicMaterial({
+        color: 0x86bbae,
+        transparent: true,
+        opacity: 0.72
+      });
+      const creamLineMat = new THREE.LineBasicMaterial({
+        color: 0xeae3d7,
+        transparent: true,
+        opacity: 0.65
+      });
+
+      function addWireframeEdges(mesh, mat = mintLineMat, threshold = 24) {
+        const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
+        const line = new THREE.LineSegments(edges, mat);
+        mesh.add(line);
+      }
+
+      armRootGroup = new THREE.Group();
+      armScene.add(armRootGroup);
+
+      const baseGroup = new THREE.Group();
+      armRootGroup.add(baseGroup);
+
+      const plinthGeo = new THREE.CylinderGeometry(0.46, 0.50, 0.14, 36);
+      plinthGeo.rotateX(Math.PI / 2);
+      const plinthMesh = new THREE.Mesh(plinthGeo, darkTitaniumMat);
+      plinthMesh.position.z = 0.07;
+      addWireframeEdges(plinthMesh, mintLineMat, 28);
+      baseGroup.add(plinthMesh);
+
+      const collarGeo = new THREE.CylinderGeometry(0.32, 0.35, 0.22, 32);
+      collarGeo.rotateX(Math.PI / 2);
+      const collarMesh = new THREE.Mesh(collarGeo, darkTitaniumMat);
+      collarMesh.position.z = 0.22;
+      addWireframeEdges(collarMesh, creamLineMat, 28);
+      baseGroup.add(collarMesh);
+
+      const brassRingGeo = new THREE.TorusGeometry(0.335, 0.016, 12, 36);
+      const brassRingMesh = new THREE.Mesh(brassRingGeo, brassGoldMat);
+      brassRingMesh.position.z = 0.24;
+      baseGroup.add(brassRingMesh);
+
+      const leverCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.32, -0.08, 0.22),
+        new THREE.Vector3(-0.52, -0.24, 0.26),
+        new THREE.Vector3(-0.46, -0.44, 0.28)
+      ]);
+      const leverGeo = new THREE.TubeGeometry(leverCurve, 16, 0.022, 10, false);
+      const leverMesh = new THREE.Mesh(leverGeo, brassGoldMat);
+      baseGroup.add(leverMesh);
+
+      armPivotGroup = new THREE.Group();
+      armPivotGroup.position.z = 0.38;
+      armRootGroup.add(armPivotGroup);
+
+      const yokeGeo = new THREE.BoxGeometry(0.42, 0.26, 0.22);
+      const yokeMesh = new THREE.Mesh(yokeGeo, darkTitaniumMat);
+      addWireframeEdges(yokeMesh, mintLineMat, 20);
+      armPivotGroup.add(yokeMesh);
+
+      const capGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.28, 24);
+      capGeo.rotateX(Math.PI / 2);
+      const capMesh = new THREE.Mesh(capGeo, brushedSilverMat);
+      addWireframeEdges(capMesh, creamLineMat, 30);
+      armPivotGroup.add(capMesh);
+
+      const rearStubGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.44, 16);
+      const rearStubMesh = new THREE.Mesh(rearStubGeo, brushedSilverMat);
+      rearStubMesh.position.set(0, 0.22, 0);
+      armPivotGroup.add(rearStubMesh);
+
+      const cwGeo = new THREE.CylinderGeometry(0.185, 0.185, 0.44, 32);
+      const cwMesh = new THREE.Mesh(cwGeo, darkTitaniumMat);
+      cwMesh.position.set(0, 0.56, 0);
+      addWireframeEdges(cwMesh, creamLineMat, 26);
+      armPivotGroup.add(cwMesh);
+
+      const cwDialGeo = new THREE.CylinderGeometry(0.192, 0.192, 0.055, 32);
+      const cwDialMesh = new THREE.Mesh(cwDialGeo, brassGoldMat);
+      cwDialMesh.position.set(0, 0.42, 0);
+      armPivotGroup.add(cwDialMesh);
+
+      const armCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, -0.78, 0.02),
+        new THREE.Vector3(-0.04, -1.48, 0.02),
+        new THREE.Vector3(-0.28, -2.02, -0.01),
+        new THREE.Vector3(-0.74, -2.44, -0.05),
+        new THREE.Vector3(-1.28, -2.82, -0.10)
+      ]);
+      const armTubeGeo = new THREE.TubeGeometry(armCurve, 48, 0.046, 16, false);
+      const armTubeMesh = new THREE.Mesh(armTubeGeo, brushedSilverMat);
+      armPivotGroup.add(armTubeMesh);
+
+      const wireCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.055, 0, 0.03),
+        new THREE.Vector3(0.055, -0.78, 0.05),
+        new THREE.Vector3(0.015, -1.48, 0.05),
+        new THREE.Vector3(-0.22, -2.02, 0.02),
+        new THREE.Vector3(-0.68, -2.44, -0.02),
+        new THREE.Vector3(-1.22, -2.82, -0.07)
+      ]);
+      const wireTubeGeo = new THREE.TubeGeometry(wireCurve, 40, 0.009, 6, false);
+      const wireTubeMesh = new THREE.Mesh(wireTubeGeo, new THREE.MeshBasicMaterial({ color: 0x86bbae }));
+      armPivotGroup.add(wireTubeMesh);
+
+      const lockGeo = new THREE.CylinderGeometry(0.068, 0.068, 0.14, 20);
+      lockGeo.rotateZ(0.62);
+      const lockMesh = new THREE.Mesh(lockGeo, brassGoldMat);
+      lockMesh.position.set(-1.25, -2.80, -0.095);
+      armPivotGroup.add(lockMesh);
+
+      const headshellGroup = new THREE.Group();
+      headshellGroup.position.set(-1.32, -2.85, -0.10);
+      headshellGroup.rotation.z = 0.62;
+      armPivotGroup.add(headshellGroup);
+
+      const shellGeo = new THREE.BoxGeometry(0.24, 0.54, 0.12);
+      const shellMesh = new THREE.Mesh(shellGeo, darkTitaniumMat);
+      shellMesh.position.set(0, -0.24, 0.02);
+      addWireframeEdges(shellMesh, creamLineMat, 15);
+      headshellGroup.add(shellMesh);
+
+      const cartBodyGeo = new THREE.BoxGeometry(0.16, 0.34, 0.14);
+      const cartBodyMesh = new THREE.Mesh(cartBodyGeo, brushedSilverMat);
+      cartBodyMesh.position.set(0, -0.28, -0.05);
+      addWireframeEdges(cartBodyMesh, mintLineMat, 15);
+      headshellGroup.add(cartBodyMesh);
+
+      const fingerCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.11, -0.18, 0.04),
+        new THREE.Vector3(0.26, -0.22, 0.10),
+        new THREE.Vector3(0.32, -0.34, 0.12)
+      ]);
+      const fingerGeo = new THREE.TubeGeometry(fingerCurve, 12, 0.014, 8, false);
+      const fingerMesh = new THREE.Mesh(fingerGeo, brushedSilverMat);
+      headshellGroup.add(fingerMesh);
+
+      const cantileverGeo = new THREE.CylinderGeometry(0.008, 0.014, 0.24, 8);
+      cantileverGeo.rotateX(0.45);
+      const cantileverMesh = new THREE.Mesh(cantileverGeo, brassGoldMat);
+      cantileverMesh.position.set(0, -0.48, -0.14);
+      headshellGroup.add(cantileverMesh);
+
+      const tipGeo = new THREE.OctahedronGeometry(0.032, 0);
+      const tipMat = new THREE.MeshBasicMaterial({ color: 0x86bbae });
+      stylusGlowMesh = new THREE.Mesh(tipGeo, tipMat);
+      stylusGlowMesh.position.set(0, -0.56, -0.22);
+      headshellGroup.add(stylusGlowMesh);
+
+      stylusLight = new THREE.PointLight(0x86bbae, 0.6, 2.2);
+      stylusLight.position.set(0, -0.56, -0.22);
+      headshellGroup.add(stylusLight);
+    }
+
+    function positionPreviewCard(art) {
+      const pos = getNodeScreenPos(art);
+      const cardW = 244;
+      const cardH = 172;
+      const gap = 18;
+
+      let left = pos.x + gap;
+      let top = pos.y - cardH * 0.5;
+
+      if (left + cardW > width - 20) {
+        left = pos.x - cardW - gap;
+      }
+      top = Math.max(62, Math.min(height - cardH - 74, top));
+      left = Math.max(20, left);
+
+      previewCard.style.left = `${left}px`;
+      previewCard.style.top = `${top}px`;
+    }
+
+    // 计算唱臂在当前视角下的枢轴点、尾配重、J型臂管与唱针落点
+    function getTonearmGeometry(cx, cy, s) {
+      const breathTilt = Math.sin(time * 0.95) * 0.015;
+      const tiltX = 0.25 + smoothNormY * 0.11 + breathTilt;
+      const tiltZ = -0.22 + smoothNormX * 0.11;
+      const perspectiveY = Math.sin(tiltX);
+
+      // 枢轴位于右上方外侧，唱针摆动时落于星环音轨范围（r ≈ 0.78~1.38）
+      const localPivotX = s * 1.48;
+      const localPivotY = -s * 0.42;
+      const cosZ = Math.cos(tiltZ);
+      const sinZ = Math.sin(tiltZ);
+
+      const pivotX = cx + localPivotX * cosZ - (localPivotY * perspectiveY) * sinZ;
+      const pivotY = cy + localPivotX * sinZ + (localPivotY * perspectiveY) * cosZ;
+
+      const armLen = s * 0.88;
+      const tailLen = s * 0.22;
+      const baseAngle = Math.PI * 0.82 + currentArmAngle * 0.48;
+
+      // 尾配重端
+      const tailX = pivotX - Math.cos(baseAngle) * tailLen;
+      const tailY = pivotY - Math.sin(baseAngle) * tailLen * Math.max(0.55, perspectiveY);
+
+      // J 型臂管中段与唱头端
+      const midAngle = baseAngle + 0.12;
+      const midX = pivotX + Math.cos(midAngle) * (armLen * 0.56);
+      const midY = pivotY + Math.sin(midAngle) * (armLen * 0.56) * Math.max(0.55, perspectiveY);
+
+      const tipAngle = baseAngle + 0.28;
+      const tipX = pivotX + Math.cos(tipAngle) * armLen;
+      const tipY = pivotY + Math.sin(tipAngle) * armLen * Math.max(0.55, perspectiveY);
+
+      return { pivotX, pivotY, tailX, tailY, midX, midY, tipX, tipY, tipAngle };
+    }
+
+    // 绘制与 HUD 准星和连线同风格的 ASCII 观测唱臂刻度与导引线
+    function drawAsciiTonearmOverlay(cx, cy, s) {
+      const geom = getTonearmGeometry(cx, cy, s);
+      stylusScreenPos = { x: geom.tipX, y: geom.tipY };
+      isStylusEngaged = isSpinning;
+
+      ctx.save();
+
+      // 1. 枢轴到针尖的微弱测绘参考线
+      ctx.strokeStyle = isSpinning ? "rgba(134, 187, 174, 0.34)" : "rgba(161, 154, 142, 0.16)";
+      ctx.lineWidth = 0.9;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(geom.pivotX, geom.pivotY);
+      ctx.lineTo(geom.tipX, geom.tipY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. 枢轴基座外框与十字中心
+      ctx.strokeStyle = "rgba(134, 187, 174, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(geom.pivotX - 7, geom.pivotY - 7, 14, 14);
+      ctx.beginPath();
+      ctx.moveTo(geom.pivotX - 10, geom.pivotY);
+      ctx.lineTo(geom.pivotX + 10, geom.pivotY);
+      ctx.moveTo(geom.pivotX, geom.pivotY - 10);
+      ctx.lineTo(geom.pivotX, geom.pivotY + 10);
+      ctx.stroke();
+
+      // 3. 唱针落点准星与播放时的声波涟漪环
+      const tipColor = isSpinning ? "rgba(158, 240, 220, 0.92)" : "rgba(209, 170, 134, 0.65)";
+      ctx.strokeStyle = tipColor;
+      ctx.beginPath();
+      ctx.moveTo(geom.tipX - 6, geom.tipY);
+      ctx.lineTo(geom.tipX + 6, geom.tipY);
+      ctx.moveTo(geom.tipX, geom.tipY - 6);
+      ctx.lineTo(geom.tipX, geom.tipY + 6);
+      ctx.stroke();
+
+      if (isSpinning) {
+        const ripplePhase = (time * 1.4) % 1;
+        const rippleR = 4 + ripplePhase * (14 + audioEnergy * 10);
+        ctx.strokeStyle = `rgba(134, 187, 174, ${(1 - ripplePhase) * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(geom.tipX, geom.tipY, rippleR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 4. 极简等宽遥测标注
+      ctx.font = `8.5px "SF Mono", "JetBrains Mono", Consolas, monospace`;
+      ctx.fillStyle = isSpinning ? "rgba(134, 187, 174, 0.85)" : "rgba(161, 154, 142, 0.65)";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isSpinning ? "ARM // TRACKING" : "ARM // STANDBY", geom.pivotX + 12, geom.pivotY - 2);
+
+      ctx.restore();
+    }
+
+    function openModal(idx) {
+      modalArtIndex = idx;
+      const item = ARCHIVE_NODES[idx];
+      modalVisualCaption.textContent = item.visualCaption;
+
+      if (item.image) {
+        modalMedia.src = item.image;
+        modalMedia.hidden = false;
+        modalHdCanvas.hidden = true;
+      } else {
+        modalMedia.hidden = true;
+        modalHdCanvas.hidden = false;
+      }
+
+      if (item.type === "profile") {
+        modalDynamicBody.innerHTML = `
+          <div class="modal-kicker">ALBUM CREDITS // NODE 05</div>
+          <h2 class="modal-title">${item.title}</h2>
+          <div class="modal-subtitle">${item.subtitle}</div>
+
+          <div class="modal-section-label">EDUCATION // 教育背景</div>
+          <ul class="modal-career-list">
+            <li><span class="time-tag">DEGREE</span>${item.education}</li>
+          </ul>
+
+          <div class="modal-section-label">CAPABILITIES // 四大核心能力矩阵</div>
+          <div class="profile-tags">
+            ${item.skills.map((s) => `<span class="skill-pill">${s}</span>`).join("")}
+          </div>
+
+          <div class="modal-section-label">GEAR & SOFTWARE // 工具武器库</div>
+          <div class="modal-liner-note" style="font-family: var(--mono); font-size: 11px;">${item.tools}</div>
+
+          <div class="modal-section-label">CONTACT & PORTFOLIO // 联系与作品集</div>
+          <div class="contact-grid">
+            <div class="contact-items">
+              <div>TEL : ${item.phone}</div>
+              <div>MAIL: ${item.email}</div>
+            </div>
+            <div class="qr-placeholder">WECHAT<br>QR CODE<br>[预留框]</div>
+          </div>
+          <a class="portfolio-cta" href="${item.portfolioUrl}" target="_blank" rel="noopener">↗ OPEN ONLINE PORTFOLIO // 在线作品集入口（预留链接）</a>
+        `;
+      } else {
+        modalDynamicBody.innerHTML = `
+          <div class="modal-kicker">TRACK ${item.id} // BGM: ${item.bgmName}</div>
+          <h2 class="modal-title">${item.title}</h2>
+          <div class="modal-subtitle">${item.subtitle}</div>
+
+          <div class="modal-section-label">TIMELINE // 履历轨迹</div>
+          <ul class="modal-career-list">
+            ${item.careers.map((c) => `<li><span class="time-tag">${c.time}</span>${c.text}</li>`).join("")}
+          </ul>
+
+          <div class="modal-section-label">LINER NOTES // 专辑内页手记</div>
+          <div class="modal-liner-note">“${item.linerNote}”</div>
+
+          <div class="modal-specs">${item.specs}</div>
+        `;
+      }
+
+      modalBackdrop.classList.add("open");
+      playNodePing(idx);
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalArtIndex = -1;
+      if (!hoveredArt && !isMobileViewport()) {
+        stopPlayback();
+      }
+    }
+
     function initHUD() {
       nodesLayer.innerHTML = "";
       svg.innerHTML = "";
       nodeElements.length = 0;
       lineElements.length = 0;
 
+      if (armRenderer) {
+        armRenderer.dispose();
+        armRenderer = null;
+      }
+
       polyElement = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
       polyElement.setAttribute("fill", "none");
-      polyElement.setAttribute("stroke", "rgba(134, 187, 174, 0.26)");
+      polyElement.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
       polyElement.setAttribute("stroke-width", "1.1");
       svg.appendChild(polyElement);
 
       ARCHIVE_NODES.forEach((art, idx) => {
         const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
+        line.setAttribute("stroke", "rgba(134, 187, 174, 0.42)");
         line.setAttribute("stroke-width", "1.1");
         svg.appendChild(line);
         lineElements.push(line);
@@ -1744,42 +2125,47 @@
           <div class="node-cross"></div>
           <div class="node-box"></div>
           <div class="node-meta">
-            <span class="node-id">[${art.id}] ${art.title.replace(/[《》]/g, "")}</span>
+            <span class="node-id">${art.id}</span>
             <span class="node-coords">${art.shortLabel}</span>
           </div>
         `;
 
         el.addEventListener("mouseenter", () => {
+          if (isMobileViewport()) return;
           hoveredArt = art;
+          targetLensRadius = 0;
           el.classList.add("active");
           line.setAttribute("stroke", "rgba(134, 187, 174, 0.92)");
           line.setAttribute("stroke-width", "1.45");
           previewTitle.textContent = art.title;
-          previewTag.textContent = art.type === "track" ? `TRACK ${art.id}` : "PROFILE";
-          previewBgm.textContent = art.type === "track" ? `♪ ${art.bgmName}` : `★ ${art.shortLabel}`;
+          previewTag.textContent = art.type === "profile" ? "CREDITS" : `TRACK ${art.id}`;
+          previewBgm.textContent = art.type === "profile" ? `★ ${art.education}` : `♪ ${art.bgmName}`;
           positionPreviewCard(art);
           previewCard.classList.add("visible");
 
           if (art.type === "track") {
             selectTrack(idx, true);
+          } else {
+            playNodePing(idx);
           }
-          playNodePing(idx);
         });
 
         el.addEventListener("mouseleave", () => {
+          if (isMobileViewport()) return;
           if (hoveredArt === art) hoveredArt = null;
           el.classList.remove("active");
-          line.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
+          line.setAttribute("stroke", "rgba(134, 187, 174, 0.42)");
           line.setAttribute("stroke-width", "1.1");
           previewCard.classList.remove("visible");
 
-          if (modalArtIndex === -1 && !isMobileViewport()) {
+          if (art.type === "track" && modalArtIndex === -1) {
             stopPlayback();
           }
         });
 
         el.addEventListener("click", (e) => {
           e.stopPropagation();
+          unlockAudioOnGesture();
           if (art.type === "track") {
             selectTrack(idx, true);
           }
@@ -1790,47 +2176,12 @@
         nodeElements.push(el);
       });
 
-      tonearmGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      tonearmGroup.setAttribute("id", "hud-tonearm");
-      svg.appendChild(tonearmGroup);
-
       syncHUDLayout();
     }
 
-    function renderTonearmSVG(cx, cy, s) {
-      if (!tonearmGroup) return;
-      const mobile = isMobileViewport();
-      const pivotX = mobile ? (cx + s * 1.15) : (cx + s * 1.46);
-      const pivotY = mobile ? (cy - s * 0.52) : (cy - s * 0.64);
-      const armScale = Math.max(0.55, s / (mobile ? 175 : 210));
-      const baseTiltDeg = -15;
-      const deg = baseTiltDeg + (currentArmAngle * 180) / Math.PI;
-
-      tonearmGroup.setAttribute(
-        "transform",
-        `translate(${pivotX.toFixed(1)}, ${pivotY.toFixed(1)}) rotate(${deg.toFixed(2)}) scale(${armScale.toFixed(3)})`
-      );
-
-      tonearmGroup.innerHTML = `
-        <circle cx="0" cy="0" r="24" fill="rgba(8, 11, 9, 0.86)" stroke="rgba(134, 187, 174, 0.55)" stroke-width="1.2" />
-        <circle cx="0" cy="0" r="16" fill="none" stroke="rgba(234, 227, 215, 0.32)" stroke-width="1" stroke-dasharray="3 3" />
-        <circle cx="0" cy="0" r="5" fill="#eae3d7" />
-        <rect x="-7" y="-36" width="14" height="16" rx="2" fill="rgba(14, 18, 16, 0.95)" stroke="#a19a8e" stroke-width="1.1" />
-        <line x1="-7" y1="-28" x2="7" y2="-28" stroke="#86bbae" stroke-width="1" />
-        <path d="M 0 0 L 0 68 Q 0 96 -24 114 L -68 148" fill="none" stroke="rgba(134, 187, 174, 0.32)" stroke-width="6.5" stroke-linecap="round" />
-        <path d="M 0 0 L 0 68 Q 0 96 -24 114 L -68 148" fill="none" stroke="#eae3d7" stroke-width="2.4" stroke-linecap="round" />
-        <g transform="translate(-68, 148) rotate(52)">
-          <rect x="-8" y="-3" width="24" height="12" rx="1.5" fill="#0d1210" stroke="#86bbae" stroke-width="1.3" />
-          <circle cx="-2" cy="1.5" r="1.2" fill="#eae3d7" />
-          <circle cx="4" cy="1.5" r="1.2" fill="#eae3d7" />
-          <circle cx="10" cy="1.5" r="1.2" fill="#eae3d7" />
-          <circle cx="-2" cy="5.5" r="1.2" fill="#eae3d7" />
-          <circle cx="4" cy="5.5" r="1.2" fill="#eae3d7" />
-          <circle cx="10" cy="5.5" r="1.2" fill="#eae3d7" />
-          <line x1="16" y1="3" x2="23" y2="8" stroke="#d1aa86" stroke-width="1.5" />
-          <circle cx="24" cy="9" r="2.6" fill="${isSpinning ? "#86bbae" : "#d1aa86"}" />
-        </g>
-      `;
+    function render3DTonearm(cx, cy, s) {
+      // 已替换为与全站 ASCII 网格一致的唱臂渲染
+      return;
     }
 
     function syncHUDLayout() {
@@ -1838,94 +2189,48 @@
       const s = getBaseScale();
       const mobile = isMobileViewport();
 
-      if (!mobile) {
-        const frameW = Math.min(width - 32, s * 2.15);
-        const frameH = Math.min(height - 64, s * 1.48);
-        hudFrame.style.left = `${cx}px`;
-        hudFrame.style.top = `${cy}px`;
-        hudFrame.style.width = `${frameW}px`;
-        hudFrame.style.height = `${frameH}px`;
+      render3DTonearm(cx, cy, s);
 
-        centerCross.style.left = `${cx}px`;
-        centerCross.style.top = `${cy}px`;
-
-        zoomLabel.textContent = `ZOOM ${Math.round(zoom * 100)}%`;
-
-        let pointsStr = "";
-        ARCHIVE_NODES.forEach((art, i) => {
-          const pos = getNodeScreenPos(art);
-          nodeElements[i].style.left = `${pos.x}px`;
-          nodeElements[i].style.top = `${pos.y}px`;
-
-          lineElements[i].setAttribute("x1", cx);
-          lineElements[i].setAttribute("y1", cy);
-          lineElements[i].setAttribute("x2", pos.x);
-          lineElements[i].setAttribute("y2", pos.y);
-
-          pointsStr += `${pos.x},${pos.y} `;
-        });
-        polyElement.setAttribute("points", pointsStr.trim());
-      } else {
+      if (mobile) {
+        polyElement.setAttribute("points", "");
         lineElements.forEach((line) => {
           line.setAttribute("x1", 0);
           line.setAttribute("y1", 0);
           line.setAttribute("x2", 0);
           line.setAttribute("y2", 0);
         });
-        polyElement.setAttribute("points", "");
+        return;
       }
 
-      renderTonearmSVG(cx, cy, s);
+      const frameW = Math.min(width - 48, s * 2.52);
+      const frameH = Math.min(height - 120, s * 1.38);
+      hudFrame.style.left = `${cx}px`;
+      hudFrame.style.top = `${cy}px`;
+      hudFrame.style.width = `${frameW}px`;
+      hudFrame.style.height = `${frameH}px`;
 
-      if (hoveredArt && !mobile) {
+      centerCross.style.left = `${cx}px`;
+      centerCross.style.top = `${cy}px`;
+
+      zoomLabel.textContent = `ZOOM ${Math.round(zoom * 100)}%`;
+
+      let pointsStr = "";
+      ARCHIVE_NODES.forEach((art, i) => {
+        const pos = getNodeScreenPos(art);
+        nodeElements[i].style.left = `${pos.x}px`;
+        nodeElements[i].style.top = `${pos.y}px`;
+
+        lineElements[i].setAttribute("x1", cx);
+        lineElements[i].setAttribute("y1", cy);
+        lineElements[i].setAttribute("x2", pos.x);
+        lineElements[i].setAttribute("y2", pos.y);
+
+        pointsStr += `${pos.x},${pos.y} `;
+      });
+      polyElement.setAttribute("points", pointsStr.trim());
+
+      if (hoveredArt) {
         positionPreviewCard(hoveredArt);
-      }
-    }
-
-    function positionPreviewCard(art) {
-      const pos = getNodeScreenPos(art);
-      const cardW = 244;
-      const cardH = 174;
-      const gap = 18;
-
-      let left = pos.x + gap;
-      let top = pos.y - cardH * 0.5;
-
-      if (left + cardW > width - 16) {
-        left = pos.x - cardW - gap;
-      }
-      top = Math.max(64, Math.min(height - cardH - 76, top));
-      left = Math.max(16, left);
-
-      previewCard.style.left = `${left}px`;
-      previewCard.style.top = `${top}px`;
-    }
-
-    function openModal(idx) {
-      modalArtIndex = idx;
-      const art = ARCHIVE_NODES[idx];
-      modalVisualCaption.textContent = art.visualCaption;
-
-      if (art.image) {
-        modalMedia.src = art.image;
-        modalMedia.hidden = false;
-        modalHdCanvas.hidden = true;
-      } else {
-        modalMedia.hidden = true;
-        modalHdCanvas.hidden = false;
-      }
-
-      modalDynamicBody.innerHTML = buildDossierHTML(art);
-      modalBackdrop.classList.add("open");
-      playNodePing(idx);
-    }
-
-    function closeModal() {
-      const closedIdx = modalArtIndex;
-      modalBackdrop.classList.remove("open");
-      modalArtIndex = -1;
-      if (!isMobileViewport() && (!hoveredArt || hoveredArt.id !== ARCHIVE_NODES[closedIdx]?.id)) {
-        stopPlayback();
       }
     }
 
@@ -1984,9 +2289,26 @@
 
     window.addEventListener("pointermove", (e) => {
       if (modalArtIndex !== -1 || isMobileViewport()) return;
+      mouseScreenX = e.clientX;
+      mouseScreenY = e.clientY;
+      pointerActive = true;
+
+      const overInteractiveUI = Boolean(
+        hoveredArt ||
+        e.target.closest(".node, .deck-bar, .top-bar, .boot-toast, .preview-card")
+      );
+      targetLensRadius = overInteractiveUI
+        ? 0
+        : Math.max(46, Math.min(78, getBaseScale() * 0.34));
+
       targetNormX = (e.clientX / width - 0.5) * 2;
       targetNormY = (e.clientY / height - 0.5) * 2;
       injectHeatAt(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointerleave", () => {
+      pointerActive = false;
+      targetLensRadius = 0;
     });
 
     window.addEventListener("wheel", (e) => {
@@ -2018,12 +2340,17 @@
     }, { passive: true });
 
     window.addEventListener("resize", () => {
-      const dim = getStageDimensions();
-      width = canvas.width = dim.w;
-      height = canvas.height = dim.h;
+      stageDim = getStageDimensions();
+      width = canvas.width = stageDim.w;
+      height = canvas.height = stageDim.h;
       cols = Math.ceil(width / CELL_W);
       rows = Math.ceil(height / CELL_H);
       heatGrid = new Float32Array(cols * rows);
+      if (armRenderer && armCamera) {
+        armCamera.aspect = width / height;
+        armCamera.updateProjectionMatrix();
+        armRenderer.setSize(width, height);
+      }
       if (isMobileViewport()) {
         renderMobilePanel(activeMobileNodeIdx);
       }
@@ -2032,29 +2359,55 @@
 
     function renderCosmicVinyl(t, spin) {
       ctx.clearRect(0, 0, width, height);
-      ctx.font = `11px "SF Mono", "JetBrains Mono", Consolas, monospace`;
-      ctx.textBaseline = "top";
 
       const scale = getBaseScale(t);
       const { cx, cy } = getPlanetCenter();
       const activeTrack = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
-      const activeRadius = activeTrack.trackRadius;
+      const mode = activeTrack.effectMode || "harmonic-drift";
+      const breathGlow = 1 + Math.sin(t * 1.45) * 0.045 + (isSpinning ? audioEnergy * 0.14 : 0);
+      const activeRingR = activeTrack.trackRadius || 1.05;
 
-      const breathTilt = Math.sin(t * 0.95) * 0.025;
-      const tiltX = 0.48 + smoothNormY * 0.14 + breathTilt;
-      const tiltZ = -0.26 + smoothNormX * 0.14;
+      if (!isMobileViewport() && introComplete && lensRadius > 1.5) {
+        drawVinylUnderlayLens(ctx, cx, cy, scale, spin, t, activeTrack);
+      }
+
+      if (introComplete && mode === "scan-reveal") {
+        drawSlantedScanVinyl(ctx, cx, cy, scale, spin, t, activeTrack);
+      }
+
+      ctx.font = `7px "SF Mono", "JetBrains Mono", Consolas, monospace`;
+      ctx.textBaseline = "top";
+
+      const breathTilt = Math.sin(t * 0.95) * 0.015;
+      const tiltX = 0.25 + smoothNormY * 0.11 + breathTilt;
+      const tiltZ = -0.22 + smoothNormX * 0.11;
 
       const cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
       const cosZ = Math.cos(tiltZ), sinZ = Math.sin(tiltZ);
 
-      const lx = -0.65, ly = -0.55, lz = 0.52;
-      const planetR = 0.48;
-      const ringInner = 0.64;
-      const ringOuter = 1.48;
-      const breathGlow = 1 + Math.sin(t * 0.95) * 0.06 + audioEnergy * 0.14;
+      const lx = -0.76, ly = -0.46, lz = 0.45;
+      const planetR = 0.46;
+      const planetBloomR = 0.56;
+      const ringInner = 0.60;
+      const ringOuter = 1.56;
+      const ringBloomInner = 0.50;
+      const ringBloomOuter = 1.72;
+
+      const revealLimit = introComplete ? 99 : Math.pow(bootProgress, 1.35) * 1.95;
+      // 宏观斜向直线扫描带 + 基于字符网格(CELL_W x CELL_H)的阶梯状字符锯齿边缘
+      const scanAngle = -0.66;
+      const scanNormX = Math.cos(scanAngle);
+      const scanNormY = Math.sin(scanAngle);
+      const scanWavePos = ((t * 0.58) % 2.4) - 1.2;
+      const scanHalfWidth = 0.105;
+      const sideBandPx = Math.max(18.0, CELL_W * 4.8);
+      const sideBandThickness = sideBandPx / Math.max(1, scale);
 
       for (let r = 0; r < rows; r++) {
         const py = (r * CELL_H + CELL_H * 0.5 - cy) / scale;
+        const normY = (py / scale) * 1.6;
+        const rowInVerticalGlitch = glitchActive > 0 && Math.abs(normY - glitchBandCenter) < glitchBandSpan;
+
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
           const heat = heatGrid[idx];
@@ -2065,15 +2418,47 @@
           }
 
           const px = (c * CELL_W + CELL_W * 0.5 - cx) / scale;
+          const pyLocal = (r * CELL_H + CELL_H * 0.5 - cy) / scale;
+          const normX = px / 1.4;
+          const normY = pyLocal / 0.85;
+          // 横向扁平条带衰减（横向范围更宽，纵向范围更扁平，不形成竖向块）
+          const dGlitchX = (normX - glitchCenterX) / Math.max(0.16, glitchSpanX);
+          const dGlitchY = (normY - glitchBandCenter) / Math.max(0.015, glitchBandSpan);
+          const glitchDistSq = dGlitchX * dGlitchX * 0.35 + dGlitchY * dGlitchY * 2.4;
+          const glitchFalloff = glitchActive > 0
+            ? Math.max(0, 1 - Math.sqrt(glitchDistSq))
+            : 0;
+          const inGlitchBand = glitchFalloff > 0.04;
+          // 仅做水平方向微偏移，避免竖向抖动
+          const rowJitter = inGlitchBand
+            ? Math.round(Math.sin(r * 19.7 + glitchSeed * 13.1) * 4.5 * glitchFalloff)
+            : 0;
+          const cellScreenX = c * CELL_W + CELL_W * 0.5;
+          const cellScreenY = r * CELL_H + CELL_H * 0.5;
+          const distToMouse = (introComplete && lensRadius > 1.5)
+            ? Math.hypot(cellScreenX - mouseScreenX, cellScreenY - mouseScreenY)
+            : Infinity;
+
+          let lensFade = 1;
+          if (distToMouse < lensRadius * 1.25) {
+            const tFade = Math.max(0, Math.min(1, (distToMouse - lensRadius * 0.25) / (lensRadius * 1.0)));
+            lensFade = tFade * tFade * (3 - 2 * tFade);
+          }
+
           const x1 = px * cosZ + py * sinZ;
           const y1 = -px * sinZ + py * cosZ;
 
           let intensity = 0;
-          let isMintGroove = false;
           let hitPlanet = false;
           let zSphere = -Infinity;
+          let isMintGroove = false;
+          let isBeaconStar = false;
+          let harmonicHighlight = 0;
 
           const r2 = x1 * x1 + y1 * y1;
+          const rDist = Math.sqrt(r2);
+          let onRingBody = false;
+
           if (r2 <= planetR * planetR) {
             zSphere = Math.sqrt(planetR * planetR - r2);
             const nx = x1 / planetR;
@@ -2082,15 +2467,35 @@
 
             const localY = ny * cosX - nz * sinX;
             const localZ = ny * sinX + nz * cosX;
-            const lon = Math.atan2(nx, localZ) + spin * 0.45;
+            const lon = Math.atan2(nx, localZ) + spin * 0.55 + t * 0.10;
 
             const band =
-              Math.sin(localY * 18 + Math.sin(lon * 2) * 0.6) * 0.16 +
-              Math.cos(localY * 32 - spin * 0.6) * 0.07;
+              Math.sin(localY * 24 + Math.sin(lon * 2.5) * 0.45) * 0.13 +
+              Math.cos(localY * 46 - spin * 0.7) * 0.055 +
+              Math.sin(localY * 72 + lon * 4.0) * 0.025;
 
-            const diff = Math.max(0.08, nx * lx + ny * ly + nz * lz);
-            intensity = Math.min(1, Math.max(0.11, (diff * 0.92 + band) * breathGlow));
+            const ringShadowBand = Math.abs(localY - 0.11) < 0.075 && nz > 0 ? 0.58 : 1.0;
+
+            const rawDot = nx * lx + ny * ly + nz * lz;
+            const terminator = Math.max(0.05, Math.pow(Math.max(0, (rawDot + 0.16) / 1.16), 1.35));
+            const rim = Math.pow(1 - Math.max(0, nz), 3.2) * (rawDot > -0.25 ? 0.28 : 0.06);
+
+            // 星球最外缘略微柔和收边，避免与背景产生生硬割裂
+            const edgeSoftness = Math.min(1, (planetR - rDist) / 0.032 + 0.72);
+            intensity = Math.min(1, Math.max(0.08, ((terminator * 0.94 + band + rim) * ringShadowBand * edgeSoftness) * breathGlow));
             hitPlanet = true;
+          } else if (rDist <= planetBloomR) {
+            // 星球外围柔和大气晕染层（强化可见度并平滑向外衰减）
+            const bloomT = 1 - (rDist - planetR) / (planetBloomR - planetR);
+            const smoothBloom = bloomT * bloomT * (3 - 2 * bloomT);
+            const nx = x1 / Math.max(0.0001, rDist);
+            const ny = y1 / Math.max(0.0001, rDist);
+            const sunSide = Math.max(0.36, (nx * lx + ny * ly + 0.45) * 0.85);
+            const grain = ((Math.sin(r * 13.7 + c * 23.1 + t * 1.1) + 1) * 0.5);
+            const haloVal = smoothBloom * sunSide * (0.55 + grain * 0.45);
+            if (haloVal > 0.05) {
+              intensity = Math.max(intensity, Math.min(0.46, haloVal * 0.52));
+            }
           }
 
           if (Math.abs(sinX) > 0.05) {
@@ -2099,63 +2504,254 @@
               const zLocal = y1 * sinX + zRing * cosX;
               const dist = Math.sqrt(x1 * x1 + zLocal * zLocal);
 
-              if (dist >= ringInner && dist <= ringOuter) {
-                const angle = Math.atan2(zLocal, x1) - spin * 0.55;
-                const gap = Math.abs(dist - 1.06) < 0.032 ? 0.14 : 1.0;
+              if (dist >= ringBloomInner && dist <= ringBloomOuter) {
+                if (dist >= ringInner && dist <= ringOuter) {
+                  onRingBody = true;
+                }
+                const angle = Math.atan2(zLocal, x1) - spin * 0.85;
 
-                const beatBoost = isSpinning ? (0.14 + audioEnergy * 0.36) * Math.sin(angle * 4 + t * 4.5) : 0;
-                const wave =
-                  0.52 +
-                  0.28 * Math.sin(dist * 38 + Math.sin(angle * 3) * 0.5) +
-                  0.14 * Math.cos(dist * 85 - spin * 1.4) +
-                  beatBoost;
+                // 内外环缘晕染衰减系数：环内沿用精细结构，环缘内外扩展柔和散射点阵层
+                let edgeBloomFactor = 1.0;
+                if (dist < ringInner) {
+                  const inT = Math.max(0, (dist - ringBloomInner) / (ringInner - ringBloomInner));
+                  edgeBloomFactor = Math.pow(inT, 1.55) * 0.62;
+                } else if (dist > ringOuter) {
+                  const outT = Math.max(0, 1 - (dist - ringOuter) / (ringBloomOuter - ringOuter));
+                  edgeBloomFactor = Math.pow(outT, 1.55) * 0.68;
+                } else {
+                  const innerFeather = Math.min(1, (dist - ringInner) / 0.032 + 0.68);
+                  const outerFeather = Math.min(1, (ringOuter - dist) / 0.042 + 0.68);
+                  edgeBloomFactor = innerFeather * outerFeather;
+                }
 
-                const sideShade = 0.68 + 0.32 * (-x1 / ringOuter);
-                const shadow =
-                  zRing < 0 && x1 > 0 && Math.abs(zLocal) < planetR * 0.85 ? 0.52 : 1.0;
+                const cassiniGap = Math.abs(dist - 1.13) < 0.028 ? 0.08 : 1.0;
+                const enckeGap = Math.abs(dist - 1.39) < 0.014 ? 0.26 : 1.0;
+                const innerCDim = dist < 0.76 ? 0.52 + (dist - ringInner) * 2.8 : 1.0;
+                const bRingBoost = (dist >= 0.78 && dist <= 1.09) ? 1.16 : 0.92;
 
-                const isCurrentGroove = Math.abs(dist - activeRadius) < 0.028;
-                const grooveBoost = isCurrentGroove && isSpinning ? 1.32 : 1.0;
-                const ringVal = wave * gap * sideShade * shadow * breathGlow * grooveBoost;
+                const beatWave = isSpinning
+                  ? Math.sin(angle * 4 - t * 6.0) * (0.07 + audioEnergy * 0.24)
+                  : 0;
 
-                if (ringVal > 0.12) {
-                  intensity = Math.min(1, ringVal);
-                  if (isCurrentGroove && isSpinning) {
-                    isMintGroove = true;
+                const fineGrooves =
+                  0.50 +
+                  0.24 * Math.sin(dist * 66 + Math.sin(angle * 3) * 0.35) +
+                  0.16 * Math.cos(dist * 138 - spin * 1.4) +
+                  0.08 * Math.sin(dist * 224) +
+                  beatWave;
+
+                const sideShade = 0.72 + 0.28 * (-x1 / ringOuter);
+                const sunProj = x1 * lx + zLocal * lz;
+                const perpDist = Math.abs(x1 * lz - zLocal * lx);
+                const planetCastShadow = (sunProj < 0 && perpDist < planetR * 0.96) ? 0.16 : 1.0;
+
+                if (dist >= ringInner && dist <= ringOuter && Math.abs(dist - activeRingR) < 0.032 && cassiniGap > 0.5) {
+                  isMintGroove = true;
+                }
+
+                if (dist >= ringInner && dist <= ringOuter && mode === "star-beacons" && cassiniGap > 0.4) {
+                  const beaconWave = Math.sin(angle * 9 + dist * 16 - t * 2.2) * Math.cos(angle * 5 - t * 1.3);
+                  if (beaconWave > 0.84) {
+                    isBeaconStar = true;
                   }
+                }
+
+                if (dist >= ringInner && dist <= ringOuter && mode === "harmonic-drift" && cassiniGap > 0.4) {
+                  const bowWave = Math.sin(angle * 3 - t * 1.7 + dist * 7.5);
+                  if (bowWave > 0.55) {
+                    harmonicHighlight = (bowWave - 0.55) / 0.45;
+                  }
+                }
+
+                const bloomScatter = (dist < ringInner || dist > ringOuter)
+                  ? (0.68 + 0.32 * Math.sin(angle * 9 + dist * 34 + t * 1.6))
+                  : 1.0;
+
+                const ringVal = fineGrooves * cassiniGap * enckeGap * innerCDim * bRingBoost * sideShade * planetCastShadow * edgeBloomFactor * bloomScatter * breathGlow;
+                if (ringVal > 0.045) {
+                  intensity = Math.max(intensity, Math.min(1, ringVal));
                 }
               }
             }
           }
 
-          if (intensity <= 0.09 && heat > 0.15) {
-            const noiseChar = ((r * 31 + c * 17) % 5 === 0) ? "+" : ".";
-            ctx.fillStyle = `rgba(134, 187, 174, ${heat * 0.58})`;
-            ctx.fillText(noiseChar, c * CELL_W, r * CELL_H);
+          if (lensFade <= 0.02) continue;
+
+          const radialDist = Math.sqrt(x1 * x1 + y1 * y1 * 1.45);
+          const cellJitter = (((r * 29 + c * 41) % 17) / 17 - 0.5) * 0.24;
+          const effectiveRadial = radialDist + cellJitter;
+          const bootFeatherWidth = 0.34;
+          if (!introComplete && effectiveRadial > revealLimit + bootFeatherWidth) continue;
+          const bootRevealAlpha = introComplete
+            ? 1
+            : Math.max(0, Math.min(1, 1 - (effectiveRadial - revealLimit) / bootFeatherWidth));
+          const smoothBootAlpha = bootRevealAlpha * bootRevealAlpha * (3 - 2 * bootRevealAlpha);
+          const isScanEdge = !introComplete && Math.abs(radialDist - revealLimit) < 0.085;
+          const ringGuideAlpha = !introComplete
+            ? Math.max(0, 1 - Math.abs(radialDist - revealLimit) / 0.085)
+            : 0;
+          // 基于字符单元格中心坐标计算扫描带位置，并加入轻微字符行错落形成自然字符锯齿边
+          const relCellX = (cellScreenX - cx) / scale;
+          const relCellY = (cellScreenY - cy) / scale;
+          const rowStepJitter = (((r * 17 + Math.floor(t * 6)) % 5) - 2) * (CELL_W * 0.42 / Math.max(1, scale));
+          const scanCoord = relCellX * scanNormX + relCellY * scanNormY + rowStepJitter;
+          const signedDelta = scanCoord - scanWavePos;
+          const absDelta = Math.abs(signedDelta);
+
+          const onBodyMask = hitPlanet || onRingBody;
+          // 唱片透视区域（扫描带中心字符格）内不叠加粒子或字符，保持唱片画面干净
+          const isInScanVinylCore =
+            mode === "scan-reveal" &&
+            onBodyMask &&
+            absDelta < scanHalfWidth;
+
+          // 亮色粒子严格紧贴字符阶梯锯齿边缘排列
+          const isTrack01SideParticle =
+            mode === "scan-reveal" &&
+            onBodyMask &&
+            !isInScanVinylCore &&
+            absDelta >= scanHalfWidth &&
+            absDelta <= scanHalfWidth + sideBandThickness;
+
+          if (isInScanVinylCore) {
             continue;
           }
 
-          if (intensity > 0.09) {
-            const dither = (((r * 13 + c * 7) % 11) / 11 - 0.5) * 0.07;
-            const val = Math.min(0.99, Math.max(0.09, intensity + dither));
-            const charIdx = Math.floor(val * ASCII_RAMP.length);
+          if (intensity <= 0.045 && (heat > 0.15 || isScanEdge)) {
+            const noiseChar = ((r * 31 + c * 17) % 5 === 0) ? "+" : ".";
+            const edgeAlpha = isScanEdge
+              ? Math.max(0.18, ringGuideAlpha * 0.68) * (0.55 + 0.45 * smoothBootAlpha)
+              : heat * 0.58;
+            ctx.fillStyle = `rgba(134, 187, 174, ${edgeAlpha * lensFade})`;
+            ctx.fillText(noiseChar, c * CELL_W + rowJitter, r * CELL_H);
+            continue;
+          }
+
+          if (intensity > 0.045) {
+            const dither = (((r * 13 + c * 7) % 11) / 11 - 0.5) * 0.055;
+            const val = Math.min(0.99, Math.max(0.045, intensity + dither));
+            const x = c * CELL_W + rowJitter;
+            const y = r * CELL_H;
+            const combinedFade = lensFade * smoothBootAlpha;
+            if (combinedFade <= 0.02) continue;
+
+            // 将唱臂轴线（尾配重 -> 枢轴 -> J型臂管 -> 唱头落点）直接融入 ASCII 字符矩阵
+            const geom = getTonearmGeometry(cx, cy, scale);
+            const cellMidX = x + CELL_W * 0.5;
+            const cellMidY = y + CELL_H * 0.5;
+            const dTail = distToSegment(cellMidX, cellMidY, geom.tailX, geom.tailY, geom.pivotX, geom.pivotY);
+            const dArm1 = distToSegment(cellMidX, cellMidY, geom.pivotX, geom.pivotY, geom.midX, geom.midY);
+            const dArm2 = distToSegment(cellMidX, cellMidY, geom.midX, geom.midY, geom.tipX, geom.tipY);
+            const minArmDist = Math.min(dTail, dArm1, dArm2);
+
+            if (minArmDist < CELL_W * 1.15) {
+              const armChars = isSpinning ? ["+", "=", "#", "*"] : ["-", ":", "+", "="];
+              const aCh = armChars[Math.abs(r * 7 + c * 3 + Math.floor(t * (isSpinning ? 10 : 2))) % armChars.length];
+              ctx.fillStyle = isSpinning
+                ? `rgba(158, 240, 220, ${0.95 * combinedFade})`
+                : `rgba(209, 170, 134, ${0.78 * combinedFade})`;
+              ctx.fillText(aCh, x, y);
+              continue;
+            }
+
+            const isGlitchGlyph = inGlitchBand && (
+              (glitchFalloff > 0.35 && ((r * 23 + c * 11 + glitchSeed * 7) % 3 !== 0)) ||
+              (glitchFalloff > 0.08 && ((r * 19 + c * 13 + glitchSeed * 3) % 5 === 0))
+            );
+            if (isTrack01SideParticle) {
+              const isLeftEdge = signedDelta < 0;
+              // 边缘靠近扫描带内缘的格点更密，向外侧渐散，形成参考图中略宽且富有层次的边缘颗粒带
+              const edgeProximity = Math.max(
+                0,
+                Math.min(1, 1 - (absDelta - scanHalfWidth) / Math.max(0.004, sideBandThickness))
+              );
+              const edgeHash = Math.abs(Math.sin(r * 17.3 + c * 31.7 + Math.floor(t * 16) * 2.1));
+              if (edgeHash > 0.14 + edgeProximity * 0.68) continue;
+
+              const edgeGlyphs = isLeftEdge
+                ? ["#", "+", "=", "/", "\\", "<", ">", "*"]
+                : ["+", "=", "1", "0", "/", "\\", "*", "#"];
+              const glyph = edgeGlyphs[(r * 5 + c * 9 + Math.floor(t * 12)) % edgeGlyphs.length];
+
+              // 参考图边缘：部分高亮格点以精致小色块/方块呈现，其余为高对比度字符
+              const useBlock = ((r * 3 + c * 7) % 3 === 0) && edgeProximity > 0.14;
+              if (isLeftEdge) {
+                ctx.fillStyle = `rgba(255, 246, 228, ${(0.78 + edgeProximity * 0.22) * combinedFade})`;
+              } else {
+                const altWarm = ((r + c) % 4 === 0) && edgeProximity > 0.28;
+                ctx.fillStyle = altWarm
+                  ? `rgba(235, 178, 122, ${(0.84 + edgeProximity * 0.16) * combinedFade})`
+                  : `rgba(146, 238, 214, ${(0.82 + edgeProximity * 0.18) * combinedFade})`;
+              }
+
+              if (useBlock) {
+                const bw = CELL_W - 0.6;
+                const bh = Math.max(2.4, CELL_H - 2.2);
+                ctx.fillRect(x + 0.3, y + 1.1, bw, bh);
+              } else {
+                ctx.fillText(glyph, x, y);
+              }
+              continue;
+            }
+
+            if (isGlitchGlyph) {
+              const glitchPhase = (r * 7 + c * 13 + glitchSeed) % 6;
+              const featherAlpha = Math.min(1, 0.52 + glitchFalloff * 0.65) * combinedFade;
+              if (glitchFalloff > 0.25 && glitchPhase < 3) {
+                // 横向扁平色块，宽度大于高度
+                ctx.fillStyle = `rgba(224, 96, 128, ${0.95 * featherAlpha})`;
+                ctx.fillRect(x, y + 1.2, CELL_W + 0.8, Math.max(2.2, CELL_H - 3.4));
+              } else if (glitchFalloff > 0.28 && glitchPhase === 3) {
+                ctx.fillStyle = `rgba(134, 225, 206, ${0.95 * featherAlpha})`;
+                ctx.fillRect(x, y + 1.2, CELL_W + 0.8, Math.max(2.2, CELL_H - 3.4));
+              } else {
+                // 晕染外围：玫红/薄荷绿混合解码字符平滑散开
+                const gChars = ["#", "+", "=", ":", ".", "*"];
+                const gCh = gChars[Math.abs(r * 17 + c * 5 + glitchSeed) % gChars.length];
+                ctx.fillStyle = glitchPhase % 2 === 0
+                  ? `rgba(232, 118, 148, ${0.88 * featherAlpha})`
+                  : `rgba(134, 225, 206, ${0.84 * featherAlpha})`;
+                ctx.fillText(gCh, x, y);
+              }
+              continue;
+            }
+
+            if (mode === "binary-matrix") {
+              const bIdx = Math.min(BINARY_RAMP.length - 1, Math.floor(val * BINARY_RAMP.length));
+              const bChar = BINARY_RAMP[bIdx];
+              if (bChar === " ") continue;
+              if (heat > 0.08 || isMintGroove || ((r * 13 + c * 7) % 19 === 0)) {
+                ctx.fillStyle = `rgba(134, 187, 174, ${(0.58 + val * 0.42) * combinedFade})`;
+              } else if (val > 0.72) {
+                ctx.fillStyle = `rgba(234, 227, 215, ${(0.65 + val * 0.35) * combinedFade})`;
+              } else {
+                ctx.fillStyle = `rgba(209, 170, 134, ${(0.35 + val * 0.55) * combinedFade})`;
+              }
+              ctx.fillText(bChar, x, y);
+              continue;
+            }
+
+            const charIdx = Math.min(ASCII_RAMP.length - 1, Math.floor(val * ASCII_RAMP.length));
             const ch = ASCII_RAMP[charIdx];
 
             if (ch !== " ") {
-              const x = c * CELL_W;
-              const y = r * CELL_H;
-
-              if (heat > 0.08 || isMintGroove) {
-                const alpha = 0.48 + val * 0.52;
+              if (heat > 0.08 || isMintGroove || isScanEdge) {
+                const alpha = (0.48 + val * 0.52) * combinedFade;
                 ctx.fillStyle = `rgba(134, 187, 174, ${alpha})`;
-              } else if (val > 0.80) {
-                ctx.fillStyle = "rgba(234, 227, 215, 0.94)";
-                ctx.fillRect(x + 0.5, y + 2, CELL_W - 1.5, CELL_H - 4.5);
+              } else if (harmonicHighlight > 0.05) {
+                const mixGold = Math.min(1, harmonicHighlight * 1.25);
+                const rCol = Math.round(134 + (209 - 134) * mixGold);
+                const gCol = Math.round(187 + (170 - 187) * mixGold);
+                const bCol = Math.round(174 + (134 - 174) * mixGold);
+                ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${(0.52 + harmonicHighlight * 0.46) * combinedFade})`;
+              } else if (val > 0.82) {
+                ctx.fillStyle = `rgba(234, 227, 215, ${0.95 * combinedFade})`;
+                ctx.fillRect(x + 0.5, y + 1.0, CELL_W - 0.8, CELL_H - 2.2);
                 continue;
               } else if (val > 0.48) {
-                ctx.fillStyle = `rgba(218, 206, 186, ${0.42 + val * 0.5})`;
+                ctx.fillStyle = `rgba(218, 206, 186, ${(0.44 + val * 0.5) * combinedFade})`;
               } else {
-                ctx.fillStyle = `rgba(161, 154, 142, ${0.28 + val * 0.55})`;
+                ctx.fillStyle = `rgba(161, 154, 142, ${(0.28 + val * 0.55) * combinedFade})`;
               }
 
               ctx.fillText(ch, x, y);
@@ -2163,6 +2759,195 @@
           }
         }
       }
+
+      if (introComplete) {
+        drawAsciiTonearmOverlay(cx, cy, scale);
+      }
+    }
+
+    // 复用同倾角黑胶盘面绘制逻辑，供鼠标透视镜与 Track 01 斜向扫描带共用
+    function renderVinylDiscToContext(targetCtx, cx, cy, scale, spin, activeTrack) {
+      const breathTilt = Math.sin(time * 0.95) * 0.015;
+      const tiltX = 0.25 + smoothNormY * 0.11 + breathTilt;
+      const tiltZ = -0.22 + smoothNormX * 0.11;
+      const perspectiveY = Math.sin(tiltX);
+
+      targetCtx.save();
+      targetCtx.translate(cx, cy);
+      targetCtx.rotate(tiltZ);
+      targetCtx.scale(1, perspectiveY);
+
+      const discRadius = scale * 1.48;
+      const labelRadius = scale * 0.62;
+      targetCtx.save();
+      targetCtx.rotate(spin * 0.75);
+
+      const discGrad = targetCtx.createRadialGradient(0, 0, labelRadius * 0.9, 0, 0, discRadius);
+      discGrad.addColorStop(0, "#141716");
+      discGrad.addColorStop(0.35, "#0b0d0c");
+      discGrad.addColorStop(0.72, "#161a18");
+      discGrad.addColorStop(0.96, "#090b0a");
+      discGrad.addColorStop(1, "#2a332f");
+
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, discRadius, 0, Math.PI * 2);
+      targetCtx.fillStyle = discGrad;
+      targetCtx.fill();
+
+      const sheenGrad = targetCtx.createConicGradient(0, 0, 0);
+      sheenGrad.addColorStop(0.0, "rgba(134, 187, 174, 0.02)");
+      sheenGrad.addColorStop(0.12, "rgba(234, 227, 215, 0.24)");
+      sheenGrad.addColorStop(0.24, "rgba(134, 187, 174, 0.03)");
+      sheenGrad.addColorStop(0.5, "rgba(234, 227, 215, 0.02)");
+      sheenGrad.addColorStop(0.62, "rgba(209, 170, 134, 0.22)");
+      sheenGrad.addColorStop(0.75, "rgba(134, 187, 174, 0.03)");
+      sheenGrad.addColorStop(1.0, "rgba(134, 187, 174, 0.02)");
+
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, discRadius * 0.99, 0, Math.PI * 2);
+      targetCtx.fillStyle = sheenGrad;
+      targetCtx.fill();
+
+      for (let r = labelRadius * 1.12; r < discRadius * 0.97; r += scale * 0.036) {
+        const normR = r / scale;
+        const isGap = Math.abs(normR - 0.88) < 0.02 || Math.abs(normR - 1.06) < 0.024 || Math.abs(normR - 1.28) < 0.02;
+        const isActiveTrack = Math.abs(normR - activeTrack.trackRadius) < 0.038;
+
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+        if (isActiveTrack) {
+          targetCtx.strokeStyle = "rgba(134, 187, 174, 0.78)";
+          targetCtx.lineWidth = 1.8;
+        } else if (isGap) {
+          targetCtx.strokeStyle = "rgba(5, 6, 5, 0.92)";
+          targetCtx.lineWidth = 2.4;
+        } else {
+          targetCtx.strokeStyle = "rgba(234, 227, 215, 0.15)";
+          targetCtx.lineWidth = 0.8;
+        }
+        targetCtx.stroke();
+      }
+
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, discRadius, 0, Math.PI * 2);
+      targetCtx.strokeStyle = "rgba(134, 187, 174, 0.45)";
+      targetCtx.lineWidth = 1.4;
+      targetCtx.stroke();
+
+      const moonGrad = targetCtx.createRadialGradient(-labelRadius * 0.25, -labelRadius * 0.25, 2, 0, 0, labelRadius);
+      moonGrad.addColorStop(0, "#f2ece1");
+      moonGrad.addColorStop(0.55, "#cfc6b6");
+      moonGrad.addColorStop(0.88, "#8c8579");
+      moonGrad.addColorStop(1, "#3d3a35");
+
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, labelRadius, 0, Math.PI * 2);
+      targetCtx.fillStyle = moonGrad;
+      targetCtx.fill();
+
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, labelRadius * 0.82, 0, Math.PI * 2);
+      targetCtx.strokeStyle = "rgba(8, 9, 8, 0.35)";
+      targetCtx.lineWidth = 1;
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = "#141716";
+      targetCtx.font = `700 ${Math.max(8, Math.round(scale * 0.068))}px "SF Mono", monospace`;
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillText("DISCO'S RECORD", 0, -labelRadius * 0.38);
+
+      targetCtx.font = `${Math.max(7, Math.round(scale * 0.052))}px "SF Mono", monospace`;
+      targetCtx.fillStyle = "#2b3330";
+      targetCtx.fillText(`TRACK ${activeTrack.id}`, 0, labelRadius * 0.42);
+
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, scale * 0.11, 0, Math.PI * 2);
+      targetCtx.fillStyle = "#080908";
+      targetCtx.fill();
+
+      targetCtx.restore();
+      targetCtx.restore();
+    }
+
+    // Track 01：斜向光学扫描带按字符网格（CELL_W x CELL_H）裁剪黑胶画面，形成与两侧字符严丝合缝的阶梯锯齿边缘
+    function drawSlantedScanVinyl(targetCtx, cx, cy, scale, spin, t, activeTrack) {
+      if (scanVinylBuffer.width !== width || scanVinylBuffer.height !== height) {
+        scanVinylBuffer.width = width;
+        scanVinylBuffer.height = height;
+      }
+
+      scanVinylBufCtx.clearRect(0, 0, width, height);
+      renderVinylDiscToContext(scanVinylBufCtx, cx, cy, scale, spin, activeTrack);
+
+      const scanAngle = -0.66;
+      const normX = Math.cos(scanAngle);
+      const normY = Math.sin(scanAngle);
+      const scanWavePos = ((t * 0.58) % 2.4) - 1.2;
+      const scanHalfWidth = 0.105;
+
+      // 按字符网格逐行生成与 ASCII 字符完全对齐的阶梯矩形遮罩
+      scanVinylBufCtx.save();
+      scanVinylBufCtx.globalCompositeOperation = "destination-in";
+      scanVinylBufCtx.fillStyle = "#000000";
+      scanVinylBufCtx.beginPath();
+
+      for (let r = 0; r < rows; r++) {
+        const cellScreenY = r * CELL_H + CELL_H * 0.5;
+        const relCellY = (cellScreenY - cy) / scale;
+        const rowStepJitter = (((r * 17 + Math.floor(t * 6)) % 5) - 2) * (CELL_W * 0.42 / Math.max(1, scale));
+
+        // 求解该字符行内满足 |relCellX * normX + relCellY * normY + rowStepJitter - scanWavePos| < scanHalfWidth 的列范围
+        const baseOffset = scanWavePos - relCellY * normY - rowStepJitter;
+        const xA = (baseOffset - scanHalfWidth) / normX;
+        const xB = (baseOffset + scanHalfWidth) / normX;
+        const minScreenX = cx + Math.min(xA, xB) * scale;
+        const maxScreenX = cx + Math.max(xA, xB) * scale;
+
+        const cStart = Math.max(0, Math.ceil((minScreenX - CELL_W * 0.5) / CELL_W));
+        const cEnd = Math.min(cols - 1, Math.floor((maxScreenX - CELL_W * 0.5) / CELL_W));
+
+        if (cEnd >= cStart) {
+          scanVinylBufCtx.rect(
+            cStart * CELL_W,
+            r * CELL_H,
+            (cEnd - cStart + 1) * CELL_W,
+            CELL_H
+          );
+        }
+      }
+
+      scanVinylBufCtx.fill();
+      scanVinylBufCtx.restore();
+
+      targetCtx.drawImage(scanVinylBuffer, 0, 0);
+    }
+
+    function drawVinylUnderlayLens(targetCtx, cx, cy, scale, spin, t, activeTrack) {
+      if (vinylBuffer.width !== width || vinylBuffer.height !== height) {
+        vinylBuffer.width = width;
+        vinylBuffer.height = height;
+      }
+
+      vinylBufCtx.clearRect(0, 0, width, height);
+      renderVinylDiscToContext(vinylBufCtx, cx, cy, scale, spin, activeTrack);
+
+      const featherOuter = lensRadius * 1.32;
+      const featherInner = lensRadius * 0.22;
+      vinylBufCtx.save();
+      vinylBufCtx.globalCompositeOperation = "destination-in";
+      const maskGrad = vinylBufCtx.createRadialGradient(
+        mouseScreenX, mouseScreenY, featherInner,
+        mouseScreenX, mouseScreenY, featherOuter
+      );
+      maskGrad.addColorStop(0, "rgba(0, 0, 0, 1)");
+      maskGrad.addColorStop(0.55, "rgba(0, 0, 0, 0.72)");
+      maskGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      vinylBufCtx.fillStyle = maskGrad;
+      vinylBufCtx.fillRect(0, 0, width, height);
+      vinylBufCtx.restore();
+
+      targetCtx.drawImage(vinylBuffer, 0, 0);
     }
 
     function drawHDScene(targetCtx, w, h, art, t) {
@@ -2177,12 +2962,12 @@
 
       targetCtx.save();
       targetCtx.translate(w * 0.5, h * 0.52);
-      targetCtx.rotate(-0.24);
+      targetCtx.rotate(-0.22);
 
       const baseR = Math.min(w, h) * 0.25;
       for (let i = 0; i < 16; i++) {
         const rx = baseR * 1.38 + i * (baseR * 0.09);
-        const ry = rx * 0.34;
+        const ry = rx * 0.26;
         targetCtx.beginPath();
         targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         const pulse = 0.28 + 0.5 * Math.abs(Math.sin(i * 0.55 + t * 1.3 + art.seed));
@@ -2210,8 +2995,70 @@
       targetCtx.restore();
     }
 
+    function runBootSequence() {
+      const l1 = document.getElementById("boot-l1");
+      const l2 = document.getElementById("boot-l2");
+      const l3 = document.getElementById("boot-l3");
+      const term = document.getElementById("boot-terminal");
+      const hudEls = document.querySelectorAll(".hud-reveal");
+
+      hudRevealed = false;
+      hudEls.forEach((el) => el.classList.remove("ready"));
+
+      // 参考视频开场节拍：逐行指令锁定 -> 星核与扫描环展开 -> HUD 节点浮现 -> 终端淡出
+      setTimeout(() => l1 && l1.classList.add("show"), 140);
+      setTimeout(() => l2 && l2.classList.add("show"), 680);
+      setTimeout(() => l3 && l3.classList.add("show"), 1220);
+
+      setTimeout(() => {
+        if (!hudRevealed) {
+          hudRevealed = true;
+          hudEls.forEach((el) => el.classList.add("ready"));
+        }
+      }, 3150);
+
+      setTimeout(() => {
+        introComplete = true;
+        if (term) term.classList.add("faded");
+      }, 3950);
+    }
+
     function loop() {
-      time += 0.024;
+      const dt = 0.024;
+      time += dt;
+
+      if (glitchActive > 0) {
+        glitchActive = Math.max(0, glitchActive - dt);
+        if (Math.random() < 0.38) glitchSeed += 1;
+      } else {
+        glitchTimer -= dt;
+        if (glitchTimer <= 0) {
+          glitchActive = 0.22 + Math.random() * 0.16;
+          // 锚定在星环与星球主体的纵向区间内（约 -0.28 ~ +0.28）
+          glitchBandCenter = (Math.random() - 0.5) * 0.52;
+          // 纵向扁平薄带，横向宽带
+          glitchBandSpan = 0.024 + Math.random() * 0.014;
+          glitchCenterX = (Math.random() - 0.5) * 0.45;
+          glitchSpanX = 0.34 + Math.random() * 0.16;
+          glitchSeed = Math.floor(Math.random() * 9999) + 1;
+          // 提高触发频率（约每 0.45 ~ 0.85 秒一次）
+          glitchTimer = 0.45 + Math.random() * 0.4;
+        }
+      }
+
+      const elapsedBoot = (performance.now() - bootStartTime) / 1000;
+      const rawBoot = Math.min(1, Math.max(0, (elapsedBoot - 1.25) / 2.65));
+      // 缓入缓出节奏，贴合参考视频从锁定中心向外扫描展开的呼吸感
+      bootProgress = rawBoot < 0.5
+        ? 4 * rawBoot * rawBoot * rawBoot
+        : 1 - Math.pow(-2 * rawBoot + 2, 3) / 2;
+
+      if (bootProgress >= 0.72 && !hudRevealed) {
+        hudRevealed = true;
+        document.querySelectorAll(".hud-reveal").forEach((el) => el.classList.add("ready"));
+      }
+      if (bootProgress >= 1) introComplete = true;
+
       const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
       if (isSpinning) {
         spinAngle += 0.022 * (track.spinSpeed || 1.0);
@@ -2232,6 +3079,7 @@
       smoothNormX += (targetNormX - smoothNormX) * 0.08;
       smoothNormY += (targetNormY - smoothNormY) * 0.08;
       currentArmAngle += (targetArmAngle - currentArmAngle) * 0.09;
+      lensRadius += (targetLensRadius - lensRadius) * 0.18;
 
       if (filterNode && audioEnabled && audioCtx) {
         filterNode.frequency.setTargetAtTime(1100 + zoom * 450, audioCtx.currentTime, 0.1);
@@ -2255,6 +3103,7 @@
     if (isMobileViewport()) {
       renderMobilePanel(3);
     }
+    runBootSequence();
     loop();
   </script>
 </body>
