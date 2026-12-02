@@ -821,16 +821,16 @@
         font-size: 9.5px;
       }
       .boot-terminal {
-        top: 48px;
+        top: 46px;
         left: 12px;
-        font-size: 9px;
+        font-size: 8.5px;
       }
       .boot-toast {
         display: none !important;
       }
       .frame-label {
-        font-size: 8px;
-        top: -15px;
+        font-size: 7.5px;
+        top: -14px;
       }
       .node-coords {
         display: none;
@@ -969,10 +969,17 @@
     </div>
   </div>
 
-  <audio id="bgm-player" loop preload="none" playsinline webkit-playsinline></audio>
+  <audio id="bgm-player" loop preload="auto" playsinline webkit-playsinline></audio>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
+    const AUDIO_MIRRORS = [
+      "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/",
+      "https://fastly.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/",
+      "https://gcore.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/",
+      "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/"
+    ];
+
     const ARCHIVE_NODES = [
       {
         id: "01",
@@ -981,7 +988,8 @@
         title: "《黄金时代的舞池》",
         subtitle: "SIDE A · TRACK 01 // 商业与地产视觉基石（2015.06 – 2021.06）",
         bgmName: "张蔷《夜猫》",
-        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/yemao.MP3",
+        audioFile: "yemao.MP3",
+        audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/yemao.MP3",
         image: "",
         trackRadius: 0.78,
         armAngle: 0.58,
@@ -1007,7 +1015,8 @@
         title: "《喧嚣之外的暗涌》",
         subtitle: "SIDE A · TRACK 02 // 行业退潮与闭关技能重构（2021.06 – 2023.05）",
         bgmName: "麻园诗人《泸沽湖》",
-        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/luguhu.MP3",
+        audioFile: "luguhu.MP3",
+        audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/luguhu.MP3",
         image: "",
         trackRadius: 0.96,
         armAngle: 0.44,
@@ -1032,7 +1041,8 @@
         title: "《无声的转场》",
         subtitle: "SIDE B · TRACK 03 // 3D 盲测破格入局与全链路淬炼（2023.05 – 2025.06）",
         bgmName: "麻园诗人《泸沽湖 II》（沉淀余韵）",
-        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/luguhu2.MP3",
+        audioFile: "luguhu2.MP3",
+        audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/luguhu2.MP3",
         image: "",
         trackRadius: 1.18,
         armAngle: 0.30,
@@ -1057,7 +1067,8 @@
         title: "《跨越山海的弦乐》",
         subtitle: "SIDE B · TRACK 04 // 跨界互联网大厂全链路视觉（2026.01.14 – 至今）",
         bgmName: "《传奇（弦乐版）》",
-        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/chaunqi.MP3",
+        audioFile: "chaunqi.MP3",
+        audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/chaunqi.MP3",
         image: "",
         trackRadius: 1.38,
         armAngle: 0.16,
@@ -1082,6 +1093,7 @@
         title: "DISCO // 主理人档案与联系",
         subtitle: "CREDITS // 全链路创意视觉设计师（近 10 年经验）",
         bgmName: "全链路视觉武器库 · 7年资深平面 + 3年跨界 3D/视频/UI/AI",
+        audioFile: "",
         audioSrc: "",
         image: "",
         trackRadius: 1.38,
@@ -1227,6 +1239,8 @@
     let synthSequencerTimer = null;
     let synthStep = 0;
     let externalAudioReady = false;
+    let currentMirrorIdx = 0;
+    let mirrorFallbackTimer = null;
     const audioBtn = document.getElementById("audio-btn");
 
     const TRACK_SYNTH_PATTERNS = [
@@ -1309,8 +1323,12 @@
     function startSynthMusicLoop() {
       if (synthSequencerTimer) return;
       synthSequencerTimer = setInterval(() => {
-        if (!audioEnabled || !isSpinning || !audioCtx || audioCtx.state !== "running") return;
-        // 若外链 MP3 正在正常出声则降低合成旋律音量仅作和声点缀；若外链被手机拦截/未就绪则由合成旋律完整担纲主音乐
+        if (!audioEnabled || !isSpinning || !audioCtx) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+          return;
+        }
+        // 若外链 MP3 正在正常出声则降低合成旋律音量仅作和声点缀；若外链被手机拦截/连接超时则由合成旋律完整担纲主音乐
         const isFallbackPrimary = !externalAudioReady || bgmPlayer.paused;
         const pattern = TRACK_SYNTH_PATTERNS[currentTrackIdx] || TRACK_SYNTH_PATTERNS[3];
         const freq = pattern.notes[synthStep % pattern.notes.length];
@@ -1326,7 +1344,7 @@
         subOsc.type = "sine";
         subOsc.frequency.setValueAtTime(freq * 0.5, now);
 
-        const peak = isFallbackPrimary ? 0.085 : 0.014;
+        const peak = isFallbackPrimary ? 0.11 : 0.012;
         g.gain.setValueAtTime(0.0001, now);
         g.gain.exponentialRampToValueAtTime(peak, now + 0.04);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
@@ -1342,11 +1360,39 @@
       }, 280);
     }
 
+    function tryNextAudioMirror() {
+      clearTimeout(mirrorFallbackTimer);
+      externalAudioReady = false;
+      const node = ARCHIVE_NODES[currentTrackIdx];
+      if (!node || !node.audioFile) return;
+
+      if (currentMirrorIdx + 1 < AUDIO_MIRRORS.length) {
+        currentMirrorIdx++;
+        const nextUrl = AUDIO_MIRRORS[currentMirrorIdx] + node.audioFile;
+        bgmPlayer.src = nextUrl;
+        bgmPlayer.load();
+        if (isSpinning && audioEnabled) {
+          bgmPlayer.play().catch(() => {});
+          scheduleMirrorWatchdog();
+        }
+      }
+    }
+
+    function scheduleMirrorWatchdog() {
+      clearTimeout(mirrorFallbackTimer);
+      mirrorFallbackTimer = setTimeout(() => {
+        if (!externalAudioReady && isSpinning && audioEnabled) {
+          tryNextAudioMirror();
+        }
+      }, 2600);
+    }
+
     bgmPlayer.addEventListener("playing", () => {
       externalAudioReady = true;
+      clearTimeout(mirrorFallbackTimer);
     });
     bgmPlayer.addEventListener("error", () => {
-      externalAudioReady = false;
+      tryNextAudioMirror();
     });
 
     function unlockAudioOnGesture() {
@@ -1364,12 +1410,16 @@
       if (bgmPlayer && !bgmPlayer.dataset.unlocked) {
         bgmPlayer.dataset.unlocked = "1";
         const currentNode = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
-        if (!bgmPlayer.src && currentNode && currentNode.audioSrc) {
-          bgmPlayer.src = currentNode.audioSrc;
+        if (currentNode && currentNode.audioFile) {
+          const targetUrl = AUDIO_MIRRORS[currentMirrorIdx] + currentNode.audioFile;
+          if (bgmPlayer.src !== targetUrl) {
+            bgmPlayer.src = targetUrl;
+          }
         }
         bgmPlayer.muted = !audioEnabled;
         if (audioEnabled && bgmPlayer.src) {
           updatePlayingUI(true);
+          scheduleMirrorWatchdog();
           const p = bgmPlayer.play();
           if (p && typeof p.catch === "function") {
             p.catch(() => {
@@ -1399,10 +1449,10 @@
       audioBtn.classList.toggle("active", audioEnabled);
     });
 
-    ["click", "touchend", "keydown"].forEach((evtName) => {
+    ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach((evtName) => {
       window.addEventListener(evtName, () => {
         unlockAudioOnGesture();
-      }, { passive: true });
+      }, { passive: true, capture: true });
     });
 
     function playGrainPulse(intensity) {
@@ -1466,6 +1516,7 @@
       if (!node || node.type !== "track") return;
       currentTrackIdx = idx;
       externalAudioReady = false;
+      clearTimeout(mirrorFallbackTimer);
 
       deckTrackNum.textContent = `TRACK ${node.id}`;
       deckTrackTitle.textContent = node.title;
@@ -1477,14 +1528,16 @@
         });
       }
 
-      if (node.audioSrc && bgmPlayer.src !== node.audioSrc) {
-        bgmPlayer.src = node.audioSrc;
+      const targetUrl = node.audioFile ? (AUDIO_MIRRORS[currentMirrorIdx] + node.audioFile) : node.audioSrc;
+      if (targetUrl && bgmPlayer.src !== targetUrl) {
+        bgmPlayer.src = targetUrl;
       }
 
-      if (autoPlay && node.audioSrc) {
+      if (autoPlay && targetUrl) {
         bgmPlayer.dataset.unlocked = "1";
         bgmPlayer.muted = !audioEnabled;
         updatePlayingUI(true);
+        scheduleMirrorWatchdog();
         const p = bgmPlayer.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
@@ -1497,6 +1550,7 @@
     }
 
     function stopPlayback() {
+      clearTimeout(mirrorFallbackTimer);
       bgmPlayer.pause();
       updatePlayingUI(false);
     }
@@ -1546,7 +1600,7 @@
 
     function getBaseScale(t = time) {
       if (isMobileViewport()) {
-        return Math.min(width * 0.22, height * 0.175) * zoom * getBreathFactor(t);
+        return Math.min(width * 0.21, height * 0.16) * zoom * getBreathFactor(t);
       }
       return Math.min(width, height) * 0.25 * zoom * getBreathFactor(t);
     }
@@ -1554,8 +1608,8 @@
     function getPlanetCenter() {
       if (isMobileViewport()) {
         return {
-          cx: width * 0.5 + smoothNormX * 8,
-          cy: height * 0.39 + smoothNormY * 6
+          cx: width * 0.5 + smoothNormX * 6,
+          cy: height * 0.35 + smoothNormY * 5
         };
       }
       return {
@@ -1570,11 +1624,11 @@
       // 移动端采用两行错落弧形排布，彻底避免 01-05 标签与节点相互重叠
       if (isMobileViewport()) {
         const mobileOffsets = {
-          "01": { x: -1.25, y: 0.95 },
-          "02": { x: -0.45, y: 1.32 },
-          "03": { x: 0.45, y: 1.32 },
-          "04": { x: 1.22, y: 0.95 },
-          "05": { x: 0.0, y: 1.72 }
+          "01": { x: -1.18, y: 1.02 },
+          "02": { x: -0.42, y: 1.38 },
+          "03": { x: 0.42, y: 1.38 },
+          "04": { x: 1.14, y: 1.02 },
+          "05": { x: -0.14, y: 1.78 }
         };
         const off = mobileOffsets[art.id] || { x: art.dx * 0.85, y: art.dy * 1.4 };
         return {
@@ -1897,12 +1951,14 @@
         ctx.stroke();
       }
 
-      // 4. 极简等宽遥测标注
-      ctx.font = `8.5px "SF Mono", "JetBrains Mono", Consolas, monospace`;
-      ctx.fillStyle = isSpinning ? "rgba(134, 187, 174, 0.85)" : "rgba(161, 154, 142, 0.65)";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(isSpinning ? "ARM // TRACKING" : "ARM // STANDBY", geom.pivotX + 12, geom.pivotY - 2);
+      // 4. 极简等宽遥测标注（移动端隐藏防止超出右屏边缘）
+      if (!isMobileViewport()) {
+        ctx.font = `8.5px "SF Mono", "JetBrains Mono", Consolas, monospace`;
+        ctx.fillStyle = isSpinning ? "rgba(134, 187, 174, 0.85)" : "rgba(161, 154, 142, 0.65)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(isSpinning ? "ARM // TRACKING" : "ARM // STANDBY", geom.pivotX + 12, geom.pivotY - 2);
+      }
 
       ctx.restore();
     }
@@ -2077,8 +2133,12 @@
 
       render3DTonearm(cx, cy, s);
 
-      const frameW = Math.min(width - 28, s * 2.52);
-      const frameH = Math.min(height - 136, s * 1.48);
+      const frameW = isMobileViewport()
+        ? Math.min(width - 28, s * 2.95)
+        : Math.min(width - 28, s * 2.52);
+      const frameH = isMobileViewport()
+        ? Math.min(height * 0.34, s * 1.65)
+        : Math.min(height - 136, s * 1.48);
       hudFrame.style.left = `${cx}px`;
       hudFrame.style.top = `${cy}px`;
       hudFrame.style.width = `${frameW}px`;
