@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SUBJECT_01 — ASCII Exhibition</title>
+  <title>DISCO'S RECORD — Cosmic Vinyl Archive</title>
   <style>
     :root {
       --bg: #080908;
@@ -15,7 +15,8 @@
       --panel: rgba(8, 11, 9, 0.94);
       --border: rgba(134, 187, 174, 0.42);
       --mono: "SF Mono", "JetBrains Mono", ui-monospace, Consolas, monospace;
-      --serif: Georgia, "Times New Roman", serif;
+      --serif: "Noto Serif SC", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
     }
 
     * {
@@ -29,13 +30,14 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 48%, #100f0d 0%, #080908 65%, #050605 100%);
+      background: radial-gradient(ellipse at 50% 48%, #11100e 0%, #080908 65%, #040504 100%);
       color: var(--paper);
       font-family: var(--mono);
       user-select: none;
       touch-action: none;
     }
 
+    /* 胶片噪点纹理层 */
     .noise {
       position: fixed;
       inset: 0;
@@ -46,6 +48,7 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
+    /* 主 ASCII 星轨黑胶画布 */
     #ascii-canvas {
       position: fixed;
       inset: 0;
@@ -55,53 +58,116 @@
       z-index: 1;
     }
 
+    /* HUD 矢量辅助线与唱臂层 */
     #hud-lines {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
     }
 
-    .audio-btn {
+    /* 顶部状态与音频开关 */
+    .top-bar {
       position: fixed;
-      top: 18px;
-      right: 22px;
+      top: 16px;
+      left: 20px;
+      right: 20px;
       z-index: 35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .brand-badge {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 14, 12, 0.82);
+      border: 1px solid rgba(134, 187, 174, 0.35);
+      padding: 6px 12px;
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+    .brand-badge:hover {
+      border-color: var(--mint);
+    }
+
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .rec-dot.playing {
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .brand-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--paper);
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      color: var(--mint);
+      letter-spacing: 0.1em;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
       background: rgba(12, 16, 14, 0.85);
       border: 1px solid rgba(134, 187, 174, 0.45);
       color: var(--muted);
       font-family: var(--mono);
       font-size: 10px;
       letter-spacing: 0.14em;
-      padding: 6px 10px;
+      padding: 6px 11px;
       cursor: pointer;
       transition: all 0.2s ease;
+      backdrop-filter: blur(6px);
     }
-    .audio-btn:hover, .audio-btn.active {
+    .hud-btn:hover, .hud-btn.active {
       color: var(--mint);
       border-color: var(--mint);
-      background: rgba(20, 28, 24, 0.92);
+      background: rgba(20, 28, 24, 0.94);
     }
 
-    /* 中央取景框（角标线条微加强） */
+    /* 中央取景框 */
     .hud-frame {
       position: fixed;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
       pointer-events: none;
-      z-index: 4;
+      z-index: 3;
     }
 
     .corner {
       position: absolute;
-      width: 13px;
-      height: 13px;
+      width: 14px;
+      height: 14px;
       border-color: var(--mint);
       border-style: solid;
-      opacity: 0.88;
+      opacity: 0.85;
     }
     .tl { top: 0; left: 0; border-width: 1.25px 0 0 1.25px; }
     .tr { top: 0; right: 0; border-width: 1.25px 1.25px 0 0; }
@@ -112,9 +178,10 @@
       position: absolute;
       top: -18px;
       font-size: 9px;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
       color: var(--mint);
-      opacity: 0.92;
+      opacity: 0.9;
+      white-space: nowrap;
     }
     .frame-label.left { left: 0; }
     .frame-label.right { right: 0; }
@@ -125,8 +192,8 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       pointer-events: none;
       z-index: 5;
     }
@@ -135,12 +202,12 @@
       content: "";
       position: absolute;
       background: var(--mint);
-      opacity: 0.92;
+      opacity: 0.9;
     }
     .center-cross::before { left: 50%; top: 0; width: 1.2px; height: 100%; transform: translateX(-0.6px); }
     .center-cross::after { top: 50%; left: 0; width: 100%; height: 1.2px; transform: translateY(-0.6px); }
 
-    /* 作品节点 */
+    /* 环绕观测节点 [01-05] */
     #nodes-layer {
       position: fixed;
       inset: 0;
@@ -158,10 +225,10 @@
 
     .node-hit {
       position: absolute;
-      left: -20px;
-      top: -20px;
-      width: 40px;
-      height: 40px;
+      left: -24px;
+      top: -24px;
+      width: 48px;
+      height: 48px;
     }
 
     .node-cross {
@@ -187,23 +254,33 @@
       position: absolute;
       left: 0;
       top: 0;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       transform: translate(-50%, -50%);
-      border: 1px solid rgba(134, 187, 174, 0.25);
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      border: 1px solid rgba(134, 187, 174, 0.28);
+      transition: all 0.22s ease;
       pointer-events: none;
+    }
+
+    .node.is-current .node-box {
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(209, 170, 134, 0.35);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .node.is-current .node-id {
+      color: var(--gold);
     }
 
     .node-meta {
       position: absolute;
-      left: 12px;
-      top: -6px;
+      left: 13px;
+      top: -8px;
       display: flex;
       flex-direction: column;
-      line-height: 1.25;
+      line-height: 1.3;
       white-space: nowrap;
       pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
     .node-id {
@@ -214,9 +291,9 @@
     }
 
     .node-coords {
-      font-size: 8px;
-      color: var(--dim);
-      letter-spacing: 0.06em;
+      font-size: 8.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
     }
 
     .node:hover .node-cross::before,
@@ -228,28 +305,28 @@
     .node:hover .node-box,
     .node.active .node-box {
       border-color: var(--mint);
-      transform: translate(-50%, -50%) scale(1.15);
+      transform: translate(-50%, -50%) scale(1.2);
     }
     .node:hover .node-id,
     .node.active .node-id {
       color: var(--mint);
     }
 
-    /* 悬停清晰预览卡片 */
+    /* 悬停高清预览小窗 */
     .preview-card {
       position: fixed;
-      z-index: 25;
-      width: 224px;
+      z-index: 26;
+      width: 244px;
       background: var(--panel);
       border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      padding: 8px;
+      backdrop-filter: blur(10px);
+      padding: 9px;
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
       transform: translateY(6px) scale(0.97);
       transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
     }
 
     .preview-card.visible {
@@ -273,8 +350,23 @@
       display: block;
     }
 
+    .preview-bgm-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      background: rgba(8, 11, 9, 0.82);
+      border: 1px solid rgba(134, 187, 174, 0.3);
+      padding: 3px 6px;
+      font-size: 8.5px;
+      color: var(--mint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .preview-footer {
-      margin-top: 7px;
+      margin-top: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -282,8 +374,9 @@
     }
 
     .preview-title {
-      font-size: 10px;
-      letter-spacing: 0.12em;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       color: var(--paper);
       white-space: nowrap;
       overflow: hidden;
@@ -292,21 +385,105 @@
 
     .preview-tag {
       font-size: 9px;
-      color: var(--mint);
+      color: var(--gold);
       flex-shrink: 0;
     }
 
-    /* 全屏作品详情弹窗 */
+    /* 底部极简唱机 HUD 控制栏 */
+    .deck-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 20px;
+      right: 20px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(9, 13, 11, 0.88);
+      border: 1px solid rgba(134, 187, 174, 0.38);
+      backdrop-filter: blur(10px);
+      padding: 9px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .deck-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .deck-track-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--paper);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-track-tag {
+      color: var(--mint);
+      font-size: 10px;
+    }
+
+    .deck-bgm-line {
+      font-size: 9.5px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .deck-btn {
+      background: rgba(16, 22, 19, 0.9);
+      border: 1px solid rgba(134, 187, 174, 0.38);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .deck-btn:hover {
+      border-color: var(--mint);
+      color: var(--mint);
+      background: rgba(24, 34, 29, 0.95);
+    }
+    .deck-btn.primary {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .deck-btn.primary:hover {
+      background: rgba(209, 170, 134, 0.14);
+    }
+
+    /* 全屏档案详情弹窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(5, 6, 5, 0.84);
-      backdrop-filter: blur(10px);
+      background: rgba(5, 6, 5, 0.86);
+      backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.25s ease, visibility 0.25s;
@@ -318,22 +495,24 @@
     }
 
     .modal-card {
-      width: min(820px, 100%);
-      max-height: 90svh;
+      width: min(880px, 100%);
+      max-height: 88svh;
       background: #0b0e0c;
-      border: 1px solid rgba(134, 187, 174, 0.45);
+      border: 1px solid rgba(134, 187, 174, 0.48);
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1.05fr 1.35fr;
       overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.92);
       position: relative;
     }
 
     .modal-visual {
       position: relative;
       background: #050605;
-      min-height: 280px;
+      min-height: 260px;
       border-right: 1px solid rgba(134, 187, 174, 0.25);
+      display: flex;
+      flex-direction: column;
     }
 
     #modal-hd-canvas, #modal-media {
@@ -341,85 +520,243 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      flex: 1;
+    }
+
+    .modal-visual-overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(8, 11, 9, 0.84);
+      border: 1px solid rgba(134, 187, 174, 0.35);
+      padding: 8px 10px;
+      font-size: 9.5px;
+      color: var(--mint);
+      line-height: 1.5;
     }
 
     .modal-info {
-      padding: 26px 24px;
+      padding: 24px 24px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow-y: auto;
+      font-family: var(--sans);
     }
 
     .modal-close {
       position: absolute;
       top: 12px;
       right: 14px;
-      background: rgba(12, 16, 14, 0.85);
+      background: rgba(12, 16, 14, 0.9);
       border: 1px solid rgba(134, 187, 174, 0.45);
       color: var(--mint);
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
+      font-family: var(--mono);
       font-size: 16px;
       cursor: pointer;
       z-index: 5;
+      transition: all 0.2s ease;
+    }
+    .modal-close:hover {
+      background: var(--mint);
+      color: #080908;
     }
 
     .modal-kicker {
+      font-family: var(--mono);
       font-size: 10px;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.16em;
       color: var(--mint);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      padding-right: 32px;
     }
 
     .modal-title {
       font-family: var(--serif);
-      font-size: 26px;
-      font-weight: 400;
+      font-size: 24px;
+      font-weight: 500;
       color: var(--paper);
-      line-height: 1.15;
+      line-height: 1.25;
     }
 
     .modal-subtitle {
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
       color: var(--gold);
-      margin-top: 4px;
-      margin-bottom: 16px;
-      letter-spacing: 0.08em;
+      margin-top: 5px;
+      margin-bottom: 14px;
+      letter-spacing: 0.06em;
     }
 
-    .modal-desc {
+    .modal-section-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--dim);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .modal-career-list {
+      list-style: none;
+      margin-bottom: 14px;
+      border-left: 1.5px solid rgba(134, 187, 174, 0.4);
+      padding-left: 12px;
+    }
+
+    .modal-career-list li {
+      font-size: 12.5px;
+      color: #dfd8cc;
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+
+    .modal-career-list li span.time-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--mint);
+      margin-right: 6px;
+    }
+
+    .modal-liner-note {
+      background: rgba(134, 187, 174, 0.06);
+      border: 1px solid rgba(134, 187, 174, 0.22);
+      padding: 11px 13px;
       font-family: var(--serif);
-      font-size: 14px;
-      line-height: 1.65;
-      color: #c5bbae;
-      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #cfc6b8;
+      margin-bottom: 14px;
     }
 
     .modal-specs {
       border-top: 1px solid rgba(234, 227, 215, 0.14);
-      padding-top: 12px;
+      padding-top: 10px;
+      font-family: var(--mono);
       font-size: 10px;
       color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* 05 主理人档案专属样式 */
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .skill-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      background: rgba(134, 187, 174, 0.1);
+      border: 1px solid rgba(134, 187, 174, 0.32);
+      color: var(--paper);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(234, 227, 215, 0.14);
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .contact-items {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--paper);
       line-height: 1.8;
     }
 
+    .qr-placeholder {
+      width: 68px;
+      height: 68px;
+      border: 1px dashed var(--mint);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: var(--mint);
+      padding: 4px;
+      background: rgba(134, 187, 174, 0.05);
+    }
+
+    .portfolio-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(209, 170, 134, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .portfolio-cta:hover {
+      background: var(--gold);
+      color: #080908;
+    }
+
+    /* 首次刷新优雅开机解锁浮层（融入 HUD 风格） */
+    .boot-toast {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 36;
+      background: rgba(10, 14, 12, 0.9);
+      border: 1px solid rgba(209, 170, 134, 0.55);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      padding: 6px 14px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+    .boot-toast.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-8px);
+    }
+
     .modal-nav {
-      margin-top: 18px;
+      margin-top: 16px;
       display: flex;
       gap: 10px;
     }
 
     .modal-nav button {
       flex: 1;
-      padding: 8px;
+      padding: 9px;
       background: #101613;
       border: 1px solid rgba(134, 187, 174, 0.4);
       color: var(--mint);
       font-family: var(--mono);
       font-size: 10px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
     .modal-nav button:hover {
@@ -427,25 +764,46 @@
       border-color: var(--mint);
     }
 
-    .hint {
-      position: fixed;
-      bottom: 16px;
-      left: 22px;
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      color: var(--dim);
-      z-index: 20;
-      pointer-events: none;
-    }
-
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
+      .top-bar {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .deck-bar {
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        padding: 8px 10px;
+        flex-wrap: wrap;
+      }
+      .deck-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .deck-btn {
+        flex: 1;
+        text-align: center;
+        padding: 7px 6px;
+      }
       .modal-card {
         grid-template-columns: 1fr;
+        max-height: 90svh;
       }
       .modal-visual {
-        min-height: 210px;
+        min-height: 185px;
+        max-height: 210px;
         border-right: none;
         border-bottom: 1px solid rgba(134, 187, 174, 0.25);
+      }
+      .modal-info {
+        padding: 18px 16px;
+      }
+      .modal-title {
+        font-size: 20px;
       }
     }
   </style>
@@ -453,13 +811,30 @@
 <body>
   <div class="noise"></div>
 
-  <button class="audio-btn" id="audio-btn">AUDIO: OFF</button>
+  <!-- 顶部 HUD 标识与控制 -->
+  <div class="top-bar">
+    <div class="brand-badge" id="open-profile-top" title="查看主理人 DISCO 档案">
+      <span class="rec-dot" id="rec-dot"></span>
+      <span class="brand-title">DISCO'S RECORD</span>
+      <span class="brand-sub">// COSMIC VINYL ARCHIVE</span>
+    </div>
+    <div class="top-actions">
+      <button class="hud-btn" id="audio-btn">AUDIO: STANDBY</button>
+    </div>
+  </div>
 
+  <!-- 浏览器音频权限优雅解锁提示 -->
+  <div class="boot-toast" id="boot-toast">[ CLICK ANYWHERE TO POWER ON AUDIO DECK // 点击任意处通电开启悬停试听 ]</div>
+
+  <!-- 3D ASCII 星轨黑胶画布 -->
   <canvas id="ascii-canvas"></canvas>
+
+  <!-- HUD 连线与极简唱臂 SVG -->
   <svg id="hud-lines"></svg>
 
+  <!-- 中央天文观测取景框 -->
   <div class="hud-frame" id="hud-frame">
-    <span class="frame-label left">SUBJECT_01</span>
+    <span class="frame-label left">VINYL_ORBIT // 2015–2026</span>
     <span class="frame-label right" id="zoom-label">ZOOM 100%</span>
     <div class="corner tl"></div>
     <div class="corner tr"></div>
@@ -467,105 +842,199 @@
     <div class="corner br"></div>
   </div>
 
+  <!-- 中心唱片主轴准星 -->
   <div class="center-cross" id="center-cross"></div>
+
+  <!-- 五个交互观测节点 [01-05] -->
   <div id="nodes-layer"></div>
 
+  <!-- 悬停高清预览小窗 -->
   <div class="preview-card" id="preview-card">
     <div class="preview-window">
       <canvas id="preview-hd-canvas" width="440" height="250"></canvas>
+      <div class="preview-bgm-badge" id="preview-bgm">♪ BGM: 加载中...</div>
     </div>
     <div class="preview-footer">
-      <div class="preview-title" id="preview-title">COSMIC PROCESS</div>
-      <div class="preview-tag" id="preview-tag">SEC_01 // HD</div>
+      <div class="preview-title" id="preview-title">黄金时代的舞池</div>
+      <div class="preview-tag" id="preview-tag">TRACK 01</div>
     </div>
   </div>
 
+  <!-- 底部极简唱机控制栏 -->
+  <div class="deck-bar">
+    <div class="deck-info" id="deck-open-current" title="点击展开当前轨道完整档案">
+      <div class="deck-track-line">
+        <span class="deck-track-tag" id="deck-track-num">TRACK 04</span>
+        <span id="deck-track-title">《跨越山海的弦乐》</span>
+      </div>
+      <div class="deck-bgm-line" id="deck-bgm-text">♪ BGM：《传奇（弦乐版）》 // 杭州 · 阿里云通义千问业务线</div>
+    </div>
+    <div class="deck-controls">
+      <button class="deck-btn" id="deck-prev">← PREV</button>
+      <button class="deck-btn" id="deck-play">SPIN / PAUSE</button>
+      <button class="deck-btn" id="deck-next">NEXT →</button>
+      <button class="deck-btn primary" id="deck-profile">05 // 档案与联系</button>
+    </div>
+  </div>
+
+  <!-- 详情档案弹窗 -->
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal-card" id="modal-card">
       <button class="modal-close" id="modal-close" aria-label="Close">×</button>
       <div class="modal-visual">
         <canvas id="modal-hd-canvas" width="640" height="480"></canvas>
-        <img id="modal-media" alt="" hidden />
+        <img id="modal-media" alt="作品视觉预览" hidden />
+        <div class="modal-visual-overlay" id="modal-visual-caption"></div>
       </div>
       <div class="modal-info">
-        <div>
-          <div class="modal-kicker" id="modal-kicker">SECTOR 01 // ARCHIVE</div>
-          <h2 class="modal-title" id="modal-title">Cosmic Process</h2>
-          <div class="modal-subtitle" id="modal-subtitle">余像观测序列 · 第一幕</div>
-          <p class="modal-desc" id="modal-desc"></p>
-          <div class="modal-specs" id="modal-specs"></div>
-        </div>
+        <div id="modal-dynamic-body"></div>
         <div class="modal-nav">
-          <button id="prev-art">← PREV</button>
-          <button id="next-art">NEXT →</button>
+          <button id="prev-art">← PREV NODE</button>
+          <button id="next-art">NEXT NODE →</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="hint">CLICK TO ENABLE AUDIO // SCROLL OR PINCH TO ZOOM // HOVER OR CLICK NODES [01–05]</div>
+  <!-- 预留本地 MP3 音频播放器（已接入 GitHub 直链） -->
+  <audio id="bgm-player" crossorigin="anonymous" loop preload="auto"></audio>
 
   <script>
-    const ARTWORKS = [
+    /**
+     * ============================================================================
+     * 《DISCO'S RECORD》核心数据结构
+     * 已自动接入你在 bugua-lab.github.io 上传的四首专属 BGM 直链
+     * ============================================================================
+     */
+    const ARCHIVE_NODES = [
       {
         id: "01",
-        title: "COSMIC PROCESS",
-        subtitle: "引力尘埃与初始吸积",
+        type: "track",
+        shortLabel: "2015–2021 广州",
+        title: "《黄金时代的舞池》",
+        subtitle: "SIDE A · TRACK 01 // 商业与地产视觉基石（2015.06 – 2021.06）",
+        bgmName: "张蔷《夜猫》",
+        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/yemao.MP3",
+        image: "",
+        trackRadius: 0.78,
+        armAngle: 0.26,
         dx: -1.18,
         dy: 0.14,
-        palette: ["#1e1915", "#b89672", "#f5ebd9"],
+        palette: ["#241b14", "#d1aa86", "#fff1de"],
         seed: 1.1,
-        image: "",
-        desc: "在恒星风尚未吹散原始星云之前，微米级硅酸盐颗粒沿赤道平面缓慢沉降，在引力与离心力的平衡中编织出最初的同心环带。",
-        specs: "COORDINATES: RA 14h 29m / DEC -62° 40′<br>DISTANCE: 4.24 LY // BAND: INFRARED"
+        spinSpeed: 1.25,
+        chordIndex: 0,
+        visualCaption: "ORBIT 01 // 广州 · 2015–2021 · 复古迪斯科电子律动",
+        careers: [
+          { time: "2015.06 – 2017.07", text: "广州燊思广告策划有限公司 · 设计师" },
+          { time: "2017.08 – 2020.08", text: "广州昭阳和牧场广告有限公司 · 美术指导" },
+          { time: "2021.01 – 2021.06", text: "广州市奔步广告有限公司 · 设计师" }
+        ],
+        linerNote: "那时候在广州昭阳和牧场，每天就像歌里的“夜猫”一样，为了保利、融创、康师傅这些大项目熬夜改稿、通宵达旦。但好在那是经济上升期，大家性格都很好，忙完还能和一群同事去海边包栋别墅吹风喝酒——在高强度的商业节奏里，打磨出了最扎实的美术指导功底，也留住了最闪亮的青春记忆。",
+        specs: "服务品牌矩阵：保利地产 · 合景 · 新鸿基 · 山东健康 · 中海 · 融创 · 立白 · 康师傅 · 红牛 · 果倍爽 · 维他可可"
       },
       {
         id: "02",
-        title: "ORBITAL RESONANCE",
-        subtitle: "轨道共振与卡西尼缝隙",
+        type: "track",
+        shortLabel: "2021–2023 广州",
+        title: "《喧嚣之外的暗涌》",
+        subtitle: "SIDE A · TRACK 02 // 行业退潮与闭关技能重构（2021.06 – 2023.05）",
+        bgmName: "麻园诗人《泸沽湖》",
+        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/luguhu.MP3",
+        image: "",
+        trackRadius: 0.96,
+        armAngle: 0.18,
         dx: -0.68,
         dy: 0.44,
-        palette: ["#15211e", "#6da698", "#e3f2ee"],
+        palette: ["#13211e", "#6da698", "#e3f2ee"],
         seed: 2.4,
-        image: "",
-        desc: "内侧卫星以 2:1 的整数周期比持续扰动环系粒子，在原本连续的光带中清空出一道锐利的暗缝，成为天体力学最沉默的节拍器。",
-        specs: "COORDINATES: RA 18h 36m / DEC +38° 47′<br>PERIOD: 11.4 HRS // RATIO: 2:1 RESONANCE"
+        spinSpeed: 0.85,
+        chordIndex: 1,
+        visualCaption: "ORBIT 02 // 广州 · 2021–2023 · 静默蓄力与三维重构",
+        careers: [
+          { time: "2021.06 – 2022.08", text: "广州白鹿青崖广告有限公司 · 美术指导（服务心相印纸巾、星河地产）" },
+          { time: "2022.08 – 2023.05", text: "职业沉淀与技能重构期 · 闭关自学 Blender 3D 建模渲染与早期 AIGC" }
+        ],
+        linerNote: "2022 年疫情后行业退潮、公司倒闭欠薪，外面的城市依然灯火辉煌，但我选择关上门向内生长。用一年半的安静时间，从零啃下 Blender 三维设计与早期 AI 工具，完成了从单一平面向数字三维空间的底层能力重构。",
+        specs: "能力跃迁：平面主视觉 (KV/VI) ➔ Blender 3D 建模渲染 ➔ 早期 AI 视觉探索"
       },
       {
         id: "03",
-        title: "SILICON HORIZON",
-        subtitle: "晨昏线上的余晖散射",
-        dx: -0.06,
-        dy: 0.56,
-        palette: ["#241c16", "#cfa47a", "#fff2e2"],
-        seed: 3.7,
+        type: "track",
+        shortLabel: "2023–2025 莞/穗",
+        title: "《无声的转场》",
+        subtitle: "SIDE B · TRACK 03 // 3D 盲测破格入局与全链路淬炼（2023.05 – 2025.06）",
+        bgmName: "麻园诗人《泸沽湖 II》（沉淀余韵）",
+        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/luguhu2.MP3",
         image: "",
-        desc: "当恒星光线以极低掠射角擦过高层大气边缘，冰晶颗粒将短波蓝光散射殆尽，只在暗夜一侧留下一道细如发丝的暖金新月。",
-        specs: "COORDINATES: RA 05h 55m / DEC +07° 24′<br>ALBEDO: 0.47 // PHASE ANGLE: 164°"
+        trackRadius: 1.18,
+        armAngle: 0.10,
+        dx: -0.04,
+        dy: 0.56,
+        palette: ["#192124", "#7b9ba6", "#e4eff2"],
+        seed: 3.7,
+        spinSpeed: 0.95,
+        chordIndex: 2,
+        visualCaption: "ORBIT 03 // 东莞 & 广州 · 2023–2025 · 全链路单兵突围",
+        careers: [
+          { time: "2023.05 – 2024.04", text: "广州昭阳和牧场广告有限公司东莞分公司 · 资深美术指导 / 视频剪辑" },
+          { time: "2024.09 – 2025.06", text: "广州凡奇广告有限公司 · 视频剪辑与动态视觉全流程制作" }
+        ],
+        linerNote: "闭关期间接下的一单 3D Logo 商业私单，让东莞分公司总经理在完全不知晓过往履历的情况下，纯凭作品实力破格邀约入职。面对行业下行期素材与资源匮乏的窘境，我拒绝低质拼凑，独自扛起从创意构思、3D 资产自建到视频剪辑的全流程交付。",
+        specs: "核心突破：作品盲测背书 · 3D 资产独立建模 · 宣传片与动态视觉单兵全链路交付"
       },
       {
         id: "04",
-        title: "ACCRETION DISK",
-        subtitle: "本影遮挡与暗物质剪影",
-        dx: 0.56,
-        dy: 0.46,
-        palette: ["#181e21", "#7b9ba6", "#e4eff2"],
-        seed: 4.9,
+        type: "track",
+        shortLabel: "2026.01–至今 杭州",
+        title: "《跨越山海的弦乐》",
+        subtitle: "SIDE B · TRACK 04 // 跨界互联网大厂全链路视觉（2026.01.14 – 至今）",
+        bgmName: "《传奇（弦乐版）》",
+        audioSrc: "https://cdn.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/chaunqi.MP3",
         image: "",
-        desc: "行星本体向背阳面投下深邃的圆锥形本影，将后方璀璨的冰环瞬间吞没，明暗交界处呈现出近乎几何学般的冷峻切割。",
-        specs: "COORDINATES: RA 22h 57m / DEC -29° 37′<br>UMBRA SPAN: 1.42 R_p // TEMP: 74 K"
+        trackRadius: 1.38,
+        armAngle: 0.02,
+        dx: 0.62,
+        dy: 0.46,
+        palette: ["#1b221e", "#86bbae", "#eae3d7"],
+        seed: 5.1,
+        spinSpeed: 1.05,
+        chordIndex: 3,
+        visualCaption: "ORBIT 04 // 杭州 · 2026.01.14–至今 · 阿里云通义千问业务线",
+        careers: [
+          { time: "2026.01.14 – 至今", text: "阿里云 · 通义千问业务线（博彦科技驻场支持）· 创意视觉设计师" },
+          { time: "核心站点落地", text: "深度参与通义千问云官网及在研新站点的全链路视觉设计与上线支持" }
+        ],
+        linerNote: "2026 年初，告别生活工作了十年的广深圈，独自北上跨越山海来到杭州。在大厂庞大而精密的体系里，驻场或许只是一颗安静运转的螺丝钉；但回望从传统地产广告寒冬单兵突围的这几年——对曾经并肩作战的老同事们而言，能跨过那道高墙站在这里，我大概也算是一个小小的“传奇”吧。无需多言，让弦乐与作品说话。",
+        specs: "交付维度：阿里设计规范体系 · 官网 UI 视觉延展 · 3D 视觉资产建模 · 动态视频包装 · AIGC 商业落地"
       },
       {
         id: "05",
-        title: "EVENT BOUNDARY",
-        subtitle: "洛希极限之外的离散微粒",
-        dx: 1.15,
-        dy: 0.16,
-        palette: ["#1b211c", "#86bbae", "#eae3d7"],
-        seed: 6.2,
+        type: "profile",
+        shortLabel: "PROFILE & GEAR",
+        title: "DISCO // 主理人档案与联系",
+        subtitle: "CREDITS & LINER NOTES // 全链路创意视觉设计师（近 10 年经验）",
+        bgmName: "全链路视觉武器库 · 7年资深平面 + 3年跨界 3D/视频/UI/AI",
+        audioSrc: "",
         image: "",
-        desc: "越过洛希极限后，潮汐力不再撕裂天体，碎冰与陨石重新凝聚为若隐若现的外围微环，在深空背景噪点中逐渐消融。",
-        specs: "COORDINATES: RA 00h 42m / DEC +41° 16′<br>BOUNDARY: 2.44 R_p // DENSITY: LOW"
+        trackRadius: 1.38,
+        armAngle: -0.38,
+        dx: 1.18,
+        dy: 0.14,
+        palette: ["#221d17", "#d1aa86", "#86bbae"],
+        seed: 6.4,
+        visualCaption: "ALBUM CREDITS // 广州 ➔ 东莞 ➔ 杭州 · 十年视觉迁徙",
+        education: "华南师范大学 · 艺术设计专业",
+        skills: [
+          "平面与品牌（海报/画册/VI/KV/包装）",
+          "UI 与网页视觉（官网/专题页/设计规范）",
+          "3D 三维视觉（3D Logo/产品建模渲染）",
+          "视频与 AIGC（宣传片/MG/后期/AI工作流）"
+        ],
+        tools: "Photoshop · Illustrator · Figma · MasterGo（莫高设计） · Blender · After Effects · Premiere Pro · 剪映 · 即梦 / 可灵 / Midjourney",
+        phone: "138-XXXX-XXXX（预留占位）",
+        email: "disco@example.com（预留占位）",
+        portfolioUrl: "#portfolio-placeholder"
       }
     ];
 
@@ -580,6 +1049,7 @@
     const previewCard = document.getElementById("preview-card");
     const previewTitle = document.getElementById("preview-title");
     const previewTag = document.getElementById("preview-tag");
+    const previewBgm = document.getElementById("preview-bgm");
     const hdCanvas = document.getElementById("preview-hd-canvas");
     const hdCtx = hdCanvas.getContext("2d");
 
@@ -587,17 +1057,33 @@
     const modalHdCanvas = document.getElementById("modal-hd-canvas");
     const modalHdCtx = modalHdCanvas.getContext("2d");
     const modalMedia = document.getElementById("modal-media");
+    const modalVisualCaption = document.getElementById("modal-visual-caption");
+    const modalDynamicBody = document.getElementById("modal-dynamic-body");
+
+    const bgmPlayer = document.getElementById("bgm-player");
+    const recDot = document.getElementById("rec-dot");
+    const bootToast = document.getElementById("boot-toast");
+    const deckTrackNum = document.getElementById("deck-track-num");
+    const deckTrackTitle = document.getElementById("deck-track-title");
+    const deckBgmText = document.getElementById("deck-bgm-text");
 
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
     let time = 0;
+    let spinAngle = 0;
+    let isSpinning = false;
+    let currentTrackIdx = 3; // 默认停在 Track 04《跨越山海的弦乐》
+    const REST_ARM_ANGLE = -0.38; // 未播放时唱臂外摆停靠在唱片右侧外部
+    let currentArmAngle = REST_ARM_ANGLE;
+    let targetArmAngle = REST_ARM_ANGLE;
+
     let zoom = 1.0;
     let targetZoom = 1.0;
     let hoveredArt = null;
     let modalArtIndex = -1;
 
-    // 鼠标晃动（视差平移 + 姿态微倾）平滑阻尼状态
+    // 鼠标视差平移与微倾阻尼状态
     let targetNormX = 0;
     let targetNormY = 0;
     let smoothNormX = 0;
@@ -611,19 +1097,25 @@
 
     let lastGrainSoundTime = 0;
 
-    // ================= 宏大星际交响配乐 + 鼠标数据颗粒音 =================
+    // ================= 合成器多曲风氛围配乐 + 本地 MP3 无缝接管 + 实时频谱跳动 =================
     let audioCtx = null;
-    let audioEnabled = false;
+    let audioEnabled = true;
+    let audioUnlocked = false;
     let masterGain = null;
     let filterNode = null;
+    let analyserNode = null;
+    let freqData = null;
+    let mediaSourceNode = null;
     let seqTimer = null;
+    let audioEnergy = 0;
     const audioBtn = document.getElementById("audio-btn");
 
-    const CHORDS = [
-      { pad: [73.42, 110.0, 146.83, 174.61, 220.0, 261.63], arp: [293.66, 349.23, 440.0, 523.25, 659.25] },
-      { pad: [58.27, 116.54, 146.83, 174.61, 220.0, 293.66], arp: [349.23, 440.0, 523.25, 587.33, 698.46] },
-      { pad: [87.31, 130.81, 174.61, 220.0, 261.63, 329.63], arp: [329.63, 392.0, 440.0, 523.25, 659.25] },
-      { pad: [65.41, 130.81, 196.0, 246.94, 293.66, 392.0], arp: [293.66, 392.0, 493.88, 587.33, 783.99] }
+    // 对应四首歌情绪基调的合成器音阶配置（当 MP3 加载失败或未启用时自动兜底）
+    const TRACK_CHORDS = [
+      { pad: [98.00, 146.83, 196.00, 246.94, 293.66], arp: [392.00, 493.88, 587.33, 659.25, 783.99], tempo: 520 },
+      { pad: [73.42, 110.00, 146.83, 174.61, 220.00], arp: [293.66, 349.23, 440.00, 523.25, 659.25], tempo: 760 },
+      { pad: [65.41, 130.81, 196.00, 246.94, 293.66], arp: [293.66, 392.00, 493.88, 587.33, 783.99], tempo: 700 },
+      { pad: [87.31, 130.81, 174.61, 220.00, 261.63], arp: [329.63, 392.00, 440.00, 523.25, 659.25], tempo: 660 }
     ];
 
     function createReverbImpulse(ctx, duration = 3.2, decay = 2.4) {
@@ -647,16 +1139,20 @@
       masterGain = audioCtx.createGain();
       masterGain.gain.value = 0.0001;
 
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 64;
+      freqData = new Uint8Array(analyserNode.frequencyBinCount);
+
       filterNode = audioCtx.createBiquadFilter();
       filterNode.type = "lowpass";
-      filterNode.frequency.value = 1450;
-      filterNode.Q.value = 0.6;
+      filterNode.frequency.value = 1480;
+      filterNode.Q.value = 0.65;
 
       const convolver = audioCtx.createConvolver();
       convolver.buffer = createReverbImpulse(audioCtx, 3.4, 2.2);
 
       const wetGain = audioCtx.createGain();
-      wetGain.gain.value = 0.58;
+      wetGain.gain.value = 0.56;
 
       const dryGain = audioCtx.createGain();
       dryGain.gain.value = 0.65;
@@ -669,15 +1165,26 @@
       wetGain.connect(masterGain);
       masterGain.connect(audioCtx.destination);
 
+      // 仅在用户点击解锁后再挂载分析器，避免浏览器安全策略将未解锁的 MediaElement 静音
+      if (!mediaSourceNode) {
+        try {
+          mediaSourceNode = audioCtx.createMediaElementSource(bgmPlayer);
+          mediaSourceNode.connect(analyserNode);
+          analyserNode.connect(audioCtx.destination);
+        } catch (err) {}
+      }
+
       let step = 0;
       function scheduleMusic() {
         if (!audioCtx) return;
-        const chordIdx = Math.floor(step / 8) % CHORDS.length;
+        const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
+        const chord = TRACK_CHORDS[track.chordIndex || 0];
         const subStep = step % 8;
-        const chord = CHORDS[chordIdx];
         const now = audioCtx.currentTime;
 
-        if (audioEnabled) {
+        const hasExternalAudio = track.audioSrc && !bgmPlayer.paused && !bgmPlayer.error;
+
+        if (audioEnabled && isSpinning && !hasExternalAudio) {
           if (subStep === 0) {
             chord.pad.forEach((freq, i) => {
               const osc = audioCtx.createOscillator();
@@ -686,15 +1193,15 @@
               osc.frequency.setValueAtTime(freq, now);
               osc.detune.setValueAtTime((i % 2 === 0 ? 1 : -1) * 4, now);
 
-              const peak = i === 0 ? 0.055 : 0.026;
+              const peak = i === 0 ? 0.052 : 0.025;
               g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(peak, now + 1.8);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 6.4);
+              g.gain.linearRampToValueAtTime(peak, now + 1.6);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 6.0);
 
               osc.connect(g);
               g.connect(filterNode);
               osc.start(now);
-              osc.stop(now + 6.5);
+              osc.stop(now + 6.1);
             });
           }
 
@@ -705,20 +1212,71 @@
           bellOsc.frequency.setValueAtTime(noteFreq, now);
 
           bellGain.gain.setValueAtTime(0.0001, now);
-          bellGain.gain.linearRampToValueAtTime(0.024, now + 0.04);
-          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
+          bellGain.gain.linearRampToValueAtTime(0.023, now + 0.04);
+          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
 
           bellOsc.connect(bellGain);
           bellGain.connect(filterNode);
           bellOsc.start(now);
-          bellOsc.stop(now + 1.7);
+          bellOsc.stop(now + 1.6);
         }
 
         step++;
-        seqTimer = setTimeout(scheduleMusic, 720);
+        seqTimer = setTimeout(scheduleMusic, chord.tempo);
       }
 
       scheduleMusic();
+    }
+
+    function syncExternalAudio() {
+      const track = ARCHIVE_NODES[currentTrackIdx];
+      if (!track || !track.audioSrc) {
+        bgmPlayer.pause();
+        return;
+      }
+      if (bgmPlayer.getAttribute("data-src") !== track.audioSrc) {
+        bgmPlayer.src = track.audioSrc;
+        bgmPlayer.setAttribute("data-src", track.audioSrc);
+      }
+      if (audioEnabled && isSpinning) {
+        const playPromise = bgmPlayer.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              audioUnlocked = true;
+              bootToast.classList.add("hidden");
+              audioBtn.textContent = "AUDIO: ON";
+              audioBtn.classList.add("active");
+            })
+            .catch(() => {
+              // 浏览器策略限制：刷新后首次未点击前不可直接发声
+              bootToast.classList.remove("hidden");
+              audioBtn.textContent = "AUDIO: STANDBY";
+              audioBtn.classList.remove("active");
+            });
+        }
+      } else {
+        bgmPlayer.pause();
+      }
+    }
+
+    function unlockAudioOnGesture() {
+      initAudio();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (!audioUnlocked && audioEnabled) {
+        audioUnlocked = true;
+        bootToast.classList.add("hidden");
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(0.85, now, 0.25);
+        audioBtn.textContent = "AUDIO: ON";
+        audioBtn.classList.add("active");
+        if (isSpinning) {
+          syncExternalAudio();
+        }
+      }
     }
 
     function toggleAudio(forceOn = false) {
@@ -726,12 +1284,16 @@
       if (audioCtx.state === "suspended") {
         audioCtx.resume();
       }
+      audioUnlocked = true;
+      bootToast.classList.add("hidden");
       audioEnabled = forceOn ? true : !audioEnabled;
       const now = audioCtx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setTargetAtTime(audioEnabled ? 0.85 : 0.0001, now, 0.3);
+      masterGain.gain.setTargetAtTime(audioEnabled ? 0.85 : 0.0001, now, 0.28);
       audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
       audioBtn.classList.toggle("active", audioEnabled);
+      recDot.classList.toggle("playing", audioEnabled && isSpinning);
+      syncExternalAudio();
     }
 
     audioBtn.addEventListener("click", (e) => {
@@ -739,15 +1301,19 @@
       toggleAudio();
     });
 
+    ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, unlockAudioOnGesture, { passive: true });
+    });
+
     window.addEventListener("pointerdown", () => {
       if (!audioEnabled) toggleAudio(true);
     }, { once: true });
 
-    // 保留原始鼠标数据颗粒音效
+    // 鼠标划过粒子数据颗粒音效
     function playGrainPulse(intensity) {
       if (!audioEnabled || !audioCtx) return;
       const now = performance.now();
-      if (now - lastGrainSoundTime < 42) return;
+      if (now - lastGrainSoundTime < 44) return;
       lastGrainSoundTime = now;
 
       const t = audioCtx.currentTime;
@@ -757,7 +1323,7 @@
       osc.frequency.setValueAtTime(1150 + intensity * 950 + Math.random() * 260, t);
 
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.022 * Math.max(0.3, intensity), t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.02 * Math.max(0.3, intensity), t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
 
       osc.connect(g);
@@ -766,6 +1332,7 @@
       osc.stop(t + 0.05);
     }
 
+    // 切歌与节点锁定提示音
     function playNodePing(index) {
       if (!audioEnabled || !audioCtx) return;
       const t = audioCtx.currentTime;
@@ -776,7 +1343,7 @@
         osc.type = "triangle";
         osc.frequency.setValueAtTime(i === 0 ? baseFreq : baseFreq * 1.25, t + offset);
         g.gain.setValueAtTime(0.0001, t + offset);
-        g.gain.exponentialRampToValueAtTime(0.035, t + offset + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.032, t + offset + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.14);
         osc.connect(g);
         g.connect(audioCtx.destination);
@@ -785,21 +1352,73 @@
       });
     }
 
-    // ================= 呼吸感 + 鼠标晃动中心锚点 =================
+    // ================= 轨道切换与唱机控制 =================
+    function selectTrack(idx, autoPlay = true) {
+      if (idx < 0 || idx > 3) return;
+      currentTrackIdx = idx;
+      const track = ARCHIVE_NODES[idx];
+      isSpinning = autoPlay;
+      targetArmAngle = autoPlay ? track.armAngle : REST_ARM_ANGLE;
+
+      deckTrackNum.textContent = `TRACK ${track.id}`;
+      deckTrackTitle.textContent = track.title;
+      deckBgmText.textContent = `♪ BGM：${track.bgmName} // ${track.shortLabel}`;
+      recDot.classList.toggle("playing", audioEnabled && isSpinning);
+
+      nodeElements.forEach((el, i) => {
+        el.classList.toggle("is-current", i === idx);
+      });
+
+      syncExternalAudio();
+      if (autoPlay) playNodePing(idx);
+    }
+
+    function stopPlayback() {
+      isSpinning = false;
+      targetArmAngle = REST_ARM_ANGLE;
+      recDot.classList.remove("playing");
+      bgmPlayer.pause();
+    }
+
+    function toggleSpin() {
+      isSpinning = !isSpinning;
+      const track = ARCHIVE_NODES[currentTrackIdx];
+      targetArmAngle = isSpinning ? track.armAngle : REST_ARM_ANGLE;
+      recDot.classList.toggle("playing", audioEnabled && isSpinning);
+      syncExternalAudio();
+      playNodePing(currentTrackIdx);
+    }
+
+    document.getElementById("deck-prev").addEventListener("click", () => {
+      selectTrack((currentTrackIdx - 1 + 4) % 4);
+    });
+    document.getElementById("deck-next").addEventListener("click", () => {
+      selectTrack((currentTrackIdx + 1) % 4);
+    });
+    document.getElementById("deck-play").addEventListener("click", toggleSpin);
+    document.getElementById("deck-open-current").addEventListener("click", () => {
+      openModal(currentTrackIdx);
+    });
+    document.getElementById("deck-profile").addEventListener("click", () => {
+      openModal(4);
+    });
+    document.getElementById("open-profile-top").addEventListener("click", () => {
+      openModal(4);
+    });
+
+    // ================= 呼吸律动 + 鼠标视差中心锚点 =================
     function getBreathFactor(t) {
-      // 柔和的 0.965 ~ 1.035 周期性深空呼吸律动
-      return 1 + Math.sin(t * 0.95) * 0.032;
+      return 1 + Math.sin(t * 0.95) * 0.028;
     }
 
     function getBaseScale(t = time) {
-      return Math.min(width, height) * 0.25 * zoom * getBreathFactor(t);
+      return Math.min(width, height) * 0.255 * zoom * getBreathFactor(t);
     }
 
     function getPlanetCenter() {
-      // 星球中心随鼠标轻微漂浮晃动
       return {
         cx: width * 0.5 + smoothNormX * 26,
-        cy: height * 0.5 + smoothNormY * 18
+        cy: height * 0.48 + smoothNormY * 18
       };
     }
 
@@ -815,6 +1434,7 @@
     const nodeElements = [];
     const lineElements = [];
     let polyElement = null;
+    let tonearmGroup = null;
 
     function initHUD() {
       nodesLayer.innerHTML = "";
@@ -822,15 +1442,15 @@
       nodeElements.length = 0;
       lineElements.length = 0;
 
-      // 稍微加强一点的外围节点轨道连接线
+      // 外围节点轨道连接线
       polyElement = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
       polyElement.setAttribute("fill", "none");
       polyElement.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
       polyElement.setAttribute("stroke-width", "1.15");
       svg.appendChild(polyElement);
 
-      ARTWORKS.forEach((art, idx) => {
-        // 稍微加强一点的中心准星射线
+      // 中心准星辐射连线
+      ARCHIVE_NODES.forEach((art, idx) => {
         const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
         line.setAttribute("stroke", "rgba(134, 187, 174, 0.40)");
         line.setAttribute("stroke-width", "1.15");
@@ -838,14 +1458,14 @@
         lineElements.push(line);
 
         const el = document.createElement("div");
-        el.className = "node";
+        el.className = "node" + (idx === currentTrackIdx ? " is-current" : "");
         el.innerHTML = `
           <div class="node-hit"></div>
           <div class="node-cross"></div>
           <div class="node-box"></div>
           <div class="node-meta">
-            <span class="node-id">${art.id}</span>
-            <span class="node-coords">${art.dx.toFixed(2)} ${art.dy.toFixed(2)}</span>
+            <span class="node-id">[${art.id}] ${art.type === "track" ? art.title.replace(/[《》]/g, "") : "DISCO // 主理人档案"}</span>
+            <span class="node-coords">${art.shortLabel}</span>
           </div>
         `;
 
@@ -855,10 +1475,17 @@
           line.setAttribute("stroke", "rgba(134, 187, 174, 0.92)");
           line.setAttribute("stroke-width", "1.45");
           previewTitle.textContent = art.title;
-          previewTag.textContent = `SEC_${art.id} // HD`;
+          previewTag.textContent = art.type === "track" ? `TRACK ${art.id}` : "PROFILE 05";
+          previewBgm.textContent = `♪ ${art.bgmName}`;
           positionPreviewCard(art);
           previewCard.classList.add("visible");
-          playNodePing(idx);
+
+          // 鼠标悬停到对应轨道节点时立即落针播放对应歌曲
+          if (art.type === "track") {
+            selectTrack(idx, true);
+          } else {
+            playNodePing(idx);
+          }
         });
 
         el.addEventListener("mouseleave", () => {
@@ -867,16 +1494,57 @@
           line.setAttribute("stroke", "rgba(134, 187, 174, 0.40)");
           line.setAttribute("stroke-width", "1.15");
           previewCard.classList.remove("visible");
+
+          // 鼠标移开轨道节点时抬起唱臂并停止播放（除非正在查看该曲目弹窗）
+          if (art.type === "track" && modalArtIndex !== idx) {
+            stopPlayback();
+          }
         });
 
         el.addEventListener("click", (e) => {
           e.stopPropagation();
+          if (art.type === "track") {
+            if (!audioEnabled) toggleAudio(true);
+            selectTrack(idx, true);
+          }
           openModal(idx);
         });
 
         nodesLayer.appendChild(el);
         nodeElements.push(el);
       });
+
+      // 绘制右上角极简 J 型流线黑胶唱臂（HUD 矢量风格）
+      tonearmGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      tonearmGroup.innerHTML = `
+        <g transform="rotate(-15)">
+          <!-- 唱臂机械底座（外环刻度 + 内轴） -->
+          <circle cx="0" cy="0" r="24" fill="rgba(8, 11, 9, 0.88)" stroke="rgba(134, 187, 174, 0.55)" stroke-width="1.2" />
+          <circle cx="0" cy="0" r="15" fill="none" stroke="rgba(234, 227, 215, 0.35)" stroke-width="1" stroke-dasharray="3 3" />
+          <circle cx="0" cy="0" r="5" fill="#eae3d7" />
+          <!-- 尾部平衡重锤 -->
+          <rect x="-8" y="-38" width="16" height="14" rx="2" fill="rgba(12, 16, 14, 0.94)" stroke="#86bbae" stroke-width="1.15" />
+          <line x1="-8" y1="-31" x2="8" y2="-31" stroke="rgba(134, 187, 174, 0.55)" stroke-width="1" />
+          <!-- J 型平滑双层流线唱臂管 -->
+          <path d="M 0,14 L 0,72 Q 0,108 -34,132 L -116,186" fill="none" stroke="#eae3d7" stroke-width="3.6" stroke-linecap="round" />
+          <path d="M 3,16 L 3,72 Q 3,110 -31,134 L -113,188" fill="none" stroke="rgba(134, 187, 174, 0.65)" stroke-width="1.1" stroke-linecap="round" />
+          <!-- 唱头壳与唱针 -->
+          <g transform="translate(-122, 190) rotate(56)">
+            <rect x="-13" y="-6" width="26" height="12" rx="1.5" fill="rgba(10, 14, 12, 0.96)" stroke="#eae3d7" stroke-width="1.25" />
+            <circle cx="-5" cy="-2" r="1.1" fill="#86bbae" />
+            <circle cx="0" cy="-2" r="1.1" fill="#86bbae" />
+            <circle cx="5" cy="-2" r="1.1" fill="#86bbae" />
+            <circle cx="-5" cy="2" r="1.1" fill="#86bbae" />
+            <circle cx="0" cy="2" r="1.1" fill="#86bbae" />
+            <circle cx="5" cy="2" r="1.1" fill="#86bbae" />
+            <!-- 唱头挑杆 -->
+            <line x1="2" y1="6" x2="8" y2="17" stroke="#eae3d7" stroke-width="1.3" stroke-linecap="round" />
+            <!-- 落针感应光点 -->
+            <circle cx="-17" cy="0" r="2.8" fill="#86bbae" />
+          </g>
+        </g>
+      `;
+      svg.appendChild(tonearmGroup);
 
       syncHUDLayout();
     }
@@ -885,9 +1553,8 @@
       const { cx, cy } = getPlanetCenter();
       const s = getBaseScale();
 
-      // 取景框与中心准星随星球中心与呼吸轻微联动
       const frameW = Math.min(width - 32, s * 2.15);
-      const frameH = Math.min(height - 64, s * 1.48);
+      const frameH = Math.min(height - 96, s * 1.48);
       hudFrame.style.left = `${cx}px`;
       hudFrame.style.top = `${cy}px`;
       hudFrame.style.width = `${frameW}px`;
@@ -899,7 +1566,7 @@
       zoomLabel.textContent = `ZOOM ${Math.round(zoom * 100)}%`;
 
       let pointsStr = "";
-      ARTWORKS.forEach((art, i) => {
+      ARCHIVE_NODES.forEach((art, i) => {
         const pos = getNodeScreenPos(art);
         nodeElements[i].style.left = `${pos.x}px`;
         nodeElements[i].style.top = `${pos.y}px`;
@@ -913,6 +1580,18 @@
       });
       polyElement.setAttribute("points", pointsStr.trim());
 
+      // 同步右上外侧 J 型唱臂位置与落针角度
+      if (tonearmGroup) {
+        const pivotX = cx + s * 1.48;
+        const pivotY = cy - s * 0.72;
+        const armScale = Math.max(0.65, Math.min(1.3, s / 215));
+        const deg = (currentArmAngle * 180) / Math.PI;
+        tonearmGroup.setAttribute(
+          "transform",
+          `translate(${pivotX.toFixed(1)}, ${pivotY.toFixed(1)}) scale(${armScale.toFixed(3)}) rotate(${deg.toFixed(2)})`
+        );
+      }
+
       if (hoveredArt) {
         positionPreviewCard(hoveredArt);
       }
@@ -920,8 +1599,8 @@
 
     function positionPreviewCard(art) {
       const pos = getNodeScreenPos(art);
-      const cardW = 224;
-      const cardH = 168;
+      const cardW = 244;
+      const cardH = 176;
       const gap = 18;
 
       let left = pos.x + gap;
@@ -930,30 +1609,77 @@
       if (left + cardW > width - 16) {
         left = pos.x - cardW - gap;
       }
-      top = Math.max(16, Math.min(height - cardH - 16, top));
+      top = Math.max(60, Math.min(height - cardH - 76, top));
       left = Math.max(16, left);
 
       previewCard.style.left = `${left}px`;
       previewCard.style.top = `${top}px`;
     }
 
-    // ================= 详情弹窗交互 =================
+    // ================= 详情档案弹窗渲染 =================
     function openModal(idx) {
       modalArtIndex = idx;
-      const art = ARTWORKS[idx];
-      document.getElementById("modal-kicker").textContent = `SECTOR ${art.id} // ARCHIVE`;
-      document.getElementById("modal-title").textContent = art.title;
-      document.getElementById("modal-subtitle").textContent = art.subtitle;
-      document.getElementById("modal-desc").textContent = art.desc;
-      document.getElementById("modal-specs").innerHTML = art.specs;
+      const item = ARCHIVE_NODES[idx];
+      modalVisualCaption.textContent = item.visualCaption;
 
-      if (art.image) {
-        modalMedia.src = art.image;
+      if (item.image) {
+        modalMedia.src = item.image;
         modalMedia.hidden = false;
         modalHdCanvas.hidden = true;
       } else {
         modalMedia.hidden = true;
         modalHdCanvas.hidden = false;
+      }
+
+      if (item.type === "track") {
+        const careerHtml = item.careers
+          .map(c => `<li><span class="time-tag">${c.time}</span>${c.text}</li>`)
+          .join("");
+
+        modalDynamicBody.innerHTML = `
+          <div class="modal-kicker">VINYL ARCHIVE // TRACK ${item.id}</div>
+          <h2 class="modal-title">${item.title}</h2>
+          <div class="modal-subtitle">${item.subtitle}</div>
+          <div class="modal-section-label">履历坐标 // CAREER TRAJECTORY</div>
+          <ul class="modal-career-list">${careerHtml}</ul>
+          <div class="modal-section-label">专辑内页手记 // LINER NOTES（♪ ${item.bgmName}）</div>
+          <div class="modal-liner-note">${item.linerNote}</div>
+          <div class="modal-specs">${item.specs}</div>
+        `;
+      } else {
+        const skillsHtml = item.skills.map(s => `<span class="skill-pill">${s}</span>`).join("");
+        modalDynamicBody.innerHTML = `
+          <div class="modal-kicker">ALBUM CREDITS // NODE 05</div>
+          <h2 class="modal-title">${item.title}</h2>
+          <div class="modal-subtitle">${item.subtitle}</div>
+          <div class="modal-section-label">教育背景 // EDUCATION</div>
+          <ul class="modal-career-list">
+            <li><span class="time-tag">B.A.</span>${item.education}</li>
+          </ul>
+          <div class="modal-section-label">四大全链路能力矩阵 // CORE CAPABILITIES</div>
+          <div class="profile-tags">${skillsHtml}</div>
+          <div class="modal-specs" style="margin-bottom:10px;">常用工具栈：${item.tools}</div>
+          <div class="contact-grid">
+            <div class="contact-items">
+              <div>TEL：${item.phone}</div>
+              <div>MAIL：${item.email}</div>
+              <div style="color:var(--mint);font-size:10px;">BASE：杭州（广州 ➔ 东莞 ➔ 杭州）</div>
+            </div>
+            <div class="qr-placeholder">
+              <span>WECHAT</span>
+              <span style="opacity:0.7;margin-top:2px;">二维码占位</span>
+            </div>
+          </div>
+          <a class="portfolio-cta" href="${item.portfolioUrl}" id="portfolio-link">↗ 访问完整在线作品集（链接预留位）</a>
+        `;
+
+        const pLink = document.getElementById("portfolio-link");
+        if (pLink && item.portfolioUrl === "#portfolio-placeholder") {
+          pLink.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            pLink.textContent = "已预留作品集跳转入口（可在代码 portfolioUrl 中填入链接）";
+          });
+        }
       }
 
       modalBackdrop.classList.add("open");
@@ -963,26 +1689,42 @@
     function closeModal() {
       modalBackdrop.classList.remove("open");
       modalArtIndex = -1;
+      if (!hoveredArt) {
+        stopPlayback();
+      }
     }
 
+    // 弹窗按钮与键盘控制事件
     document.getElementById("modal-close").addEventListener("click", closeModal);
     modalBackdrop.addEventListener("click", (e) => {
       if (e.target === modalBackdrop) closeModal();
     });
     document.getElementById("prev-art").addEventListener("click", () => {
-      openModal((modalArtIndex - 1 + ARTWORKS.length) % ARTWORKS.length);
+      const nextIdx = (modalArtIndex - 1 + ARCHIVE_NODES.length) % ARCHIVE_NODES.length;
+      if (ARCHIVE_NODES[nextIdx].type === "track") selectTrack(nextIdx, true);
+      openModal(nextIdx);
     });
     document.getElementById("next-art").addEventListener("click", () => {
-      openModal((modalArtIndex + 1) % ARTWORKS.length);
+      const nextIdx = (modalArtIndex + 1) % ARCHIVE_NODES.length;
+      if (ARCHIVE_NODES[nextIdx].type === "track") selectTrack(nextIdx, true);
+      openModal(nextIdx);
     });
     window.addEventListener("keydown", (e) => {
       if (modalArtIndex === -1) return;
       if (e.key === "Escape") closeModal();
-      if (e.key === "ArrowLeft") openModal((modalArtIndex - 1 + ARTWORKS.length) % ARTWORKS.length);
-      if (e.key === "ArrowRight") openModal((modalArtIndex + 1) % ARTWORKS.length);
+      if (e.key === "ArrowLeft") {
+        const nextIdx = (modalArtIndex - 1 + ARCHIVE_NODES.length) % ARCHIVE_NODES.length;
+        if (ARCHIVE_NODES[nextIdx].type === "track") selectTrack(nextIdx, true);
+        openModal(nextIdx);
+      }
+      if (e.key === "ArrowRight") {
+        const nextIdx = (modalArtIndex + 1) % ARCHIVE_NODES.length;
+        if (ARCHIVE_NODES[nextIdx].type === "track") selectTrack(nextIdx, true);
+        openModal(nextIdx);
+      }
     });
 
-    // ================= 指针交互：划过变薄荷绿 + 鼠标晃动 + 滚轮缩放 =================
+    // ================= 指针热力波纹 + 鼠标晃动 + 滚轮缩放 =================
     function injectHeatAt(x, y) {
       const cc = Math.floor(x / CELL_W);
       const rr = Math.floor(y / CELL_H);
@@ -1009,7 +1751,6 @@
 
     window.addEventListener("pointermove", (e) => {
       if (modalArtIndex !== -1) return;
-      // 归一化鼠标坐标 [-1, 1] 用于驱动星球随鼠标晃动
       targetNormX = (e.clientX / width - 0.5) * 2;
       targetNormY = (e.clientY / height - 0.5) * 2;
       injectHeatAt(e.clientX, e.clientY);
@@ -1050,8 +1791,8 @@
       syncHUDLayout();
     });
 
-    // ================= 3D 环状行星光线投射渲染（经典形态 + 呼吸律动 + 鼠标倾角晃动） =================
-    function renderPlanet(t) {
+    // ================= 3D ASCII 经典带环黑胶星球光线投射渲染（含实时音频频谱星轨律动） =================
+    function renderCosmicVinyl(t, spin) {
       ctx.clearRect(0, 0, width, height);
       ctx.font = `11px "SF Mono", "JetBrains Mono", Consolas, monospace`;
       ctx.textBaseline = "top";
@@ -1059,22 +1800,22 @@
       const scale = getBaseScale(t);
       const { cx, cy } = getPlanetCenter();
 
-      // 呼吸与鼠标跟随带来的 3D 空间姿态微晃
+      // 向上微抬俯仰角 + 鼠标跟随空间微倾
       const breathTilt = Math.sin(t * 0.95) * 0.025;
-      const tiltX = 0.42 + smoothNormY * 0.14 + breathTilt;
+      const tiltX = 0.48 + smoothNormY * 0.14 + breathTilt;
       const tiltZ = -0.26 + smoothNormX * 0.14;
 
       const cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
       const cosZ = Math.cos(tiltZ), sinZ = Math.sin(tiltZ);
 
-      // 保持经典的左侧受光方向
+      // 左侧受光方向
       const lx = -0.65, ly = -0.55, lz = 0.52;
-      const planetR = 0.50;
-      const ringInner = 0.66;
-      const ringOuter = 1.46;
+      const planetR = 0.48;
+      const ringInner = 0.64;
+      const ringOuter = 1.48;
 
-      // 呼吸光晕微脉动
-      const breathGlow = 1 + Math.sin(t * 0.95) * 0.06;
+      const activeTrackR = ARCHIVE_NODES[currentTrackIdx].trackRadius || 1.0;
+      const breathGlow = 1 + Math.sin(t * 0.95) * 0.05 + audioEnergy * 0.35;
 
       for (let r = 0; r < rows; r++) {
         const py = (r * CELL_H + CELL_H * 0.5 - cy) / scale;
@@ -1093,9 +1834,10 @@
 
           let intensity = 0;
           let hitPlanet = false;
+          let isActiveGroove = false;
           let zSphere = -Infinity;
 
-          // 球体
+          // 1. 中心星球（黑胶星核）
           const r2 = x1 * x1 + y1 * y1;
           if (r2 <= planetR * planetR) {
             zSphere = Math.sqrt(planetR * planetR - r2);
@@ -1105,18 +1847,18 @@
 
             const localY = ny * cosX - nz * sinX;
             const localZ = ny * sinX + nz * cosX;
-            const lon = Math.atan2(nx, localZ) + t * 0.35;
+            const lon = Math.atan2(nx, localZ) + spin * 0.65;
 
             const band =
               Math.sin(localY * 18 + Math.sin(lon * 2) * 0.6) * 0.16 +
-              Math.cos(localY * 32 - t * 0.5) * 0.07;
+              Math.cos(localY * 32 - spin * 0.8) * 0.07;
 
             const diff = Math.max(0.08, nx * lx + ny * ly + nz * lz);
             intensity = Math.min(1, Math.max(0.11, (diff * 0.92 + band) * breathGlow));
             hitPlanet = true;
           }
 
-          // 星环
+          // 2. 外围星环（随真实音乐频率律动的黑胶音轨）
           if (Math.abs(sinX) > 0.05) {
             const zRing = (y1 * cosX) / sinX;
             if (!hitPlanet || zRing > zSphere) {
@@ -1124,25 +1866,36 @@
               const dist = Math.sqrt(x1 * x1 + zLocal * zLocal);
 
               if (dist >= ringInner && dist <= ringOuter) {
-                const angle = Math.atan2(zLocal, x1) - t * 0.22;
-                const gap = Math.abs(dist - 1.05) < 0.034 ? 0.15 : 1.0;
+                const angle = Math.atan2(zLocal, x1) - spin * 0.45;
+                // 卡西尼暗缝与轨道间隔
+                const gap = Math.abs(dist - 1.06) < 0.032 ? 0.12 : 1.0;
+
+                // 结合真实音频频谱产生星轨声波起伏
+                const beatRipple = audioEnergy * 0.42 * Math.sin(dist * 28 - t * 6.0);
                 const wave =
                   0.52 +
-                  0.28 * Math.sin(dist * 38 + Math.sin(angle * 3) * 0.5) +
-                  0.14 * Math.cos(dist * 85 - t * 1.2);
+                  0.28 * Math.sin(dist * 40 + Math.sin(angle * 3) * 0.5) +
+                  0.14 * Math.cos(dist * 88 - spin * 1.4) +
+                  beatRipple;
 
                 const sideShade = 0.68 + 0.32 * (-x1 / ringOuter);
                 const shadow =
-                  zRing < 0 && x1 > 0 && Math.abs(zLocal) < planetR * 0.85 ? 0.52 : 1.0;
+                  zRing < 0 && x1 > 0 && Math.abs(zLocal) < planetR * 0.85 ? 0.48 : 1.0;
+
+                // 当前正在播放的轨道高亮
+                if (isSpinning && Math.abs(dist - activeTrackR) < 0.042) {
+                  isActiveGroove = true;
+                }
 
                 const ringVal = wave * gap * sideShade * shadow * breathGlow;
                 if (ringVal > 0.12) {
-                  intensity = Math.min(1, ringVal);
+                  intensity = Math.min(1, ringVal + (isActiveGroove ? 0.22 : 0));
                 }
               }
             }
           }
 
+          // 背景鼠标划过粒子余晖
           if (intensity <= 0.09 && heat > 0.15) {
             const noiseChar = ((r * 31 + c * 17) % 5 === 0) ? "+" : ".";
             ctx.fillStyle = `rgba(134, 187, 174, ${heat * 0.58})`;
@@ -1160,8 +1913,8 @@
               const x = c * CELL_W;
               const y = r * CELL_H;
 
-              if (heat > 0.08) {
-                const alpha = 0.45 + val * 0.55;
+              if (heat > 0.08 || isActiveGroove) {
+                const alpha = isActiveGroove ? (0.62 + val * 0.38) : (0.45 + val * 0.55);
                 ctx.fillStyle = `rgba(134, 187, 174, ${alpha})`;
               } else if (val > 0.80) {
                 ctx.fillStyle = "rgba(234, 227, 215, 0.94)";
@@ -1180,6 +1933,7 @@
       }
     }
 
+    // 悬停预览小窗 & 弹窗左侧高清动态视觉渲染
     function drawHDScene(targetCtx, w, h, art, t) {
       if (!art) return;
       const [cDark, cMid, cLight] = art.palette;
@@ -1194,10 +1948,10 @@
       targetCtx.translate(w * 0.5, h * 0.52);
       targetCtx.rotate(-0.24);
 
-      const baseR = Math.min(w, h) * 0.26;
+      const baseR = Math.min(w, h) * 0.25;
       for (let i = 0; i < 18; i++) {
         const rx = baseR * 1.45 + i * (baseR * 0.085);
-        const ry = rx * 0.32;
+        const ry = rx * 0.34;
         targetCtx.beginPath();
         targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         const pulse = 0.28 + 0.5 * Math.abs(Math.sin(i * 0.55 + t * 1.3 + art.seed));
@@ -1219,7 +1973,7 @@
 
       for (let i = 0; i < 18; i++) {
         const rx = baseR * 1.45 + i * (baseR * 0.085);
-        const ry = rx * 0.32;
+        const ry = rx * 0.34;
         targetCtx.beginPath();
         targetCtx.ellipse(0, 0, rx, ry, 0, 0.08, Math.PI - 0.08);
         targetCtx.strokeStyle = cLight;
@@ -1232,28 +1986,45 @@
 
     function loop() {
       time += 0.024;
+      if (isSpinning) {
+        spinAngle += 0.024 * (ARCHIVE_NODES[currentTrackIdx].spinSpeed || 1);
+      }
+
+      // 实时提取当前音乐的低频节拍能量驱动星轨跳动
+      if (analyserNode && freqData && audioEnabled && isSpinning) {
+        analyserNode.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 0; i < 8; i++) sum += freqData[i];
+        const rawEnergy = sum / (8 * 255);
+        audioEnergy += (rawEnergy - audioEnergy) * 0.25;
+      } else {
+        audioEnergy *= 0.88;
+      }
+
       zoom += (targetZoom - zoom) * 0.14;
       smoothNormX += (targetNormX - smoothNormX) * 0.08;
       smoothNormY += (targetNormY - smoothNormY) * 0.08;
+      currentArmAngle += (targetArmAngle - currentArmAngle) * 0.12;
 
       if (filterNode && audioEnabled) {
         filterNode.frequency.setTargetAtTime(1100 + zoom * 450, audioCtx.currentTime, 0.1);
       }
 
       syncHUDLayout();
-      renderPlanet(time);
+      renderCosmicVinyl(time, spinAngle);
 
       if (hoveredArt) {
         drawHDScene(hdCtx, hdCanvas.width, hdCanvas.height, hoveredArt, time);
       }
-      if (modalArtIndex !== -1 && !ARTWORKS[modalArtIndex].image) {
-        drawHDScene(modalHdCtx, modalHdCanvas.width, modalHdCanvas.height, ARTWORKS[modalArtIndex], time);
+      if (modalArtIndex !== -1 && !ARCHIVE_NODES[modalArtIndex].image) {
+        drawHDScene(modalHdCtx, modalHdCanvas.width, modalHdCanvas.height, ARCHIVE_NODES[modalArtIndex], time);
       }
 
       requestAnimationFrame(loop);
     }
 
     initHUD();
+    selectTrack(3, false);
     loop();
   </script>
 </body>
