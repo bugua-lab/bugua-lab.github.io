@@ -781,11 +781,6 @@
       pointer-events: none;
       transform: translate(-50%, -50%) scale(0.96);
     }
-    .boot-toast.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateX(-50%) translateY(-8px);
-    }
 
     .modal-nav {
       margin-top: 16px;
@@ -838,13 +833,13 @@
       }
       .boot-toast {
         display: block !important;
-        top: 56%;
-        font-size: 9px;
+        top: 58%;
+        font-size: 9.5px;
         letter-spacing: 0.11em;
-        padding: 8px 13px;
+        padding: 9px 14px;
         max-width: calc(100vw - 32px);
         white-space: normal;
-        line-height: 1.5;
+        line-height: 1.55;
       }
       .frame-label {
         font-size: 7.5px;
@@ -854,11 +849,13 @@
         display: none;
       }
       .node-id {
-        font-size: 9.5px;
+        font-size: 9px;
       }
       .node-meta {
-        left: 9px;
-        top: -6px;
+        left: 0;
+        top: 10px;
+        transform: translateX(-50%);
+        text-align: center;
       }
       .deck-bar {
         bottom: max(10px, env(safe-area-inset-bottom));
@@ -1622,7 +1619,7 @@
 
     function getBaseScale(t = time) {
       if (isMobileViewport()) {
-        return Math.min(width * 0.21, height * 0.16) * zoom * getBreathFactor(t);
+        return Math.min(width * 0.25, height * 0.18) * zoom * getBreathFactor(t);
       }
       return Math.min(width, height) * 0.25 * zoom * getBreathFactor(t);
     }
@@ -1631,7 +1628,7 @@
       if (isMobileViewport()) {
         return {
           cx: width * 0.5 + smoothNormX * 6,
-          cy: height * 0.35 + smoothNormY * 5
+          cy: height * 0.37 + smoothNormY * 5
         };
       }
       return {
@@ -1643,16 +1640,16 @@
     function getNodeScreenPos(art) {
       const s = getBaseScale();
       const { cx, cy } = getPlanetCenter();
-      // 移动端采用两行错落弧形排布，彻底避免 01-05 标签与节点相互重叠
+      // 移动端保持与桌面端一致的左->右弧形折线序列，收束在星盘下方与底部操作栏之间的干净区域
       if (isMobileViewport()) {
         const mobileOffsets = {
-          "01": { x: -1.18, y: 1.02 },
-          "02": { x: -0.42, y: 1.38 },
-          "03": { x: 0.42, y: 1.38 },
-          "04": { x: 1.14, y: 1.02 },
-          "05": { x: -0.14, y: 1.78 }
+          "01": { x: -1.16, y: 0.72 },
+          "02": { x: -0.60, y: 0.96 },
+          "03": { x: 0.00,  y: 1.08 },
+          "04": { x: 0.60,  y: 0.96 },
+          "05": { x: 1.16,  y: 0.72 }
         };
-        const off = mobileOffsets[art.id] || { x: art.dx * 0.85, y: art.dy * 1.4 };
+        const off = mobileOffsets[art.id] || { x: art.dx * 0.85, y: art.dy * 1.1 };
         return {
           x: cx + off.x * s,
           y: cy + off.y * s
@@ -2156,10 +2153,10 @@
       render3DTonearm(cx, cy, s);
 
       const frameW = isMobileViewport()
-        ? Math.min(width - 28, s * 2.95)
+        ? Math.min(width - 28, s * 2.75)
         : Math.min(width - 28, s * 2.52);
       const frameH = isMobileViewport()
-        ? Math.min(height * 0.34, s * 1.65)
+        ? Math.min(height * 0.32, s * 1.46)
         : Math.min(height - 136, s * 1.48);
       hudFrame.style.left = `${cx}px`;
       hudFrame.style.top = `${cy}px`;
