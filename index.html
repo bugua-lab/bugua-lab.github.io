@@ -37,7 +37,6 @@
       touch-action: none;
     }
 
-    /* 胶片噪点纹理层 */
     .noise {
       position: fixed;
       inset: 0;
@@ -48,7 +47,6 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* 主 ASCII 星轨黑胶画布 */
     #ascii-canvas {
       position: fixed;
       inset: 0;
@@ -58,7 +56,6 @@
       z-index: 1;
     }
 
-    /* HUD 矢量辅助线与唱臂层 */
     #hud-lines {
       position: fixed;
       inset: 0;
@@ -68,7 +65,6 @@
       z-index: 4;
     }
 
-    /* 顶部状态与音频开关 */
     .top-bar {
       position: fixed;
       top: 16px;
@@ -151,7 +147,6 @@
       background: rgba(20, 28, 24, 0.94);
     }
 
-    /* 中央取景框 */
     .hud-frame {
       position: fixed;
       left: 50%;
@@ -186,7 +181,6 @@
     .frame-label.left { left: 0; }
     .frame-label.right { right: 0; }
 
-    /* 中心准星 */
     .center-cross {
       position: fixed;
       left: 50%;
@@ -207,7 +201,6 @@
     .center-cross::before { left: 50%; top: 0; width: 1.2px; height: 100%; transform: translateX(-0.6px); }
     .center-cross::after { top: 50%; left: 0; width: 100%; height: 1.2px; transform: translateY(-0.6px); }
 
-    /* 环绕观测节点 [01-05] */
     #nodes-layer {
       position: fixed;
       inset: 0;
@@ -312,7 +305,6 @@
       color: var(--mint);
     }
 
-    /* 悬停高清预览小窗 */
     .preview-card {
       position: fixed;
       z-index: 26;
@@ -389,7 +381,6 @@
       flex-shrink: 0;
     }
 
-    /* 底部极简唱机 HUD 控制栏 */
     .deck-bar {
       position: fixed;
       bottom: 16px;
@@ -473,7 +464,6 @@
       background: rgba(209, 170, 134, 0.14);
     }
 
-    /* 全屏档案详情弹窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -641,7 +631,6 @@
       line-height: 1.7;
     }
 
-    /* 05 主理人档案专属样式 */
     .profile-tags {
       display: flex;
       flex-wrap: wrap;
@@ -714,7 +703,6 @@
       color: #080908;
     }
 
-    /* 首次刷新优雅开机解锁浮层（融入 HUD 风格） */
     .boot-toast {
       position: fixed;
       top: 58px;
@@ -764,11 +752,37 @@
       border-color: var(--mint);
     }
 
-    @media (max-width: 720px) {
+    #mobile-deck-shell {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      html, body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        touch-action: pan-y;
+        height: auto;
+        min-height: 100svh;
+      }
+
+      #nodes-layer,
+      .preview-card,
+      .deck-bar,
+      .boot-toast,
+      .hud-frame,
+      .center-cross {
+        display: none !important;
+      }
+
       .top-bar {
-        top: 10px;
-        left: 12px;
-        right: 12px;
+        position: sticky;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 14px;
+        background: rgba(8, 9, 8, 0.88);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(134, 187, 174, 0.22);
       }
       .brand-badge {
         padding: 5px 9px;
@@ -777,66 +791,133 @@
         display: none;
       }
       .hud-btn {
-        padding: 5px 9px;
-        font-size: 9px;
-      }
-      .boot-toast {
-        top: 46px;
-        left: 12px;
-        right: 12px;
-        transform: none;
-        white-space: normal;
-        text-align: center;
-        font-size: 9px;
         padding: 5px 10px;
-      }
-      .boot-toast.hidden {
-        transform: translateY(-8px);
-      }
-      .frame-label {
-        font-size: 8px;
-        letter-spacing: 0.1em;
-      }
-      /* 移动端节点标签精简排版，避免文字相互重叠遮挡 */
-      .node-meta {
-        left: 9px;
-        top: -6px;
-        background: rgba(8, 11, 9, 0.72);
-        padding: 1px 4px;
-        border-radius: 2px;
-      }
-      .node-id {
-        font-size: 8.5px;
-      }
-      .node-coords {
-        display: none;
-      }
-      .node.is-left-label .node-meta {
-        left: auto;
-        right: 9px;
-        text-align: right;
-      }
-      .preview-card {
-        display: none !important;
-      }
-      .deck-bar {
-        bottom: 10px;
-        left: 12px;
-        right: 12px;
-        padding: 8px 10px;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .deck-controls {
-        width: 100%;
-        justify-content: space-between;
-      }
-      .deck-btn {
-        flex: 1;
-        text-align: center;
-        padding: 7px 4px;
         font-size: 9.5px;
       }
+
+      #ascii-canvas,
+      #hud-lines {
+        height: 44svh;
+        min-height: 290px;
+        max-height: 360px;
+        position: relative;
+        inset: auto;
+      }
+      #hud-lines {
+        position: absolute;
+        top: 46px;
+        left: 0;
+        width: 100%;
+        pointer-events: none;
+      }
+
+      #mobile-deck-shell {
+        display: block;
+        position: relative;
+        z-index: 20;
+        padding: 0 14px 36px;
+        margin-top: -8px;
+      }
+
+      .m-player-card {
+        background: rgba(10, 14, 12, 0.92);
+        border: 1px solid rgba(134, 187, 174, 0.38);
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      }
+
+      .m-player-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .m-track-meta {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .m-track-kicker {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: var(--mint);
+        letter-spacing: 0.12em;
+      }
+
+      .m-track-title {
+        font-family: var(--serif);
+        font-size: 17px;
+        color: var(--paper);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .m-track-bgm {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: var(--gold);
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .m-play-btn {
+        flex-shrink: 0;
+        padding: 9px 14px;
+        background: rgba(134, 187, 174, 0.14);
+        border: 1px solid var(--mint);
+        color: var(--mint);
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+      }
+      .m-play-btn.playing {
+        background: var(--mint);
+        color: #080908;
+      }
+
+      .m-tabs {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(234, 227, 215, 0.12);
+      }
+
+      .m-tab {
+        padding: 7px 2px;
+        background: rgba(18, 24, 21, 0.85);
+        border: 1px solid rgba(134, 187, 174, 0.28);
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .m-tab.active {
+        border-color: var(--gold);
+        color: var(--gold);
+        background: rgba(209, 170, 134, 0.14);
+        font-weight: 700;
+      }
+
+      .m-dossier-card {
+        background: #0b0e0c;
+        border: 1px solid rgba(134, 187, 174, 0.35);
+        padding: 16px 14px;
+        font-family: var(--sans);
+      }
+
       .modal-card {
         grid-template-columns: 1fr;
         max-height: 88svh;
@@ -859,7 +940,6 @@
 <body>
   <div class="noise"></div>
 
-  <!-- 顶部 HUD 标识与控制 -->
   <div class="top-bar">
     <div class="brand-badge" id="open-profile-top" title="查看主理人 DISCO 档案">
       <span class="rec-dot" id="rec-dot"></span>
@@ -871,16 +951,11 @@
     </div>
   </div>
 
-  <!-- 浏览器音频权限优雅解锁提示 -->
   <div class="boot-toast" id="boot-toast">[ CLICK ANYWHERE TO POWER ON AUDIO DECK // 点击任意处通电开启悬停试听 ]</div>
 
-  <!-- 3D ASCII 星轨黑胶画布 -->
   <canvas id="ascii-canvas"></canvas>
-
-  <!-- HUD 连线与极简唱臂 SVG -->
   <svg id="hud-lines"></svg>
 
-  <!-- 中央天文观测取景框 -->
   <div class="hud-frame" id="hud-frame">
     <span class="frame-label left">VINYL_ORBIT // 2015–2026</span>
     <span class="frame-label right" id="zoom-label">ZOOM 100%</span>
@@ -890,13 +965,9 @@
     <div class="corner br"></div>
   </div>
 
-  <!-- 中心唱片主轴准星 -->
   <div class="center-cross" id="center-cross"></div>
-
-  <!-- 五个交互观测节点 [01-05] -->
   <div id="nodes-layer"></div>
 
-  <!-- 悬停高清预览小窗 -->
   <div class="preview-card" id="preview-card">
     <div class="preview-window">
       <canvas id="preview-hd-canvas" width="440" height="250"></canvas>
@@ -908,7 +979,6 @@
     </div>
   </div>
 
-  <!-- 底部极简唱机控制栏 -->
   <div class="deck-bar">
     <div class="deck-info" id="deck-open-current" title="点击展开当前轨道完整档案">
       <div class="deck-track-line">
@@ -925,7 +995,28 @@
     </div>
   </div>
 
-  <!-- 详情档案弹窗 -->
+  <main id="mobile-deck-shell">
+    <section class="m-player-card">
+      <div class="m-player-top">
+        <div class="m-track-meta">
+          <div class="m-track-kicker" id="m-track-kicker">SIDE B · TRACK 04 // 2026.01–至今 杭州</div>
+          <div class="m-track-title" id="m-track-title">《跨越山海的弦乐》</div>
+          <div class="m-track-bgm" id="m-track-bgm">♪ BGM：《传奇（弦乐版）》</div>
+        </div>
+        <button class="m-play-btn" id="m-play-btn">▶ PLAY</button>
+      </div>
+      <div class="m-tabs" id="m-tabs">
+        <button class="m-tab" data-idx="0">01 舞池</button>
+        <button class="m-tab" data-idx="1">02 暗涌</button>
+        <button class="m-tab" data-idx="2">03 转场</button>
+        <button class="m-tab active" data-idx="3">04 弦乐</button>
+        <button class="m-tab" data-idx="4">05 档案</button>
+      </div>
+    </section>
+
+    <section class="m-dossier-card" id="m-dossier-body"></section>
+  </main>
+
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal-card" id="modal-card">
       <button class="modal-close" id="modal-close" aria-label="Close">×</button>
@@ -944,16 +1035,9 @@
     </div>
   </div>
 
-  <!-- 预留本地 MP3 音频播放器（已接入 GitHub 直链） -->
   <audio id="bgm-player" crossorigin="anonymous" loop preload="auto"></audio>
 
   <script>
-    /**
-     * ============================================================================
-     * 《DISCO'S RECORD》核心数据结构
-     * 已自动接入你在 bugua-lab.github.io 上传的四首专属 BGM 直链
-     * ============================================================================
-     */
     const ARCHIVE_NODES = [
       {
         id: "01",
@@ -1115,23 +1199,46 @@
     const deckTrackTitle = document.getElementById("deck-track-title");
     const deckBgmText = document.getElementById("deck-bgm-text");
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    const mTrackKicker = document.getElementById("m-track-kicker");
+    const mTrackTitle = document.getElementById("m-track-title");
+    const mTrackBgm = document.getElementById("m-track-bgm");
+    const mPlayBtn = document.getElementById("m-play-btn");
+    const mTabs = document.querySelectorAll(".m-tab");
+    const mDossierBody = document.getElementById("m-dossier-body");
+
+    let activeMobileNodeIdx = 3;
+
+    function isMobileViewport() {
+      return window.innerWidth <= 768;
+    }
+
+    function getStageDimensions() {
+      if (isMobileViewport()) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          w: Math.max(300, Math.floor(rect.width || window.innerWidth)),
+          h: Math.max(280, Math.floor(rect.height || window.innerHeight * 0.44))
+        };
+      }
+      return { w: window.innerWidth, h: window.innerHeight };
+    }
+
+    let stageDim = getStageDimensions();
+    let width = (canvas.width = stageDim.w);
+    let height = (canvas.height = stageDim.h);
 
     let time = 0;
     let spinAngle = 0;
-    let isSpinning = false;
-    let currentTrackIdx = 3; // 默认停在 Track 04《跨越山海的弦乐》
-    const REST_ARM_ANGLE = -0.38; // 未播放时唱臂外摆停靠在唱片右侧外部
-    let currentArmAngle = REST_ARM_ANGLE;
-    let targetArmAngle = REST_ARM_ANGLE;
-
     let zoom = 1.0;
     let targetZoom = 1.0;
     let hoveredArt = null;
     let modalArtIndex = -1;
+    let currentTrackIdx = 3;
+    let isSpinning = false;
+    const REST_ARM_ANGLE = -0.38;
+    let currentArmAngle = REST_ARM_ANGLE;
+    let targetArmAngle = REST_ARM_ANGLE;
 
-    // 鼠标视差平移与微倾阻尼状态
     let targetNormX = 0;
     let targetNormY = 0;
     let smoothNormX = 0;
@@ -1142,10 +1249,8 @@
     let cols = Math.ceil(width / CELL_W);
     let rows = Math.ceil(height / CELL_H);
     let heatGrid = new Float32Array(cols * rows);
-
     let lastGrainSoundTime = 0;
 
-    // ================= 合成器多曲风氛围配乐 + 本地 MP3 无缝接管 + 实时频谱跳动 =================
     let audioCtx = null;
     let audioEnabled = true;
     let audioUnlocked = false;
@@ -1153,17 +1258,17 @@
     let filterNode = null;
     let analyserNode = null;
     let freqData = null;
-    let mediaSourceNode = null;
-    let seqTimer = null;
+    let mediaSourceConnected = false;
     let audioEnergy = 0;
+    let seqTimer = null;
     const audioBtn = document.getElementById("audio-btn");
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
-    // 对应四首歌情绪基调的合成器音阶配置（当 MP3 加载失败或未启用时自动兜底）
-    const TRACK_CHORDS = [
-      { pad: [98.00, 146.83, 196.00, 246.94, 293.66], arp: [392.00, 493.88, 587.33, 659.25, 783.99], tempo: 520 },
-      { pad: [73.42, 110.00, 146.83, 174.61, 220.00], arp: [293.66, 349.23, 440.00, 523.25, 659.25], tempo: 760 },
-      { pad: [65.41, 130.81, 196.00, 246.94, 293.66], arp: [293.66, 392.00, 493.88, 587.33, 783.99], tempo: 700 },
-      { pad: [87.31, 130.81, 174.61, 220.00, 261.63], arp: [329.63, 392.00, 440.00, 523.25, 659.25], tempo: 660 }
+    const CHORDS = [
+      { pad: [73.42, 110.0, 146.83, 174.61, 220.0, 261.63], arp: [293.66, 349.23, 440.0, 523.25, 659.25] },
+      { pad: [58.27, 116.54, 146.83, 174.61, 220.0, 293.66], arp: [349.23, 440.0, 523.25, 587.33, 698.46] },
+      { pad: [87.31, 130.81, 174.61, 220.0, 261.63, 329.63], arp: [329.63, 392.0, 440.0, 523.25, 659.25] },
+      { pad: [65.41, 130.81, 196.0, 246.94, 293.66, 392.0], arp: [293.66, 392.0, 493.88, 587.33, 783.99] }
     ];
 
     function createReverbImpulse(ctx, duration = 3.2, decay = 2.4) {
@@ -1179,9 +1284,6 @@
       return impulse;
     }
 
-    // 仅在桌面端且无跨域阻碍时挂载分析器；移动端跳过 createMediaElementSource 以防止 Safari/微信浏览器静音跨域音频
-    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
-
     function initAudio() {
       if (audioCtx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1190,50 +1292,50 @@
       masterGain = audioCtx.createGain();
       masterGain.gain.value = 0.0001;
 
+      filterNode = audioCtx.createBiquadFilter();
+      filterNode.type = "lowpass";
+      filterNode.frequency.value = 1450;
+      filterNode.Q.value = 0.6;
+
       analyserNode = audioCtx.createAnalyser();
       analyserNode.fftSize = 64;
       freqData = new Uint8Array(analyserNode.frequencyBinCount);
-
-      filterNode = audioCtx.createBiquadFilter();
-      filterNode.type = "lowpass";
-      filterNode.frequency.value = 1480;
-      filterNode.Q.value = 0.65;
 
       const convolver = audioCtx.createConvolver();
       convolver.buffer = createReverbImpulse(audioCtx, 3.4, 2.2);
 
       const wetGain = audioCtx.createGain();
-      wetGain.gain.value = 0.56;
-
+      wetGain.gain.value = 0.58;
       const dryGain = audioCtx.createGain();
       dryGain.gain.value = 0.65;
 
       filterNode.connect(dryGain);
       filterNode.connect(convolver);
       convolver.connect(wetGain);
-
       dryGain.connect(masterGain);
       wetGain.connect(masterGain);
-      masterGain.connect(audioCtx.destination);
+      masterGain.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
 
-      // 移动端不劫持 <audio> 节点，确保 iOS Safari / 微信内置浏览器直接走原生硬件解码出声
-      if (!mediaSourceNode && !isMobileDevice) {
+      if (!mediaSourceConnected && !isMobileDevice) {
         try {
-          mediaSourceNode = audioCtx.createMediaElementSource(bgmPlayer);
-          mediaSourceNode.connect(analyserNode);
-          analyserNode.connect(audioCtx.destination);
-        } catch (err) {}
+          const mediaSource = audioCtx.createMediaElementSource(bgmPlayer);
+          mediaSource.connect(analyserNode);
+          mediaSourceConnected = true;
+        } catch (err) {
+          console.warn("MediaElementSource fallback:", err);
+        }
       }
 
       let step = 0;
       function scheduleMusic() {
         if (!audioCtx) return;
-        const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
-        const chord = TRACK_CHORDS[track.chordIndex || 0];
+        const track = ARCHIVE_NODES[currentTrackIdx];
+        const hasExternalAudio = Boolean(track && track.audioSrc);
+        const chordIdx = (track && track.chordIndex !== undefined) ? track.chordIndex : (Math.floor(step / 8) % CHORDS.length);
         const subStep = step % 8;
+        const chord = CHORDS[chordIdx];
         const now = audioCtx.currentTime;
-
-        const hasExternalAudio = track.audioSrc && !bgmPlayer.paused && !bgmPlayer.error;
 
         if (audioEnabled && isSpinning && !hasExternalAudio) {
           if (subStep === 0) {
@@ -1244,15 +1346,15 @@
               osc.frequency.setValueAtTime(freq, now);
               osc.detune.setValueAtTime((i % 2 === 0 ? 1 : -1) * 4, now);
 
-              const peak = i === 0 ? 0.052 : 0.025;
+              const peak = i === 0 ? 0.055 : 0.026;
               g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(peak, now + 1.6);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 6.0);
+              g.gain.linearRampToValueAtTime(peak, now + 1.8);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 6.4);
 
               osc.connect(g);
               g.connect(filterNode);
               osc.start(now);
-              osc.stop(now + 6.1);
+              osc.stop(now + 6.5);
             });
           }
 
@@ -1263,17 +1365,17 @@
           bellOsc.frequency.setValueAtTime(noteFreq, now);
 
           bellGain.gain.setValueAtTime(0.0001, now);
-          bellGain.gain.linearRampToValueAtTime(0.023, now + 0.04);
-          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
+          bellGain.gain.linearRampToValueAtTime(0.024, now + 0.04);
+          bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
 
           bellOsc.connect(bellGain);
           bellGain.connect(filterNode);
           bellOsc.start(now);
-          bellOsc.stop(now + 1.6);
+          bellOsc.stop(now + 1.7);
         }
 
         step++;
-        seqTimer = setTimeout(scheduleMusic, chord.tempo);
+        seqTimer = setTimeout(scheduleMusic, 720);
       }
 
       scheduleMusic();
@@ -1288,26 +1390,16 @@
       if (bgmPlayer.getAttribute("data-src") !== track.audioSrc) {
         bgmPlayer.src = track.audioSrc;
         bgmPlayer.setAttribute("data-src", track.audioSrc);
-        bgmPlayer.load();
       }
-      bgmPlayer.volume = 1.0;
       if (audioEnabled && isSpinning) {
-        const playPromise = bgmPlayer.play();
-        if (playPromise !== undefined) {
-          playPromise
-            .then(() => {
-              audioUnlocked = true;
-              bootToast.classList.add("hidden");
-              audioBtn.textContent = "AUDIO: ON";
-              audioBtn.classList.add("active");
-              recDot.classList.add("playing");
-            })
-            .catch(() => {
-              bootToast.classList.remove("hidden");
-              audioBtn.textContent = "AUDIO: STANDBY";
-              audioBtn.classList.remove("active");
-            });
-        }
+        bgmPlayer.play().then(() => {
+          audioUnlocked = true;
+          if (bootToast) bootToast.classList.add("hidden");
+          audioBtn.textContent = "AUDIO: ON";
+          audioBtn.classList.add("active");
+        }).catch(() => {
+          if (bootToast) bootToast.classList.remove("hidden");
+        });
       } else {
         bgmPlayer.pause();
       }
@@ -1318,25 +1410,24 @@
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume();
       }
-      if (!audioUnlocked && audioEnabled) {
+      if (!audioUnlocked) {
         audioUnlocked = true;
-        bootToast.classList.add("hidden");
-        const now = audioCtx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(0.85, now, 0.25);
-        audioBtn.textContent = "AUDIO: ON";
-        audioBtn.classList.add("active");
-        if (isSpinning) {
-          syncExternalAudio();
+        if (bootToast) bootToast.classList.add("hidden");
+        if (audioEnabled) {
+          audioBtn.textContent = "AUDIO: ON";
+          audioBtn.classList.add("active");
+          if (masterGain && audioCtx) {
+            masterGain.gain.setTargetAtTime(0.85, audioCtx.currentTime, 0.25);
+          }
+          if (hoveredArt && hoveredArt.type === "track") {
+            const idx = ARCHIVE_NODES.findIndex((n) => n.id === hoveredArt.id);
+            if (idx !== -1) selectTrack(idx, true);
+          } else if (isSpinning) {
+            syncExternalAudio();
+          }
         }
       }
     }
-
-    bootToast.addEventListener("click", (e) => {
-      e.stopPropagation();
-      unlockAudioOnGesture();
-      selectTrack(currentTrackIdx, true);
-    });
 
     function toggleAudio(forceOn = false) {
       initAudio();
@@ -1344,14 +1435,13 @@
         audioCtx.resume();
       }
       audioUnlocked = true;
-      bootToast.classList.add("hidden");
+      if (bootToast) bootToast.classList.add("hidden");
       audioEnabled = forceOn ? true : !audioEnabled;
       const now = audioCtx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setTargetAtTime(audioEnabled ? 0.85 : 0.0001, now, 0.28);
+      masterGain.gain.setTargetAtTime(audioEnabled ? 0.85 : 0.0001, now, 0.25);
       audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
       audioBtn.classList.toggle("active", audioEnabled);
-      recDot.classList.toggle("playing", audioEnabled && isSpinning);
       syncExternalAudio();
     }
 
@@ -1360,19 +1450,20 @@
       toggleAudio();
     });
 
-    ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
-      window.addEventListener(evt, unlockAudioOnGesture, { passive: true });
-    });
+    if (bootToast) {
+      bootToast.addEventListener("click", (e) => {
+        e.stopPropagation();
+        unlockAudioOnGesture();
+      });
+    }
 
-    window.addEventListener("pointerdown", () => {
-      if (!audioEnabled) toggleAudio(true);
-    }, { once: true });
+    window.addEventListener("pointerdown", unlockAudioOnGesture);
+    window.addEventListener("keydown", unlockAudioOnGesture);
 
-    // 鼠标划过粒子数据颗粒音效
     function playGrainPulse(intensity) {
-      if (!audioEnabled || !audioCtx) return;
+      if (!audioEnabled || !audioCtx || audioCtx.state !== "running") return;
       const now = performance.now();
-      if (now - lastGrainSoundTime < 44) return;
+      if (now - lastGrainSoundTime < 42) return;
       lastGrainSoundTime = now;
 
       const t = audioCtx.currentTime;
@@ -1391,9 +1482,8 @@
       osc.stop(t + 0.05);
     }
 
-    // 切歌与节点锁定提示音
     function playNodePing(index) {
-      if (!audioEnabled || !audioCtx) return;
+      if (!audioEnabled || !audioCtx || audioCtx.state !== "running") return;
       const t = audioCtx.currentTime;
       const baseFreq = 660 + index * 110;
       [0, 0.065].forEach((offset, i) => {
@@ -1411,102 +1501,222 @@
       });
     }
 
-    // ================= 轨道切换与唱机控制 =================
-    function selectTrack(idx, autoPlay = true) {
-      if (idx < 0 || idx > 3) return;
-      currentTrackIdx = idx;
-      const track = ARCHIVE_NODES[idx];
-      isSpinning = autoPlay;
-      targetArmAngle = autoPlay ? track.armAngle : REST_ARM_ANGLE;
+    const nodeElements = [];
+    const lineElements = [];
+    let polyElement = null;
+    let tonearmGroup = null;
 
+    function buildDossierHTML(art) {
+      if (art.type === "profile") {
+        const skillsHtml = art.skills.map((s) => `<span class="skill-pill">${s}</span>`).join("");
+        return `
+          <div class="modal-kicker">ALBUM CREDITS // NODE ${art.id}</div>
+          <h2 class="modal-title">${art.title}</h2>
+          <div class="modal-subtitle">${art.subtitle}</div>
+          <div class="modal-section-label">EDUCATION & CORE COMPETENCIES // 教育背景与四大核心能力</div>
+          <div class="modal-liner-note" style="margin-bottom:10px; padding:8px 11px; font-family:var(--sans); font-size:12.5px;">
+            🎓 <strong>${art.education}</strong><br>
+            🧭 <strong>十年视觉迁徙</strong>：广州（广告基石）➔ 东莞（3D破局）➔ 杭州（大厂全链路）
+          </div>
+          <div class="profile-tags">${skillsHtml}</div>
+          <div class="modal-section-label">GEAR & SOFTWARE // 武器库</div>
+          <div class="modal-specs" style="border-top:none; padding-top:0; margin-bottom:10px;">${art.tools}</div>
+          <div class="contact-grid">
+            <div class="contact-items">
+              <div>TEL: ${art.phone}</div>
+              <div>MAIL: ${art.email}</div>
+              <div style="color:var(--mint); font-size:9.5px;">WECHAT: 扫码添加主理人</div>
+            </div>
+            <div class="qr-placeholder">WECHAT<br>QR CODE<br>[占位框]</div>
+          </div>
+          <a class="portfolio-cta" href="${art.portfolioUrl}" onclick="event.preventDefault();">↗ OPEN ONLINE PORTFOLIO // 在线作品集入口（预留链接位）</a>
+        `;
+      }
+
+      const careerItems = art.careers
+        .map((c) => `<li><span class="time-tag">[${c.time}]</span>${c.text}</li>`)
+        .join("");
+
+      return `
+        <div class="modal-kicker">TRACK ${art.id} // 专属 BGM：${art.bgmName}</div>
+        <h2 class="modal-title">${art.title}</h2>
+        <div class="modal-subtitle">${art.subtitle}</div>
+        <div class="modal-section-label">TIMELINE & ROLES // 履历坐标</div>
+        <ul class="modal-career-list">${careerItems}</ul>
+        <div class="modal-section-label">LINER NOTES // 唱片内页手记</div>
+        <div class="modal-liner-note">“${art.linerNote}”</div>
+        <div class="modal-specs">${art.specs}</div>
+      `;
+    }
+
+    function updatePlaybackUI() {
+      recDot.classList.toggle("playing", isSpinning);
+      if (mPlayBtn) {
+        mPlayBtn.textContent = isSpinning ? "❚❚ PAUSE" : "▶ PLAY";
+        mPlayBtn.classList.toggle("playing", isSpinning);
+      }
+    }
+
+    function renderMobilePanel(idx) {
+      activeMobileNodeIdx = idx;
+      const art = ARCHIVE_NODES[idx];
+      if (!art) return;
+
+      mTabs.forEach((tab) => {
+        tab.classList.toggle("active", Number(tab.dataset.idx) === idx);
+      });
+
+      if (art.type === "track") {
+        mTrackKicker.textContent = `TRACK ${art.id} // ${art.shortLabel}`;
+        mTrackTitle.textContent = art.title;
+        mTrackBgm.textContent = `♪ BGM：${art.bgmName}`;
+        mPlayBtn.style.display = "inline-block";
+      } else {
+        mTrackKicker.textContent = `NODE 05 // CREDITS & CONTACT`;
+        mTrackTitle.textContent = art.title;
+        mTrackBgm.textContent = `华南师范大学 · 艺术设计专业`;
+        mPlayBtn.style.display = "none";
+      }
+
+      if (mDossierBody) {
+        mDossierBody.innerHTML = buildDossierHTML(art);
+      }
+      updatePlaybackUI();
+    }
+
+    function selectTrack(idx, autoPlay = true) {
+      const track = ARCHIVE_NODES[idx];
+      if (!track || track.type !== "track") return;
+
+      currentTrackIdx = idx;
       deckTrackNum.textContent = `TRACK ${track.id}`;
       deckTrackTitle.textContent = track.title;
       deckBgmText.textContent = `♪ BGM：${track.bgmName} // ${track.shortLabel}`;
-      recDot.classList.toggle("playing", audioEnabled && isSpinning);
+
+      if (autoPlay) {
+        isSpinning = true;
+        targetArmAngle = track.armAngle;
+      } else {
+        targetArmAngle = isSpinning ? track.armAngle : REST_ARM_ANGLE;
+      }
+
+      updatePlaybackUI();
 
       nodeElements.forEach((el, i) => {
         el.classList.toggle("is-current", i === idx);
       });
 
+      if (isMobileViewport()) {
+        renderMobilePanel(idx);
+      }
+
       syncExternalAudio();
-      if (autoPlay) playNodePing(idx);
     }
 
     function stopPlayback() {
       isSpinning = false;
       targetArmAngle = REST_ARM_ANGLE;
-      recDot.classList.remove("playing");
+      updatePlaybackUI();
       bgmPlayer.pause();
     }
 
     function toggleSpin() {
       isSpinning = !isSpinning;
       const track = ARCHIVE_NODES[currentTrackIdx];
-      targetArmAngle = isSpinning ? track.armAngle : REST_ARM_ANGLE;
-      recDot.classList.toggle("playing", audioEnabled && isSpinning);
+      targetArmAngle = isSpinning && track ? track.armAngle : REST_ARM_ANGLE;
+      updatePlaybackUI();
       syncExternalAudio();
-      playNodePing(currentTrackIdx);
     }
 
-    document.getElementById("deck-prev").addEventListener("click", () => {
-      selectTrack((currentTrackIdx - 1 + 4) % 4);
+    document.getElementById("deck-prev").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const prevIdx = (currentTrackIdx - 1 + 4) % 4;
+      selectTrack(prevIdx, true);
+      playNodePing(prevIdx);
     });
-    document.getElementById("deck-next").addEventListener("click", () => {
-      selectTrack((currentTrackIdx + 1) % 4);
+
+    document.getElementById("deck-next").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nextIdx = (currentTrackIdx + 1) % 4;
+      selectTrack(nextIdx, true);
+      playNodePing(nextIdx);
     });
-    document.getElementById("deck-play").addEventListener("click", toggleSpin);
+
+    document.getElementById("deck-play").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSpin();
+    });
+
     document.getElementById("deck-open-current").addEventListener("click", () => {
       openModal(currentTrackIdx);
     });
-    document.getElementById("deck-profile").addEventListener("click", () => {
-      openModal(4);
-    });
-    document.getElementById("open-profile-top").addEventListener("click", () => {
+
+    document.getElementById("deck-profile").addEventListener("click", (e) => {
+      e.stopPropagation();
       openModal(4);
     });
 
-    // ================= 呼吸律动 + 鼠标视差中心锚点 =================
+    document.getElementById("open-profile-top").addEventListener("click", () => {
+      if (isMobileViewport()) {
+        renderMobilePanel(4);
+        mDossierBody.scrollIntoView({ behavior: "smooth" });
+      } else {
+        openModal(4);
+      }
+    });
+
+    if (mPlayBtn) {
+      mPlayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        unlockAudioOnGesture();
+        toggleSpin();
+      });
+    }
+
+    mTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const idx = Number(tab.dataset.idx);
+        unlockAudioOnGesture();
+        if (ARCHIVE_NODES[idx].type === "track") {
+          selectTrack(idx, true);
+        } else {
+          renderMobilePanel(idx);
+        }
+      });
+    });
+
     function getBreathFactor(t) {
-      return 1 + Math.sin(t * 0.95) * 0.028;
+      return 1 + Math.sin(t * 0.95) * 0.025;
     }
 
     function getBaseScale(t = time) {
-      const mobile = width <= 720;
-      const factor = mobile ? 0.34 : 0.255;
-      return Math.min(width, height) * factor * zoom * getBreathFactor(t);
+      if (isMobileViewport()) {
+        return Math.min(width, height) * 0.44 * getBreathFactor(t);
+      }
+      return Math.min(width, height) * 0.25 * zoom * getBreathFactor(t);
     }
 
     function getPlanetCenter() {
-      const mobile = width <= 720;
+      if (isMobileViewport()) {
+        return {
+          cx: width * 0.48,
+          cy: height * 0.50
+        };
+      }
       return {
-        cx: width * 0.5 + smoothNormX * (mobile ? 10 : 26),
-        cy: height * (mobile ? 0.43 : 0.48) + smoothNormY * (mobile ? 8 : 18)
+        cx: width * 0.5 + smoothNormX * 26,
+        cy: height * 0.5 + smoothNormY * 18
       };
     }
 
     function getNodeScreenPos(art) {
       const s = getBaseScale();
       const { cx, cy } = getPlanetCenter();
-      const mobile = width <= 720;
-      // 移动端针对竖屏比例重新分散五个节点坐标，防止文字重叠
-      const mobileCoords = {
-        "01": { dx: -0.92, dy: -0.46 },
-        "02": { dx: -0.82, dy: 0.48 },
-        "03": { dx: 0.0, dy: 0.78 },
-        "04": { dx: 0.82, dy: 0.48 },
-        "05": { dx: 0.92, dy: -0.46 }
-      };
-      const coords = (mobile && mobileCoords[art.id]) ? mobileCoords[art.id] : { dx: art.dx, dy: art.dy };
       return {
-        x: cx + coords.dx * s,
-        y: cy + coords.dy * s
+        x: cx + art.dx * s,
+        y: cy + art.dy * s
       };
     }
-
-    const nodeElements = [];
-    const lineElements = [];
-    let polyElement = null;
-    let tonearmGroup = null;
 
     function initHUD() {
       nodesLayer.innerHTML = "";
@@ -1514,74 +1724,63 @@
       nodeElements.length = 0;
       lineElements.length = 0;
 
-      // 外围节点轨道连接线
       polyElement = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
       polyElement.setAttribute("fill", "none");
-      polyElement.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
-      polyElement.setAttribute("stroke-width", "1.15");
+      polyElement.setAttribute("stroke", "rgba(134, 187, 174, 0.26)");
+      polyElement.setAttribute("stroke-width", "1.1");
       svg.appendChild(polyElement);
 
-      // 中心准星辐射连线
       ARCHIVE_NODES.forEach((art, idx) => {
         const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("stroke", "rgba(134, 187, 174, 0.40)");
-        line.setAttribute("stroke-width", "1.15");
+        line.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
+        line.setAttribute("stroke-width", "1.1");
         svg.appendChild(line);
         lineElements.push(line);
 
         const el = document.createElement("div");
-        const isLeftLabel = art.id === "01" || art.id === "02";
-        el.className = "node" + (idx === currentTrackIdx ? " is-current" : "") + (isLeftLabel ? " is-left-label" : "");
+        el.className = "node" + (idx === currentTrackIdx ? " is-current" : "");
         el.innerHTML = `
           <div class="node-hit"></div>
           <div class="node-cross"></div>
           <div class="node-box"></div>
           <div class="node-meta">
-            <span class="node-id">[${art.id}] ${art.type === "track" ? art.title.replace(/[《》]/g, "") : "DISCO 档案"}</span>
+            <span class="node-id">[${art.id}] ${art.title.replace(/[《》]/g, "")}</span>
             <span class="node-coords">${art.shortLabel}</span>
           </div>
         `;
 
-        el.addEventListener("mouseenter", (e) => {
-          if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
-          if (width <= 720) return;
+        el.addEventListener("mouseenter", () => {
           hoveredArt = art;
           el.classList.add("active");
           line.setAttribute("stroke", "rgba(134, 187, 174, 0.92)");
           line.setAttribute("stroke-width", "1.45");
           previewTitle.textContent = art.title;
-          previewTag.textContent = art.type === "track" ? `TRACK ${art.id}` : "PROFILE 05";
-          previewBgm.textContent = `♪ ${art.bgmName}`;
+          previewTag.textContent = art.type === "track" ? `TRACK ${art.id}` : "PROFILE";
+          previewBgm.textContent = art.type === "track" ? `♪ ${art.bgmName}` : `★ ${art.shortLabel}`;
           positionPreviewCard(art);
           previewCard.classList.add("visible");
 
-          // 桌面端鼠标悬停到对应轨道节点时立即落针播放对应歌曲
           if (art.type === "track") {
             selectTrack(idx, true);
-          } else {
-            playNodePing(idx);
           }
+          playNodePing(idx);
         });
 
         el.addEventListener("mouseleave", () => {
-          if (width <= 720) return;
           if (hoveredArt === art) hoveredArt = null;
           el.classList.remove("active");
-          line.setAttribute("stroke", "rgba(134, 187, 174, 0.40)");
-          line.setAttribute("stroke-width", "1.15");
+          line.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
+          line.setAttribute("stroke-width", "1.1");
           previewCard.classList.remove("visible");
 
-          // 鼠标移开轨道节点时抬起唱臂并停止播放（除非正在查看该曲目弹窗）
-          if (art.type === "track" && modalArtIndex !== idx) {
+          if (modalArtIndex === -1 && !isMobileViewport()) {
             stopPlayback();
           }
         });
 
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          unlockAudioOnGesture();
           if (art.type === "track") {
-            if (!audioEnabled) toggleAudio(true);
             selectTrack(idx, true);
           }
           openModal(idx);
@@ -1591,86 +1790,94 @@
         nodeElements.push(el);
       });
 
-      // 绘制右上角极简 J 型流线黑胶唱臂（HUD 矢量风格）
       tonearmGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      tonearmGroup.innerHTML = `
-        <g transform="rotate(-15)">
-          <!-- 唱臂机械底座（外环刻度 + 内轴） -->
-          <circle cx="0" cy="0" r="24" fill="rgba(8, 11, 9, 0.88)" stroke="rgba(134, 187, 174, 0.55)" stroke-width="1.2" />
-          <circle cx="0" cy="0" r="15" fill="none" stroke="rgba(234, 227, 215, 0.35)" stroke-width="1" stroke-dasharray="3 3" />
-          <circle cx="0" cy="0" r="5" fill="#eae3d7" />
-          <!-- 尾部平衡重锤 -->
-          <rect x="-8" y="-38" width="16" height="14" rx="2" fill="rgba(12, 16, 14, 0.94)" stroke="#86bbae" stroke-width="1.15" />
-          <line x1="-8" y1="-31" x2="8" y2="-31" stroke="rgba(134, 187, 174, 0.55)" stroke-width="1" />
-          <!-- J 型平滑双层流线唱臂管 -->
-          <path d="M 0,14 L 0,72 Q 0,108 -34,132 L -116,186" fill="none" stroke="#eae3d7" stroke-width="3.6" stroke-linecap="round" />
-          <path d="M 3,16 L 3,72 Q 3,110 -31,134 L -113,188" fill="none" stroke="rgba(134, 187, 174, 0.65)" stroke-width="1.1" stroke-linecap="round" />
-          <!-- 唱头壳与唱针 -->
-          <g transform="translate(-122, 190) rotate(56)">
-            <rect x="-13" y="-6" width="26" height="12" rx="1.5" fill="rgba(10, 14, 12, 0.96)" stroke="#eae3d7" stroke-width="1.25" />
-            <circle cx="-5" cy="-2" r="1.1" fill="#86bbae" />
-            <circle cx="0" cy="-2" r="1.1" fill="#86bbae" />
-            <circle cx="5" cy="-2" r="1.1" fill="#86bbae" />
-            <circle cx="-5" cy="2" r="1.1" fill="#86bbae" />
-            <circle cx="0" cy="2" r="1.1" fill="#86bbae" />
-            <circle cx="5" cy="2" r="1.1" fill="#86bbae" />
-            <!-- 唱头挑杆 -->
-            <line x1="2" y1="6" x2="8" y2="17" stroke="#eae3d7" stroke-width="1.3" stroke-linecap="round" />
-            <!-- 落针感应光点 -->
-            <circle cx="-17" cy="0" r="2.8" fill="#86bbae" />
-          </g>
-        </g>
-      `;
+      tonearmGroup.setAttribute("id", "hud-tonearm");
       svg.appendChild(tonearmGroup);
 
       syncHUDLayout();
     }
 
+    function renderTonearmSVG(cx, cy, s) {
+      if (!tonearmGroup) return;
+      const mobile = isMobileViewport();
+      const pivotX = mobile ? (cx + s * 1.15) : (cx + s * 1.46);
+      const pivotY = mobile ? (cy - s * 0.52) : (cy - s * 0.64);
+      const armScale = Math.max(0.55, s / (mobile ? 175 : 210));
+      const baseTiltDeg = -15;
+      const deg = baseTiltDeg + (currentArmAngle * 180) / Math.PI;
+
+      tonearmGroup.setAttribute(
+        "transform",
+        `translate(${pivotX.toFixed(1)}, ${pivotY.toFixed(1)}) rotate(${deg.toFixed(2)}) scale(${armScale.toFixed(3)})`
+      );
+
+      tonearmGroup.innerHTML = `
+        <circle cx="0" cy="0" r="24" fill="rgba(8, 11, 9, 0.86)" stroke="rgba(134, 187, 174, 0.55)" stroke-width="1.2" />
+        <circle cx="0" cy="0" r="16" fill="none" stroke="rgba(234, 227, 215, 0.32)" stroke-width="1" stroke-dasharray="3 3" />
+        <circle cx="0" cy="0" r="5" fill="#eae3d7" />
+        <rect x="-7" y="-36" width="14" height="16" rx="2" fill="rgba(14, 18, 16, 0.95)" stroke="#a19a8e" stroke-width="1.1" />
+        <line x1="-7" y1="-28" x2="7" y2="-28" stroke="#86bbae" stroke-width="1" />
+        <path d="M 0 0 L 0 68 Q 0 96 -24 114 L -68 148" fill="none" stroke="rgba(134, 187, 174, 0.32)" stroke-width="6.5" stroke-linecap="round" />
+        <path d="M 0 0 L 0 68 Q 0 96 -24 114 L -68 148" fill="none" stroke="#eae3d7" stroke-width="2.4" stroke-linecap="round" />
+        <g transform="translate(-68, 148) rotate(52)">
+          <rect x="-8" y="-3" width="24" height="12" rx="1.5" fill="#0d1210" stroke="#86bbae" stroke-width="1.3" />
+          <circle cx="-2" cy="1.5" r="1.2" fill="#eae3d7" />
+          <circle cx="4" cy="1.5" r="1.2" fill="#eae3d7" />
+          <circle cx="10" cy="1.5" r="1.2" fill="#eae3d7" />
+          <circle cx="-2" cy="5.5" r="1.2" fill="#eae3d7" />
+          <circle cx="4" cy="5.5" r="1.2" fill="#eae3d7" />
+          <circle cx="10" cy="5.5" r="1.2" fill="#eae3d7" />
+          <line x1="16" y1="3" x2="23" y2="8" stroke="#d1aa86" stroke-width="1.5" />
+          <circle cx="24" cy="9" r="2.6" fill="${isSpinning ? "#86bbae" : "#d1aa86"}" />
+        </g>
+      `;
+    }
+
     function syncHUDLayout() {
       const { cx, cy } = getPlanetCenter();
       const s = getBaseScale();
-      const mobile = width <= 720;
+      const mobile = isMobileViewport();
 
-      const frameW = Math.min(width - 24, s * (mobile ? 2.05 : 2.15));
-      const frameH = Math.min(height - 130, s * (mobile ? 1.85 : 1.48));
-      hudFrame.style.left = `${cx}px`;
-      hudFrame.style.top = `${cy}px`;
-      hudFrame.style.width = `${frameW}px`;
-      hudFrame.style.height = `${frameH}px`;
+      if (!mobile) {
+        const frameW = Math.min(width - 32, s * 2.15);
+        const frameH = Math.min(height - 64, s * 1.48);
+        hudFrame.style.left = `${cx}px`;
+        hudFrame.style.top = `${cy}px`;
+        hudFrame.style.width = `${frameW}px`;
+        hudFrame.style.height = `${frameH}px`;
 
-      centerCross.style.left = `${cx}px`;
-      centerCross.style.top = `${cy}px`;
+        centerCross.style.left = `${cx}px`;
+        centerCross.style.top = `${cy}px`;
 
-      zoomLabel.textContent = `ZOOM ${Math.round(zoom * 100)}%`;
+        zoomLabel.textContent = `ZOOM ${Math.round(zoom * 100)}%`;
 
-      let pointsStr = "";
-      ARCHIVE_NODES.forEach((art, i) => {
-        const pos = getNodeScreenPos(art);
-        nodeElements[i].style.left = `${pos.x}px`;
-        nodeElements[i].style.top = `${pos.y}px`;
+        let pointsStr = "";
+        ARCHIVE_NODES.forEach((art, i) => {
+          const pos = getNodeScreenPos(art);
+          nodeElements[i].style.left = `${pos.x}px`;
+          nodeElements[i].style.top = `${pos.y}px`;
 
-        lineElements[i].setAttribute("x1", cx);
-        lineElements[i].setAttribute("y1", cy);
-        lineElements[i].setAttribute("x2", pos.x);
-        lineElements[i].setAttribute("y2", pos.y);
+          lineElements[i].setAttribute("x1", cx);
+          lineElements[i].setAttribute("y1", cy);
+          lineElements[i].setAttribute("x2", pos.x);
+          lineElements[i].setAttribute("y2", pos.y);
 
-        pointsStr += `${pos.x},${pos.y} `;
-      });
-      polyElement.setAttribute("points", pointsStr.trim());
-
-      // 同步右上外侧 J 型唱臂位置与落针角度（移动端自动缩放贴合屏幕边缘）
-      if (tonearmGroup) {
-        const pivotX = cx + s * (mobile ? 1.02 : 1.48);
-        const pivotY = cy - s * (mobile ? 0.68 : 0.72);
-        const armScale = mobile ? Math.max(0.46, Math.min(0.68, s / 235)) : Math.max(0.65, Math.min(1.3, s / 215));
-        const deg = (currentArmAngle * 180) / Math.PI;
-        tonearmGroup.setAttribute(
-          "transform",
-          `translate(${pivotX.toFixed(1)}, ${pivotY.toFixed(1)}) scale(${armScale.toFixed(3)}) rotate(${deg.toFixed(2)})`
-        );
+          pointsStr += `${pos.x},${pos.y} `;
+        });
+        polyElement.setAttribute("points", pointsStr.trim());
+      } else {
+        lineElements.forEach((line) => {
+          line.setAttribute("x1", 0);
+          line.setAttribute("y1", 0);
+          line.setAttribute("x2", 0);
+          line.setAttribute("y2", 0);
+        });
+        polyElement.setAttribute("points", "");
       }
 
-      if (hoveredArt) {
+      renderTonearmSVG(cx, cy, s);
+
+      if (hoveredArt && !mobile) {
         positionPreviewCard(hoveredArt);
       }
     }
@@ -1678,7 +1885,7 @@
     function positionPreviewCard(art) {
       const pos = getNodeScreenPos(art);
       const cardW = 244;
-      const cardH = 176;
+      const cardH = 174;
       const gap = 18;
 
       let left = pos.x + gap;
@@ -1687,21 +1894,20 @@
       if (left + cardW > width - 16) {
         left = pos.x - cardW - gap;
       }
-      top = Math.max(60, Math.min(height - cardH - 76, top));
+      top = Math.max(64, Math.min(height - cardH - 76, top));
       left = Math.max(16, left);
 
       previewCard.style.left = `${left}px`;
       previewCard.style.top = `${top}px`;
     }
 
-    // ================= 详情档案弹窗渲染 =================
     function openModal(idx) {
       modalArtIndex = idx;
-      const item = ARCHIVE_NODES[idx];
-      modalVisualCaption.textContent = item.visualCaption;
+      const art = ARCHIVE_NODES[idx];
+      modalVisualCaption.textContent = art.visualCaption;
 
-      if (item.image) {
-        modalMedia.src = item.image;
+      if (art.image) {
+        modalMedia.src = art.image;
         modalMedia.hidden = false;
         modalHdCanvas.hidden = true;
       } else {
@@ -1709,70 +1915,20 @@
         modalHdCanvas.hidden = false;
       }
 
-      if (item.type === "track") {
-        const careerHtml = item.careers
-          .map(c => `<li><span class="time-tag">${c.time}</span>${c.text}</li>`)
-          .join("");
-
-        modalDynamicBody.innerHTML = `
-          <div class="modal-kicker">VINYL ARCHIVE // TRACK ${item.id}</div>
-          <h2 class="modal-title">${item.title}</h2>
-          <div class="modal-subtitle">${item.subtitle}</div>
-          <div class="modal-section-label">履历坐标 // CAREER TRAJECTORY</div>
-          <ul class="modal-career-list">${careerHtml}</ul>
-          <div class="modal-section-label">专辑内页手记 // LINER NOTES（♪ ${item.bgmName}）</div>
-          <div class="modal-liner-note">${item.linerNote}</div>
-          <div class="modal-specs">${item.specs}</div>
-        `;
-      } else {
-        const skillsHtml = item.skills.map(s => `<span class="skill-pill">${s}</span>`).join("");
-        modalDynamicBody.innerHTML = `
-          <div class="modal-kicker">ALBUM CREDITS // NODE 05</div>
-          <h2 class="modal-title">${item.title}</h2>
-          <div class="modal-subtitle">${item.subtitle}</div>
-          <div class="modal-section-label">教育背景 // EDUCATION</div>
-          <ul class="modal-career-list">
-            <li><span class="time-tag">B.A.</span>${item.education}</li>
-          </ul>
-          <div class="modal-section-label">四大全链路能力矩阵 // CORE CAPABILITIES</div>
-          <div class="profile-tags">${skillsHtml}</div>
-          <div class="modal-specs" style="margin-bottom:10px;">常用工具栈：${item.tools}</div>
-          <div class="contact-grid">
-            <div class="contact-items">
-              <div>TEL：${item.phone}</div>
-              <div>MAIL：${item.email}</div>
-              <div style="color:var(--mint);font-size:10px;">BASE：杭州（广州 ➔ 东莞 ➔ 杭州）</div>
-            </div>
-            <div class="qr-placeholder">
-              <span>WECHAT</span>
-              <span style="opacity:0.7;margin-top:2px;">二维码占位</span>
-            </div>
-          </div>
-          <a class="portfolio-cta" href="${item.portfolioUrl}" id="portfolio-link">↗ 访问完整在线作品集（链接预留位）</a>
-        `;
-
-        const pLink = document.getElementById("portfolio-link");
-        if (pLink && item.portfolioUrl === "#portfolio-placeholder") {
-          pLink.addEventListener("click", (ev) => {
-            ev.preventDefault();
-            pLink.textContent = "已预留作品集跳转入口（可在代码 portfolioUrl 中填入链接）";
-          });
-        }
-      }
-
+      modalDynamicBody.innerHTML = buildDossierHTML(art);
       modalBackdrop.classList.add("open");
       playNodePing(idx);
     }
 
     function closeModal() {
+      const closedIdx = modalArtIndex;
       modalBackdrop.classList.remove("open");
       modalArtIndex = -1;
-      if (!hoveredArt) {
+      if (!isMobileViewport() && (!hoveredArt || hoveredArt.id !== ARCHIVE_NODES[closedIdx]?.id)) {
         stopPlayback();
       }
     }
 
-    // 弹窗按钮与键盘控制事件
     document.getElementById("modal-close").addEventListener("click", closeModal);
     modalBackdrop.addEventListener("click", (e) => {
       if (e.target === modalBackdrop) closeModal();
@@ -1802,7 +1958,6 @@
       }
     });
 
-    // ================= 指针热力波纹 + 鼠标晃动 + 滚轮缩放 =================
     function injectHeatAt(x, y) {
       const cc = Math.floor(x / CELL_W);
       const rr = Math.floor(y / CELL_H);
@@ -1828,14 +1983,14 @@
     }
 
     window.addEventListener("pointermove", (e) => {
-      if (modalArtIndex !== -1) return;
+      if (modalArtIndex !== -1 || isMobileViewport()) return;
       targetNormX = (e.clientX / width - 0.5) * 2;
       targetNormY = (e.clientY / height - 0.5) * 2;
       injectHeatAt(e.clientX, e.clientY);
     });
 
     window.addEventListener("wheel", (e) => {
-      if (modalArtIndex !== -1) return;
+      if (modalArtIndex !== -1 || isMobileViewport()) return;
       e.preventDefault();
       targetZoom = Math.min(2.6, Math.max(0.55, targetZoom - e.deltaY * 0.0008));
     }, { passive: false });
@@ -1843,6 +1998,7 @@
     let initialPinchDist = null;
     let initialZoom = 1;
     window.addEventListener("touchstart", (e) => {
+      if (isMobileViewport()) return;
       if (e.touches.length === 2) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -1852,6 +2008,7 @@
     }, { passive: true });
 
     window.addEventListener("touchmove", (e) => {
+      if (isMobileViewport()) return;
       if (e.touches.length === 2 && initialPinchDist) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -1861,15 +2018,18 @@
     }, { passive: true });
 
     window.addEventListener("resize", () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      const dim = getStageDimensions();
+      width = canvas.width = dim.w;
+      height = canvas.height = dim.h;
       cols = Math.ceil(width / CELL_W);
       rows = Math.ceil(height / CELL_H);
       heatGrid = new Float32Array(cols * rows);
+      if (isMobileViewport()) {
+        renderMobilePanel(activeMobileNodeIdx);
+      }
       syncHUDLayout();
     });
 
-    // ================= 3D ASCII 经典带环黑胶星球光线投射渲染（含实时音频频谱星轨律动） =================
     function renderCosmicVinyl(t, spin) {
       ctx.clearRect(0, 0, width, height);
       ctx.font = `11px "SF Mono", "JetBrains Mono", Consolas, monospace`;
@@ -1877,8 +2037,9 @@
 
       const scale = getBaseScale(t);
       const { cx, cy } = getPlanetCenter();
+      const activeTrack = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
+      const activeRadius = activeTrack.trackRadius;
 
-      // 向上微抬俯仰角 + 鼠标跟随空间微倾
       const breathTilt = Math.sin(t * 0.95) * 0.025;
       const tiltX = 0.48 + smoothNormY * 0.14 + breathTilt;
       const tiltZ = -0.26 + smoothNormX * 0.14;
@@ -1886,14 +2047,11 @@
       const cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
       const cosZ = Math.cos(tiltZ), sinZ = Math.sin(tiltZ);
 
-      // 左侧受光方向
       const lx = -0.65, ly = -0.55, lz = 0.52;
       const planetR = 0.48;
       const ringInner = 0.64;
       const ringOuter = 1.48;
-
-      const activeTrackR = ARCHIVE_NODES[currentTrackIdx].trackRadius || 1.0;
-      const breathGlow = 1 + Math.sin(t * 0.95) * 0.05 + audioEnergy * 0.35;
+      const breathGlow = 1 + Math.sin(t * 0.95) * 0.06 + audioEnergy * 0.14;
 
       for (let r = 0; r < rows; r++) {
         const py = (r * CELL_H + CELL_H * 0.5 - cy) / scale;
@@ -1911,11 +2069,10 @@
           const y1 = -px * sinZ + py * cosZ;
 
           let intensity = 0;
+          let isMintGroove = false;
           let hitPlanet = false;
-          let isActiveGroove = false;
           let zSphere = -Infinity;
 
-          // 1. 中心星球（黑胶星核）
           const r2 = x1 * x1 + y1 * y1;
           if (r2 <= planetR * planetR) {
             zSphere = Math.sqrt(planetR * planetR - r2);
@@ -1925,18 +2082,17 @@
 
             const localY = ny * cosX - nz * sinX;
             const localZ = ny * sinX + nz * cosX;
-            const lon = Math.atan2(nx, localZ) + spin * 0.65;
+            const lon = Math.atan2(nx, localZ) + spin * 0.45;
 
             const band =
               Math.sin(localY * 18 + Math.sin(lon * 2) * 0.6) * 0.16 +
-              Math.cos(localY * 32 - spin * 0.8) * 0.07;
+              Math.cos(localY * 32 - spin * 0.6) * 0.07;
 
             const diff = Math.max(0.08, nx * lx + ny * ly + nz * lz);
             intensity = Math.min(1, Math.max(0.11, (diff * 0.92 + band) * breathGlow));
             hitPlanet = true;
           }
 
-          // 2. 外围星环（随真实音乐频率律动的黑胶音轨）
           if (Math.abs(sinX) > 0.05) {
             const zRing = (y1 * cosX) / sinX;
             if (!hitPlanet || zRing > zSphere) {
@@ -1944,36 +2100,34 @@
               const dist = Math.sqrt(x1 * x1 + zLocal * zLocal);
 
               if (dist >= ringInner && dist <= ringOuter) {
-                const angle = Math.atan2(zLocal, x1) - spin * 0.45;
-                // 卡西尼暗缝与轨道间隔
-                const gap = Math.abs(dist - 1.06) < 0.032 ? 0.12 : 1.0;
+                const angle = Math.atan2(zLocal, x1) - spin * 0.55;
+                const gap = Math.abs(dist - 1.06) < 0.032 ? 0.14 : 1.0;
 
-                // 结合真实音频频谱产生星轨声波起伏
-                const beatRipple = audioEnergy * 0.42 * Math.sin(dist * 28 - t * 6.0);
+                const beatBoost = isSpinning ? (0.14 + audioEnergy * 0.36) * Math.sin(angle * 4 + t * 4.5) : 0;
                 const wave =
                   0.52 +
-                  0.28 * Math.sin(dist * 40 + Math.sin(angle * 3) * 0.5) +
-                  0.14 * Math.cos(dist * 88 - spin * 1.4) +
-                  beatRipple;
+                  0.28 * Math.sin(dist * 38 + Math.sin(angle * 3) * 0.5) +
+                  0.14 * Math.cos(dist * 85 - spin * 1.4) +
+                  beatBoost;
 
                 const sideShade = 0.68 + 0.32 * (-x1 / ringOuter);
                 const shadow =
-                  zRing < 0 && x1 > 0 && Math.abs(zLocal) < planetR * 0.85 ? 0.48 : 1.0;
+                  zRing < 0 && x1 > 0 && Math.abs(zLocal) < planetR * 0.85 ? 0.52 : 1.0;
 
-                // 当前正在播放的轨道高亮
-                if (isSpinning && Math.abs(dist - activeTrackR) < 0.042) {
-                  isActiveGroove = true;
-                }
+                const isCurrentGroove = Math.abs(dist - activeRadius) < 0.028;
+                const grooveBoost = isCurrentGroove && isSpinning ? 1.32 : 1.0;
+                const ringVal = wave * gap * sideShade * shadow * breathGlow * grooveBoost;
 
-                const ringVal = wave * gap * sideShade * shadow * breathGlow;
                 if (ringVal > 0.12) {
-                  intensity = Math.min(1, ringVal + (isActiveGroove ? 0.22 : 0));
+                  intensity = Math.min(1, ringVal);
+                  if (isCurrentGroove && isSpinning) {
+                    isMintGroove = true;
+                  }
                 }
               }
             }
           }
 
-          // 背景鼠标划过粒子余晖
           if (intensity <= 0.09 && heat > 0.15) {
             const noiseChar = ((r * 31 + c * 17) % 5 === 0) ? "+" : ".";
             ctx.fillStyle = `rgba(134, 187, 174, ${heat * 0.58})`;
@@ -1991,8 +2145,8 @@
               const x = c * CELL_W;
               const y = r * CELL_H;
 
-              if (heat > 0.08 || isActiveGroove) {
-                const alpha = isActiveGroove ? (0.62 + val * 0.38) : (0.45 + val * 0.55);
+              if (heat > 0.08 || isMintGroove) {
+                const alpha = 0.48 + val * 0.52;
                 ctx.fillStyle = `rgba(134, 187, 174, ${alpha})`;
               } else if (val > 0.80) {
                 ctx.fillStyle = "rgba(234, 227, 215, 0.94)";
@@ -2011,7 +2165,6 @@
       }
     }
 
-    // 悬停预览小窗 & 弹窗左侧高清动态视觉渲染
     function drawHDScene(targetCtx, w, h, art, t) {
       if (!art) return;
       const [cDark, cMid, cLight] = art.palette;
@@ -2027,57 +2180,50 @@
       targetCtx.rotate(-0.24);
 
       const baseR = Math.min(w, h) * 0.25;
-      for (let i = 0; i < 18; i++) {
-        const rx = baseR * 1.45 + i * (baseR * 0.085);
+      for (let i = 0; i < 16; i++) {
+        const rx = baseR * 1.38 + i * (baseR * 0.09);
         const ry = rx * 0.34;
         targetCtx.beginPath();
         targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         const pulse = 0.28 + 0.5 * Math.abs(Math.sin(i * 0.55 + t * 1.3 + art.seed));
         targetCtx.strokeStyle = i % 5 === 0 ? cLight : cMid;
-        targetCtx.globalAlpha = i === 8 ? 0.08 : pulse * 0.65;
+        targetCtx.globalAlpha = i === 7 ? 0.1 : pulse * 0.65;
         targetCtx.lineWidth = i % 3 === 0 ? 2 : 1;
         targetCtx.stroke();
       }
 
       targetCtx.globalAlpha = 1;
-      const sg = targetCtx.createRadialGradient(-baseR * 0.35, -baseR * 0.35, 4, 0, 0, baseR);
+      const sg = targetCtx.createRadialGradient(-baseR * 0.32, -baseR * 0.32, 4, 0, 0, baseR);
       sg.addColorStop(0, cLight);
-      sg.addColorStop(0.45, cMid);
+      sg.addColorStop(0.5, cMid);
       sg.addColorStop(1, "#080908");
       targetCtx.beginPath();
-      targetCtx.arc(0, 0, baseR * 0.96, 0, Math.PI * 2);
+      targetCtx.arc(0, 0, baseR * 0.94, 0, Math.PI * 2);
       targetCtx.fillStyle = sg;
       targetCtx.fill();
 
-      for (let i = 0; i < 18; i++) {
-        const rx = baseR * 1.45 + i * (baseR * 0.085);
-        const ry = rx * 0.34;
-        targetCtx.beginPath();
-        targetCtx.ellipse(0, 0, rx, ry, 0, 0.08, Math.PI - 0.08);
-        targetCtx.strokeStyle = cLight;
-        targetCtx.globalAlpha = 0.45;
-        targetCtx.lineWidth = 1.3;
-        targetCtx.stroke();
-      }
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, baseR * 0.14, 0, Math.PI * 2);
+      targetCtx.fillStyle = "#080908";
+      targetCtx.fill();
+
       targetCtx.restore();
     }
 
     function loop() {
       time += 0.024;
+      const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
       if (isSpinning) {
-        spinAngle += 0.024 * (ARCHIVE_NODES[currentTrackIdx].spinSpeed || 1);
+        spinAngle += 0.022 * (track.spinSpeed || 1.0);
       }
 
-      // 实时提取当前音乐的低频节拍能量驱动星轨跳动（移动端基于播放状态生成平滑律动）
-      if (analyserNode && freqData && audioEnabled && isSpinning && !isMobileDevice) {
+      if (analyserNode && freqData && isSpinning && !bgmPlayer.paused && mediaSourceConnected) {
         analyserNode.getByteFrequencyData(freqData);
         let sum = 0;
-        for (let i = 0; i < 8; i++) sum += freqData[i];
-        const rawEnergy = sum / (8 * 255);
-        audioEnergy += (rawEnergy - audioEnergy) * 0.25;
-      } else if (audioEnabled && isSpinning) {
-        const simBeat = 0.22 + 0.16 * Math.abs(Math.sin(time * 3.8));
-        audioEnergy += (simBeat - audioEnergy) * 0.2;
+        for (let i = 0; i < 12; i++) sum += freqData[i];
+        audioEnergy = sum / (12 * 255);
+      } else if (isSpinning && !bgmPlayer.paused) {
+        audioEnergy = 0.35 + 0.25 * Math.abs(Math.sin(time * 3.2));
       } else {
         audioEnergy *= 0.88;
       }
@@ -2085,9 +2231,9 @@
       zoom += (targetZoom - zoom) * 0.14;
       smoothNormX += (targetNormX - smoothNormX) * 0.08;
       smoothNormY += (targetNormY - smoothNormY) * 0.08;
-      currentArmAngle += (targetArmAngle - currentArmAngle) * 0.12;
+      currentArmAngle += (targetArmAngle - currentArmAngle) * 0.09;
 
-      if (filterNode && audioEnabled) {
+      if (filterNode && audioEnabled && audioCtx) {
         filterNode.frequency.setTargetAtTime(1100 + zoom * 450, audioCtx.currentTime, 0.1);
       }
 
@@ -2106,6 +2252,9 @@
 
     initHUD();
     selectTrack(3, false);
+    if (isMobileViewport()) {
+      renderMobilePanel(3);
+    }
     loop();
   </script>
 </body>
