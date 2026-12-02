@@ -982,7 +982,7 @@
     </div>
   </div>
 
-  <audio id="bgm-player" loop preload="auto"></audio>
+  <audio id="bgm-player" loop preload="auto" playsinline webkit-playsinline></audio>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
@@ -1321,10 +1321,28 @@
       }
       initAudio();
       if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
+        audioCtx.resume().catch(() => {});
       }
       startWarmAmbientBed();
       connectMediaAnalyser();
+      // 手机端浏览器（iOS Safari / 微信内核）需在点击手势同步栈内解锁 <audio> 元素
+      if (bgmPlayer && !bgmPlayer.dataset.unlocked) {
+        const currentNode = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
+        if (!bgmPlayer.src && currentNode && currentNode.audioSrc) {
+          bgmPlayer.src = currentNode.audioSrc;
+        }
+        bgmPlayer.muted = true;
+        const p = bgmPlayer.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            bgmPlayer.dataset.unlocked = "1";
+            if (!isSpinning) {
+              bgmPlayer.pause();
+            }
+            bgmPlayer.muted = !audioEnabled;
+          }).catch(() => {});
+        }
+      }
       audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
       audioBtn.classList.toggle("active", audioEnabled);
     }
@@ -1346,10 +1364,10 @@
       audioBtn.classList.toggle("active", audioEnabled);
     });
 
-    ["pointerdown", "touchstart", "keydown"].forEach((evtName) => {
+    ["click", "touchend", "keydown"].forEach((evtName) => {
       window.addEventListener(evtName, () => {
         unlockAudioOnGesture();
-      }, { once: true, passive: true });
+      }, { passive: true });
     });
 
     function playGrainPulse(intensity) {
@@ -1431,9 +1449,11 @@
 
       if (node.audioSrc && bgmPlayer.src !== node.audioSrc) {
         bgmPlayer.src = node.audioSrc;
+        bgmPlayer.load();
       }
 
       if (autoPlay && node.audioSrc) {
+        bgmPlayer.dataset.unlocked = "1";
         bgmPlayer.muted = !audioEnabled;
         const p = bgmPlayer.play();
         if (p && typeof p.then === "function") {
@@ -1441,7 +1461,6 @@
             if (bootToast) bootToast.classList.add("hidden");
             updatePlayingUI(true);
           }).catch(() => {
-            // 若浏览器策略延迟了 <audio> 播放，仍保持唱臂落针旋转与 Web Audio 环境声反馈
             updatePlayingUI(true);
           });
         } else {
@@ -1459,25 +1478,40 @@
 
     function toggleSpinPlayback() {
       unlockAudioOnGesture();
-      if (isSpinning && !bgmPlayer.paused) {
+      if (isSpinning) {
         stopPlayback();
       } else {
         selectTrack(currentTrackIdx, true);
       }
     }
 
-    document.getElementById("deck-play").addEventListener("click", toggleSpinPlayback);
-    document.getElementById("deck-prev").addEventListener("click", () => {
+    document.getElementById("deck-play").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSpinPlayback();
+    });
+    document.getElementById("deck-prev").addEventListener("click", (e) => {
+      e.stopPropagation();
       unlockAudioOnGesture();
       selectTrack((currentTrackIdx - 1 + 4) % 4, true);
     });
-    document.getElementById("deck-next").addEventListener("click", () => {
+    document.getElementById("deck-next").addEventListener("click", (e) => {
+      e.stopPropagation();
       unlockAudioOnGesture();
       selectTrack((currentTrackIdx + 1) % 4, true);
     });
-    document.getElementById("deck-open-current").addEventListener("click", () => openModal(currentTrackIdx));
-    document.getElementById("deck-profile").addEventListener("click", () => openModal(4));
-    document.getElementById("open-profile-top").addEventListener("click", () => {
+    document.getElementById("deck-open-current").addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture();
+      openModal(currentTrackIdx);
+    });
+    document.getElementById("deck-profile").addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture();
+      openModal(4);
+    });
+    document.getElementById("open-profile-top").addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture();
       if (isMobileViewport()) {
         renderMobilePanel(4);
       } else {
@@ -2045,9 +2079,10 @@
 
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          unlockAudioOnGesture();
           if (art.type === "track") {
             selectTrack(idx, true);
+          } else {
+            unlockAudioOnGesture();
           }
           openModal(idx);
         });
