@@ -76,14 +76,19 @@
 
     .top-bar {
       position: fixed;
-      top: 16px;
-      left: 20px;
-      right: 20px;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      padding: 0 24px;
       z-index: 35;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      pointer-events: none;
+      background: rgba(8, 9, 8, 0.78);
+      border-bottom: 1px solid rgba(234, 227, 215, 0.09);
+      backdrop-filter: blur(12px);
+      pointer-events: auto;
     }
 
     .brand-badge {
@@ -91,27 +96,26 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(10, 14, 12, 0.82);
-      border: 1px solid rgba(134, 187, 174, 0.35);
-      padding: 6px 12px;
-      backdrop-filter: blur(6px);
+      background: transparent;
+      border: none;
+      padding: 4px 0;
       cursor: pointer;
-      transition: border-color 0.2s ease;
+      transition: opacity 0.2s ease;
     }
     .brand-badge:hover {
-      border-color: var(--mint);
+      opacity: 0.85;
     }
 
     .rec-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--dim);
       transition: background 0.3s ease, box-shadow 0.3s ease;
     }
     .rec-dot.playing {
       background: var(--mint);
-      box-shadow: 0 0 8px var(--mint);
+      box-shadow: 0 0 8px rgba(134, 187, 174, 0.75);
       animation: pulseDot 1.6s infinite ease-in-out;
     }
     @keyframes pulseDot {
@@ -120,16 +124,20 @@
     }
 
     .brand-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       color: var(--paper);
     }
 
     .brand-sub {
-      font-size: 9px;
-      color: var(--mint);
-      letter-spacing: 0.1em;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      padding-left: 10px;
+      border-left: 1px solid rgba(234, 227, 215, 0.12);
     }
 
     .top-actions {
@@ -139,21 +147,27 @@
     }
 
     .hud-btn {
-      background: rgba(12, 16, 14, 0.85);
-      border: 1px solid rgba(134, 187, 174, 0.45);
+      background: rgba(234, 227, 215, 0.03);
+      border: 1px solid rgba(234, 227, 215, 0.13);
+      border-radius: 6px;
       color: var(--muted);
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      padding: 6px 11px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 6px 12px;
       cursor: pointer;
-      transition: all 0.2s ease;
-      backdrop-filter: blur(6px);
+      transition: all 0.18s ease;
     }
-    .hud-btn:hover, .hud-btn.active {
+    .hud-btn:hover {
+      color: var(--paper);
+      border-color: rgba(234, 227, 215, 0.26);
+      background: rgba(234, 227, 215, 0.07);
+    }
+    .hud-btn.active {
       color: var(--mint);
-      border-color: var(--mint);
-      background: rgba(20, 28, 24, 0.94);
+      border-color: rgba(134, 187, 174, 0.34);
+      background: rgba(134, 187, 174, 0.08);
     }
 
     .hud-frame {
@@ -219,10 +233,13 @@
 
     .node {
       position: absolute;
+      left: 0;
+      top: 0;
       width: 0;
       height: 0;
       pointer-events: auto;
       cursor: pointer;
+      will-change: transform;
     }
 
     .node-hit {
@@ -252,6 +269,155 @@
     .node-cross::before { left: 50%; top: 0; width: 1.2px; height: 100%; transform: translateX(-0.6px); }
     .node-cross::after { top: 50%; left: 0; width: 100%; height: 1.2px; transform: translateY(-0.6px); }
 
+    /* 绕主体公转的行星节点样式（01–04 音乐章节，与 Attio 极简 1px 细线 UI 风格统一） */
+    .node-planet-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(-50%, -50%, 0) scale(var(--depth-scale, 1));
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .node-planet-orbit {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--p-size, 18px) + 14px);
+      height: calc(var(--p-size, 18px) + 14px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(234, 227, 215, 0.11);
+      pointer-events: none;
+      animation: planetHaloSpin 14s linear infinite;
+      transition: border-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .node-planet-orbit::after {
+      content: "";
+      position: absolute;
+      top: -1.5px;
+      left: 50%;
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: rgba(234, 227, 215, 0.72);
+      transition: background 0.22s ease;
+    }
+
+    @keyframes planetHaloSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .node-planet-pulse {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--p-size, 18px) + 12px);
+      height: calc(var(--p-size, 18px) + 12px);
+      border-radius: 50%;
+      border: 1px solid rgba(209, 170, 134, 0.52);
+      transform: translate(-50%, -50%) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .node.is-current .node-planet-pulse {
+      animation: planetPulseRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes planetPulseRing {
+      0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.7; }
+      100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
+    }
+
+    .node-planet {
+      position: relative;
+      width: var(--p-size, 18px);
+      height: var(--p-size, 18px);
+      transform: scale(1);
+      border-radius: 50%;
+      pointer-events: none;
+      background: rgba(10, 11, 10, 0.92);
+      border: 1px solid rgba(234, 227, 215, 0.34);
+      backdrop-filter: blur(6px);
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+
+    /* 中心微光信号点，呼应内页星轨图 */
+    .node-planet::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(234, 227, 215, 0.88);
+      transition: background 0.22s ease, transform 0.22s ease;
+    }
+
+    /* 极细椭圆星环（01 / 04 专属） */
+    .node-planet.has-ring::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 215%;
+      height: 50%;
+      transform: translate(-50%, -50%) rotate(-20deg);
+      border-radius: 50%;
+      border: 1px solid rgba(234, 227, 215, 0.24);
+      pointer-events: none;
+      transition: border-color 0.22s ease;
+    }
+
+    .node.is-current .node-planet {
+      background: rgba(209, 170, 134, 0.1);
+      border-color: rgba(209, 170, 134, 0.82);
+      transform: scale(1.12);
+    }
+    .node.is-current .node-planet::before {
+      background: var(--gold);
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+    .node.is-current .node-planet.has-ring::after {
+      border-color: rgba(209, 170, 134, 0.52);
+    }
+    .node.is-current .node-planet-orbit {
+      border-color: rgba(209, 170, 134, 0.36);
+    }
+    .node.is-current .node-planet-orbit::after {
+      background: var(--gold);
+    }
+
+    .node:hover .node-planet,
+    .node.active .node-planet {
+      background: rgba(134, 187, 174, 0.12);
+      border-color: rgba(134, 187, 174, 0.86);
+      transform: scale(1.18);
+    }
+    .node:hover .node-planet::before,
+    .node.active .node-planet::before {
+      background: var(--mint);
+      transform: translate(-50%, -50%) scale(1.3);
+    }
+    .node:hover .node-planet.has-ring::after,
+    .node.active .node-planet.has-ring::after {
+      border-color: rgba(134, 187, 174, 0.56);
+    }
+    .node:hover .node-planet-orbit,
+    .node.active .node-planet-orbit {
+      border-color: rgba(134, 187, 174, 0.48);
+    }
+    .node:hover .node-planet-orbit::after,
+    .node.active .node-planet-orbit::after {
+      background: var(--mint);
+    }
+
     .node-box {
       position: absolute;
       left: 0;
@@ -275,27 +441,36 @@
 
     .node-meta {
       position: absolute;
-      left: 13px;
-      top: -8px;
+      left: 18px;
+      top: -9px;
       display: flex;
       flex-direction: column;
+      gap: 1px;
       line-height: 1.3;
       white-space: nowrap;
       pointer-events: none;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
     }
 
     .node-id {
+      font-family: var(--mono);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       color: var(--paper);
       transition: color 0.2s ease;
     }
 
     .node-coords {
-      font-size: 8.5px;
+      font-family: var(--sans);
+      font-size: 10px;
       color: var(--muted);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.01em;
+      transition: color 0.2s ease;
+    }
+    .node:hover .node-coords,
+    .node.active .node-coords {
+      color: var(--paper);
     }
 
     .node:hover .node-cross::before,
@@ -314,20 +489,22 @@
       color: var(--mint);
     }
 
+    /* === Attio 风格极简细线悬停预览卡片（暖黑胶配色） === */
     .preview-card {
       position: fixed;
       z-index: 26;
-      width: 244px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
-      padding: 9px;
+      width: 248px;
+      background: #0a0b0a;
+      border: 1px solid rgba(234, 227, 215, 0.12);
+      border-radius: 6px;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(6px) scale(0.97);
+      transform: translateY(6px) scale(0.98);
       transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
     }
 
     .preview-card.visible {
@@ -339,10 +516,10 @@
     .preview-window {
       position: relative;
       width: 100%;
-      height: 126px;
+      height: 124px;
       overflow: hidden;
-      background: #050605;
-      border: 1px solid rgba(234, 227, 215, 0.14);
+      background: #070807;
+      border-bottom: 1px solid rgba(234, 227, 215, 0.08);
     }
 
     #preview-hd-canvas {
@@ -353,31 +530,36 @@
 
     .preview-bgm-badge {
       position: absolute;
-      bottom: 6px;
-      left: 6px;
-      right: 6px;
-      background: rgba(8, 11, 9, 0.82);
-      border: 1px solid rgba(134, 187, 174, 0.3);
-      padding: 3px 6px;
-      font-size: 8.5px;
-      color: var(--mint);
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(10, 11, 10, 0.82);
+      border: 1px solid rgba(234, 227, 215, 0.11);
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-family: var(--sans);
+      font-size: 10px;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      backdrop-filter: blur(6px);
     }
 
     .preview-footer {
-      margin-top: 8px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      background: #0a0b0a;
     }
 
     .preview-title {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
       color: var(--paper);
       white-space: nowrap;
       overflow: hidden;
@@ -385,45 +567,56 @@
     }
 
     .preview-tag {
-      font-size: 9px;
-      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--mint);
+      background: rgba(134, 187, 174, 0.1);
+      border: 1px solid rgba(134, 187, 174, 0.24);
+      border-radius: 4px;
+      padding: 2px 6px;
       flex-shrink: 0;
     }
 
+    /* === Attio 风格全宽极简底部播放控制栏（暖黑胶配色） === */
     .deck-bar {
       position: fixed;
-      bottom: 16px;
-      left: 20px;
-      right: 20px;
+      bottom: 0;
+      left: 0;
+      right: 0;
       z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: rgba(9, 13, 11, 0.88);
-      border: 1px solid rgba(134, 187, 174, 0.38);
-      backdrop-filter: blur(10px);
-      padding: 9px 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      gap: 16px;
+      background: rgba(8, 9, 8, 0.82);
+      border-top: 1px solid rgba(234, 227, 215, 0.09);
+      backdrop-filter: blur(12px);
+      padding: 11px 24px;
     }
 
     .deck-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
       flex: 1;
       cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+    .deck-info:hover {
+      opacity: 0.86;
     }
 
     .deck-track-line {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
       color: var(--paper);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -431,13 +624,20 @@
 
     .deck-track-tag {
       color: var(--mint);
-      font-size: 10px;
+      background: rgba(134, 187, 174, 0.1);
+      border: 1px solid rgba(134, 187, 174, 0.24);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 500;
+      flex-shrink: 0;
     }
 
     .deck-bgm-line {
-      font-size: 9.5px;
+      font-family: var(--sans);
+      font-size: 11.5px;
       color: var(--muted);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -446,37 +646,42 @@
     .deck-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .deck-btn {
-      background: rgba(16, 22, 19, 0.9);
-      border: 1px solid rgba(134, 187, 174, 0.38);
-      color: var(--paper);
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 6px 10px;
+      background: rgba(234, 227, 215, 0.03);
+      border: 1px solid rgba(234, 227, 215, 0.12);
+      border-radius: 6px;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
     .deck-btn:hover {
-      border-color: var(--mint);
-      color: var(--mint);
-      background: rgba(24, 34, 29, 0.95);
+      border-color: rgba(234, 227, 215, 0.28);
+      color: var(--paper);
+      background: rgba(234, 227, 215, 0.07);
     }
     .deck-btn.primary {
-      border-color: var(--gold);
+      border-color: rgba(209, 170, 134, 0.36);
+      background: rgba(209, 170, 134, 0.08);
       color: var(--gold);
     }
     .deck-btn.primary:hover {
-      background: rgba(209, 170, 134, 0.14);
+      border-color: rgba(209, 170, 134, 0.65);
+      background: rgba(209, 170, 134, 0.16);
+      color: var(--paper);
     }
 
     .boot-terminal {
       position: fixed;
-      top: 56px;
-      left: 20px;
+      top: 64px;
+      left: 24px;
       z-index: 38;
       font-family: var(--mono);
       font-size: 10px;
@@ -512,6 +717,7 @@
       opacity: 1;
     }
 
+    /* === Attio 风格深色极简细线内页弹窗（统一暖黑胶配色） === */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -521,10 +727,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 20px;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s;
+      transition: opacity 0.22s ease, visibility 0.22s;
     }
 
     .modal-backdrop.open {
@@ -533,24 +739,38 @@
     }
 
     .modal-card {
-      width: min(880px, 100%);
-      max-height: 88svh;
-      background: #0b0e0c;
-      border: 1px solid rgba(134, 187, 174, 0.48);
+      width: min(960px, 100%);
+      max-height: 86svh;
+      background: #0a0b0a;
+      border: 1px solid rgba(234, 227, 215, 0.11);
+      border-radius: 6px;
       display: grid;
-      grid-template-columns: 1.05fr 1.35fr;
+      grid-template-columns: 1.18fr 1fr;
       overflow: hidden;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.88);
       position: relative;
     }
 
-    .modal-visual {
-      position: relative;
-      background: #050605;
-      min-height: 260px;
-      border-right: 1px solid rgba(134, 187, 174, 0.25);
+    .modal-info {
+      order: 1;
+      padding: 32px 34px 26px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      font-family: var(--sans);
+      background: #0a0b0a;
+      border-right: 1px solid rgba(234, 227, 215, 0.08);
+    }
+
+    .modal-visual {
+      order: 2;
+      position: relative;
+      background: #070807;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     #modal-hd-canvas, #modal-media {
@@ -563,192 +783,230 @@
 
     .modal-visual-overlay {
       position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      background: rgba(8, 11, 9, 0.84);
-      border: 1px solid rgba(134, 187, 174, 0.35);
-      padding: 8px 10px;
-      font-size: 9.5px;
-      color: var(--mint);
-      line-height: 1.5;
-    }
-
-    .modal-info {
-      padding: 24px 24px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow-y: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(7, 8, 7, 0.95) 40%, transparent);
+      border-top: 1px solid rgba(234, 227, 215, 0.07);
+      padding: 12px 18px;
       font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      line-height: 1.5;
     }
 
     .modal-close {
       position: absolute;
-      top: 12px;
-      right: 14px;
-      background: rgba(12, 16, 14, 0.9);
-      border: 1px solid rgba(134, 187, 174, 0.45);
-      color: var(--mint);
-      width: 30px;
-      height: 30px;
+      top: 16px;
+      right: 16px;
+      background: rgba(10, 11, 10, 0.78);
+      border: 1px solid rgba(234, 227, 215, 0.14);
+      border-radius: 6px;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
       font-family: var(--mono);
-      font-size: 16px;
+      font-size: 14px;
       cursor: pointer;
-      z-index: 5;
-      transition: all 0.2s ease;
+      z-index: 6;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
     }
     .modal-close:hover {
-      background: var(--mint);
-      color: #080908;
+      background: rgba(134, 187, 174, 0.12);
+      border-color: rgba(134, 187, 174, 0.42);
+      color: var(--paper);
     }
 
     .modal-kicker {
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
       color: var(--mint);
-      margin-bottom: 6px;
-      padding-right: 32px;
+      background: rgba(134, 187, 174, 0.1);
+      border: 1px solid rgba(134, 187, 174, 0.24);
+      border-radius: 5px;
+      padding: 3px 9px;
+      margin-bottom: 16px;
     }
 
     .modal-title {
-      font-family: var(--serif);
-      font-size: 24px;
-      font-weight: 500;
+      font-family: var(--sans);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
       color: var(--paper);
-      line-height: 1.25;
+      line-height: 1.24;
     }
 
     .modal-subtitle {
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 400;
       color: var(--gold);
-      margin-top: 5px;
-      margin-bottom: 14px;
-      letter-spacing: 0.06em;
+      opacity: 0.88;
+      margin-top: 6px;
+      margin-bottom: 24px;
+      line-height: 1.55;
     }
 
     .modal-section-label {
-      font-family: var(--mono);
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
       color: var(--dim);
-      margin-bottom: 6px;
-      text-transform: uppercase;
+      margin-bottom: 10px;
     }
 
     .modal-career-list {
       list-style: none;
-      margin-bottom: 14px;
-      border-left: 1.5px solid rgba(134, 187, 174, 0.4);
-      padding-left: 12px;
+      margin-bottom: 22px;
+      border-top: 1px solid rgba(234, 227, 215, 0.09);
     }
 
     .modal-career-list li {
-      font-size: 12.5px;
-      color: #dfd8cc;
-      line-height: 1.6;
-      margin-bottom: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 13px;
+      color: var(--paper);
+      line-height: 1.55;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(234, 227, 215, 0.09);
     }
 
     .modal-career-list li span.time-tag {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--mint);
-      margin-right: 6px;
+      opacity: 0.88;
+      letter-spacing: 0.02em;
     }
 
     .modal-liner-note {
-      background: rgba(134, 187, 174, 0.06);
-      border: 1px solid rgba(134, 187, 174, 0.22);
-      padding: 11px 13px;
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-size: 13px;
       line-height: 1.7;
-      color: #cfc6b8;
-      margin-bottom: 14px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      padding-left: 12px;
+      border-left: 1px solid rgba(134, 187, 174, 0.36);
     }
 
     .modal-specs {
-      border-top: 1px solid rgba(234, 227, 215, 0.14);
-      padding-top: 10px;
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--muted);
-      line-height: 1.7;
+      border-top: 1px solid rgba(234, 227, 215, 0.08);
+      padding-top: 14px;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      color: var(--dim);
+      line-height: 1.65;
+    }
+
+    .modal-progress-track {
+      width: 100%;
+      height: 1px;
+      background: rgba(234, 227, 215, 0.12);
+      margin-top: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-progress-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      background: var(--mint);
+      transition: width 0.35s ease;
     }
 
     .profile-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      margin-bottom: 20px;
+      border-top: 1px solid rgba(234, 227, 215, 0.09);
+      border-left: 1px solid rgba(234, 227, 215, 0.09);
     }
 
     .skill-pill {
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 3px 8px;
-      background: rgba(134, 187, 174, 0.1);
-      border: 1px solid rgba(134, 187, 174, 0.32);
+      font-family: var(--sans);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 11px 12px;
+      background: transparent;
+      border-right: 1px solid rgba(234, 227, 215, 0.09);
+      border-bottom: 1px solid rgba(234, 227, 215, 0.09);
       color: var(--paper);
     }
 
     .contact-grid {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(234, 227, 215, 0.14);
-      padding: 10px 12px;
-      margin-top: 8px;
+      border-top: 1px solid rgba(234, 227, 215, 0.09);
+      border-bottom: 1px solid rgba(234, 227, 215, 0.09);
+      padding: 13px 0;
+      margin-top: 4px;
     }
 
     .contact-items {
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 12.5px;
       color: var(--paper);
-      line-height: 1.8;
+      line-height: 1.85;
     }
 
     .qr-placeholder {
       width: 68px;
       height: 68px;
-      border: 1px dashed var(--mint);
+      border: 1px solid rgba(134, 187, 174, 0.28);
+      border-radius: 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-family: var(--mono);
-      font-size: 8.5px;
-      color: var(--mint);
-      padding: 4px;
-      background: rgba(134, 187, 174, 0.05);
+      font-family: var(--sans);
+      font-size: 10px;
+      color: var(--muted);
+      padding: 6px;
+      line-height: 1.35;
+      background: rgba(134, 187, 174, 0.04);
     }
 
     .portfolio-cta {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      width: 100%;
-      margin-top: 10px;
-      padding: 8px 12px;
-      background: rgba(209, 170, 134, 0.14);
-      border: 1px solid var(--gold);
+      gap: 6px;
+      align-self: flex-start;
+      margin-top: 14px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      background: rgba(209, 170, 134, 0.08);
+      border: 1px solid rgba(209, 170, 134, 0.36);
       color: var(--gold);
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
     .portfolio-cta:hover {
-      background: var(--gold);
-      color: #080908;
+      background: rgba(209, 170, 134, 0.16);
+      border-color: rgba(209, 170, 134, 0.62);
+      color: var(--paper);
     }
 
     .boot-toast {
@@ -785,25 +1043,27 @@
     .modal-nav {
       margin-top: 16px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
 
     .modal-nav button {
-      flex: 1;
-      padding: 9px;
-      background: #101613;
-      border: 1px solid rgba(134, 187, 174, 0.4);
-      color: var(--mint);
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
+      padding: 7px 13px;
+      border-radius: 6px;
+      background: rgba(234, 227, 215, 0.03);
+      border: 1px solid rgba(234, 227, 215, 0.12);
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
 
     .modal-nav button:hover {
-      background: #1a241f;
-      border-color: var(--mint);
+      background: rgba(134, 187, 174, 0.1);
+      border-color: rgba(134, 187, 174, 0.38);
+      color: var(--paper);
     }
 
     #mobile-deck-shell {
@@ -812,23 +1072,22 @@
 
     @media (max-width: 768px) {
       .top-bar {
-        top: max(10px, env(safe-area-inset-top));
-        left: 12px;
-        right: 12px;
+        height: auto;
+        padding: max(10px, env(safe-area-inset-top)) 14px 10px;
       }
       .brand-badge {
-        padding: 5px 9px;
+        padding: 2px 0;
       }
       .brand-sub {
         display: none;
       }
       .hud-btn {
-        padding: 6px 10px;
-        font-size: 9.5px;
+        padding: 5px 10px;
+        font-size: 11px;
       }
       .boot-terminal {
-        top: 46px;
-        left: 12px;
+        top: 56px;
+        left: 14px;
         font-size: 8.5px;
       }
       .boot-toast {
@@ -853,24 +1112,21 @@
       }
       .node-meta {
         left: 0;
-        top: 10px;
+        top: 13px;
         transform: translateX(-50%);
         text-align: center;
       }
       .deck-bar {
-        bottom: max(10px, env(safe-area-inset-bottom));
-        left: 12px;
-        right: 12px;
-        padding: 10px 12px;
+        padding: 10px 14px max(12px, env(safe-area-inset-bottom));
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
       }
       .deck-track-line {
-        font-size: 11px;
+        font-size: 12px;
       }
       .deck-bgm-line {
-        font-size: 9px;
+        font-size: 10.5px;
       }
       .deck-controls {
         display: grid;
@@ -878,25 +1134,32 @@
         gap: 6px;
       }
       .deck-btn {
-        padding: 9px 4px;
-        font-size: 9px;
+        padding: 8px 4px;
+        font-size: 10.5px;
         text-align: center;
       }
       .modal-card {
         grid-template-columns: 1fr;
         max-height: 86svh;
+        border-radius: 8px;
       }
       .modal-visual {
-        min-height: 150px;
+        order: 1;
+        min-height: 155px;
         max-height: 175px;
         border-right: none;
-        border-bottom: 1px solid rgba(134, 187, 174, 0.25);
+        border-bottom: 1px solid rgba(234, 227, 215, 0.08);
       }
       .modal-info {
-        padding: 16px 14px;
+        order: 2;
+        border-right: none;
+        padding: 20px 18px 18px;
       }
       .modal-title {
-        font-size: 19px;
+        font-size: 20px;
+      }
+      .profile-tags {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -905,31 +1168,31 @@
   <div class="noise"></div>
 
   <div class="boot-terminal" id="boot-terminal">
-    <div class="boot-line" id="boot-l1">&gt; DISCO'S//RECORD//ARCHIVE</div>
-    <div class="boot-line" id="boot-l2">&gt; LOAD SOURCE ... <span class="ok">OK</span></div>
-    <div class="boot-line" id="boot-l3">&gt; LOCK SUBJECT_01</div>
+    <div class="boot-line" id="boot-l1">&gt; 黑胶视觉档案系统</div>
+    <div class="boot-line" id="boot-l2">&gt; 载入黑胶音源 ... <span class="ok">就绪</span></div>
+    <div class="boot-line" id="boot-l3">&gt; 锁定主星盘轨道</div>
   </div>
 
   <div class="top-bar hud-reveal" id="top-bar">
-    <div class="brand-badge" id="open-profile-top" title="查看主理人 DISCO 档案">
+    <div class="brand-badge" id="open-profile-top" title="查看主理人档案">
       <span class="rec-dot" id="rec-dot"></span>
-      <span class="brand-title">DISCO'S RECORD</span>
-      <span class="brand-sub">// COSMIC VINYL ARCHIVE</span>
+      <span class="brand-title">黑胶视觉档案</span>
+      <span class="brand-sub">// 宇宙唱片志</span>
     </div>
     <div class="top-actions">
-      <button class="hud-btn" id="audio-btn">AUDIO: STANDBY</button>
+      <button class="hud-btn" id="audio-btn">声音：待机</button>
     </div>
   </div>
 
-  <div class="boot-toast" id="boot-toast">[ CLICK ANYWHERE TO INITIALIZE DECK // 点击任意处通电启动黑胶档案 ]</div>
+  <div class="boot-toast" id="boot-toast">[ 点击任意处通电启动黑胶档案 ]</div>
 
   <canvas id="ascii-canvas"></canvas>
   <svg id="hud-lines" class="hud-reveal"></svg>
   <canvas id="tonearm-3d-canvas" class="hud-reveal"></canvas>
 
   <div class="hud-frame hud-reveal" id="hud-frame">
-    <span class="frame-label left">VINYL_ORBIT // 2015–2026</span>
-    <span class="frame-label right" id="zoom-label">ZOOM 100%</span>
+    <span class="frame-label left">星环轨迹 // 2015–2026</span>
+    <span class="frame-label right" id="zoom-label">缩放 100%</span>
     <div class="corner tl"></div>
     <div class="corner tr"></div>
     <div class="corner bl"></div>
@@ -942,33 +1205,33 @@
   <div class="preview-card" id="preview-card">
     <div class="preview-window">
       <canvas id="preview-hd-canvas" width="440" height="250"></canvas>
-      <div class="preview-bgm-badge" id="preview-bgm">♪ BGM: 加载中...</div>
+      <div class="preview-bgm-badge" id="preview-bgm">♪ 配乐：加载中...</div>
     </div>
     <div class="preview-footer">
       <div class="preview-title" id="preview-title">黄金时代的舞池</div>
-      <div class="preview-tag" id="preview-tag">TRACK 01</div>
+      <div class="preview-tag" id="preview-tag">第 01 轨</div>
     </div>
   </div>
 
   <div class="deck-bar hud-reveal" id="deck-bar">
     <div class="deck-info" id="deck-open-current" title="点击展开当前轨道完整档案">
       <div class="deck-track-line">
-        <span class="deck-track-tag" id="deck-track-num">TRACK 04</span>
+        <span class="deck-track-tag" id="deck-track-num">第 04 轨</span>
         <span id="deck-track-title">《跨越山海的弦乐》</span>
       </div>
-      <div class="deck-bgm-line" id="deck-bgm-text">♪ BGM：《传奇（弦乐版）》 // 杭州 · 阿里云通义千问业务线</div>
+      <div class="deck-bgm-line" id="deck-bgm-text">♪ 配乐：《传奇（弦乐版）》 // 杭州 · 阿里云通义千问业务线</div>
     </div>
     <div class="deck-controls">
-      <button class="deck-btn" id="deck-prev">← PREV</button>
-      <button class="deck-btn" id="deck-play">SPIN / PAUSE</button>
-      <button class="deck-btn" id="deck-next">NEXT →</button>
+      <button class="deck-btn" id="deck-prev">← 上一首</button>
+      <button class="deck-btn" id="deck-play">播放 / 暂停</button>
+      <button class="deck-btn" id="deck-next">下一首 →</button>
       <button class="deck-btn primary" id="deck-profile">05 // 档案与联系</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal-card" id="modal-card">
-      <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+      <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
       <div class="modal-visual">
         <canvas id="modal-hd-canvas" width="640" height="480"></canvas>
         <img id="modal-media" alt="作品视觉预览" hidden />
@@ -977,8 +1240,8 @@
       <div class="modal-info">
         <div id="modal-dynamic-body"></div>
         <div class="modal-nav">
-          <button id="prev-art">← PREV NODE</button>
-          <button id="next-art">NEXT NODE →</button>
+          <button id="prev-art">← 上一章节</button>
+          <button id="next-art">下一章节 →</button>
         </div>
       </div>
     </div>
@@ -1001,20 +1264,26 @@
         type: "track",
         shortLabel: "0.239 0.524",
         title: "《黄金时代的舞池》",
-        subtitle: "SIDE A · TRACK 01 // 商业与地产视觉基石（2015.06 – 2021.06）",
+        subtitle: "A面 · 第 01 轨 // 商业与地产视觉基石（2015.06 – 2021.06）",
         bgmName: "张蔷《夜猫》",
         audioFile: "yemao.MP3",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/yemao.MP3",
         image: "",
         trackRadius: 0.78,
         armAngle: 0.58,
+        orbitRadius: 1.18,
+        orbitSpeed: 0.42,
+        orbitPhase: 0.45,
+        orbitTilt: 0.14,
+        planetSize: 17,
+        hasRing: true,
         dx: -1.16,
         dy: 0.28,
         palette: ["#241b14", "#d1aa86", "#fff1de"],
         seed: 1.1,
         spinSpeed: 1.25,
         effectMode: "scan-reveal",
-        visualCaption: "ORBIT 01 // 广州 · 2015–2021 · 斜向解码扫描动效",
+        visualCaption: "星轨 01 // 广州 · 2015–2021 · 斜向解码扫描动效",
         careers: [
           { time: "2015.06 – 2017.07", text: "广州燊思广告策划有限公司 · 设计师" },
           { time: "2017.08 – 2020.08", text: "广州昭阳和牧场广告有限公司 · 美术指导" },
@@ -1028,86 +1297,104 @@
         type: "track",
         shortLabel: "0.332 0.606",
         title: "《喧嚣之外的暗涌》",
-        subtitle: "SIDE A · TRACK 02 // 行业退潮与闭关技能重构（2021.06 – 2023.05）",
+        subtitle: "A面 · 第 02 轨 // 行业退潮与闭关技能重构（2021.06 – 2023.05）",
         bgmName: "麻园诗人《泸沽湖》",
         audioFile: "luguhu.MP3",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/luguhu.MP3",
         image: "",
         trackRadius: 0.96,
         armAngle: 0.44,
+        orbitRadius: 1.36,
+        orbitSpeed: 0.31,
+        orbitPhase: 2.05,
+        orbitTilt: -0.10,
+        planetSize: 15,
+        hasRing: false,
         dx: -0.66,
         dy: 0.44,
         palette: ["#13211e", "#6da698", "#e3f2ee"],
         seed: 2.4,
         spinSpeed: 0.85,
         effectMode: "star-beacons",
-        visualCaption: "ORBIT 02 // 广州 · 2021–2023 · 星环信号光点脉冲",
+        visualCaption: "星轨 02 // 广州 · 2021–2023 · 星环信号光点脉冲",
         careers: [
           { time: "2021.06 – 2022.08", text: "广州白鹿青崖广告有限公司 · 美术指导（服务心相印纸巾、星河地产）" },
-          { time: "2022.08 – 2023.05", text: "职业沉淀与技能重构期 · 闭关自学 Blender 3D 建模渲染与早期 AIGC" }
+          { time: "2022.08 – 2023.05", text: "职业沉淀与技能重构期 · 闭关自学三维建模渲染与早期人工智能视觉生成" }
         ],
         linerNote: "喧嚣退潮后主动按下暂停键，在三维空间与早期算法里重新校准自己的视觉坐标系。",
-        specs: "能力跃迁：平面主视觉 (KV/VI) ➔ Blender 3D 建模渲染 ➔ 早期 AI 视觉探索"
+        specs: "能力跃迁：平面主视觉 ➔ 三维建模渲染 ➔ 早期智能视觉探索"
       },
       {
         id: "03",
         type: "track",
         shortLabel: "0.484 0.670",
         title: "《无声的转场》",
-        subtitle: "SIDE B · TRACK 03 // 3D 盲测破格入局与全链路淬炼（2023.05 – 2025.06）",
+        subtitle: "B面 · 第 03 轨 // 三维盲测破格入局与全链路淬炼（2023.05 – 2025.06）",
         bgmName: "麻园诗人《泸沽湖 II》（沉淀余韵）",
         audioFile: "luguhu2.MP3",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/luguhu2.MP3",
         image: "",
         trackRadius: 1.18,
         armAngle: 0.30,
+        orbitRadius: 1.54,
+        orbitSpeed: 0.23,
+        orbitPhase: 3.75,
+        orbitTilt: 0.08,
+        planetSize: 16,
+        hasRing: false,
         dx: -0.02,
         dy: 0.54,
         palette: ["#192124", "#7b9ba6", "#e4eff2"],
         seed: 3.7,
         spinSpeed: 0.95,
         effectMode: "binary-matrix",
-        visualCaption: "ORBIT 03 // 东莞 & 广州 · 2023–2025 · 二进制矩阵流",
+        visualCaption: "星轨 03 // 东莞与广州 · 2023–2025 · 二进制矩阵流",
         careers: [
           { time: "2023.05 – 2024.04", text: "广州昭阳和牧场广告有限公司东莞分公司 · 资深美术指导 / 视频剪辑" },
           { time: "2024.09 – 2025.06", text: "广州凡奇广告有限公司 · 视频剪辑与动态视觉全流程制作" }
         ],
         linerNote: "从静态平面走入时间轴与三维光影，把单兵全链路变成无声却笃定的职业转场。",
-        specs: "核心突破：作品盲测背书 · 3D 资产独立建模 · 宣传片与动态视觉单兵全链路交付"
+        specs: "核心突破：作品盲测背书 · 三维资产独立建模 · 宣传片与动态视觉单兵全链路交付"
       },
       {
         id: "04",
         type: "track",
         shortLabel: "0.666 0.695",
         title: "《跨越山海的弦乐》",
-        subtitle: "SIDE B · TRACK 04 // 跨界互联网大厂全链路视觉（2026.01.14 – 至今）",
+        subtitle: "B面 · 第 04 轨 // 跨界互联网大厂全链路视觉（2026.01.14 – 至今）",
         bgmName: "《传奇（弦乐版）》",
         audioFile: "chaunqi.MP3",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/chaunqi.MP3",
         image: "",
         trackRadius: 1.38,
         armAngle: 0.16,
+        orbitRadius: 1.72,
+        orbitSpeed: 0.17,
+        orbitPhase: 5.25,
+        orbitTilt: -0.12,
+        planetSize: 19,
+        hasRing: true,
         dx: 0.64,
         dy: 0.56,
         palette: ["#1b221e", "#86bbae", "#eae3d7"],
         seed: 5.1,
         spinSpeed: 1.05,
         effectMode: "harmonic-drift",
-        visualCaption: "ORBIT 04 // 杭州 · 2026.01.14–至今 · 弦乐谐波与熵尘",
+        visualCaption: "星轨 04 // 杭州 · 2026.01.14–至今 · 弦乐谐波与熵尘",
         careers: [
           { time: "2026.01.14 – 至今", text: "阿里云 · 通义千问业务线（博彦科技驻场支持）· 创意视觉设计师" },
           { time: "核心站点落地", text: "深度参与通义千问云官网及在研新站点的全链路视觉设计与上线支持" }
         ],
-        linerNote: "跨越城市与媒介边界，让过往沉淀的平面、三维与动态直觉在 AI 浪潮中汇成新的弦乐。",
-        specs: "交付维度：阿里设计规范体系 · 官网 UI 视觉延展 · 3D 视觉资产建模 · 动态视频包装 · AIGC 商业落地"
+        linerNote: "跨越城市与媒介边界，让过往沉淀的平面、三维与动态直觉在智能浪潮中汇成新的弦乐。",
+        specs: "交付维度：阿里设计规范体系 · 官网界面视觉延展 · 三维视觉资产建模 · 动态视频包装 · 智能视觉商业落地"
       },
       {
         id: "05",
         type: "profile",
         shortLabel: "0.773 0.658",
-        title: "DISCO // 主理人档案与联系",
-        subtitle: "CREDITS // 全链路创意视觉设计师（近 10 年经验）",
-        bgmName: "全链路视觉武器库 · 7年资深平面 + 3年跨界 3D/视频/UI/AI",
+        title: "主理人档案与联系",
+        subtitle: "演职员表 // 全链路创意视觉设计师（近 10 年经验）",
+        bgmName: "全链路视觉武器库 · 7年资深平面 + 3年跨界三维、视频、界面与智能创作",
         audioFile: "",
         audioSrc: "",
         image: "",
@@ -1118,17 +1405,17 @@
         palette: ["#221d17", "#d1aa86", "#86bbae"],
         seed: 6.4,
         effectMode: "star-beacons",
-        visualCaption: "ALBUM CREDITS // 广州 ➔ 东莞 ➔ 杭州 · 十年视觉迁徙",
+        visualCaption: "专辑档案 // 广州 ➔ 东莞 ➔ 杭州 · 十年视觉迁徙",
         education: "华南师范大学 · 艺术设计专业",
         skills: [
-          "平面与品牌（海报/画册/VI/KV/包装）",
-          "UI 与网页视觉（官网/专题页/设计规范）",
-          "3D 三维视觉（3D Logo/产品建模渲染）",
-          "视频与 AIGC（宣传片/MG/后期/AI工作流）"
+          "平面与品牌（海报 / 画册 / 品牌识别 / 主视觉 / 包装）",
+          "界面与网页视觉（官网 / 专题页 / 设计规范）",
+          "三维立体视觉（立体标志 / 产品建模渲染）",
+          "视频与智能创作（宣传片 / 动效 / 后期 / 智能工作流）"
         ],
-        tools: "Photoshop · Illustrator · Figma · MasterGo（莫高设计） · Blender · After Effects · Premiere Pro · 剪映 · 即梦 / 可灵 / Midjourney",
+        tools: "平面图像处理 · 矢量插画设计 · 莫高设计 · 协作界面设计 · 三维建模渲染 · 影视后期合成 · 剪映 · 即梦 / 可灵 / 智能图像生成工具",
         phone: "138-XXXX-XXXX（预留占位）",
-        email: "disco@example.com（预留占位）",
+        email: "预留邮箱地址",
         portfolioUrl: "#portfolio-placeholder"
       }
     ];
@@ -1177,6 +1464,9 @@
 
     let time = 0;
     let spinAngle = 0;
+    let orbitTime = 0;
+    let orbitRate = 1;
+    let lastFrameTime = performance.now();
     let bootStarted = false;
     let bootStartTime = null;
     let bootProgress = 0.08;
@@ -1203,7 +1493,7 @@
     let lensRadius = 0;
     let targetLensRadius = 0;
 
-    // 局部扫描行微抖动与解码字符闪烁状态（参考视频每 1-2 秒一次的节奏）
+    // 局部扫描行微抖动与解码字符闪烁状态
     let glitchTimer = 1.35;
     let glitchActive = 0;
     let glitchBandCenter = 0;
@@ -1319,61 +1609,13 @@
     }
 
     function startWarmAmbientBed() {
-      if (!audioCtx || ambientPadNodes) return;
-      const now = audioCtx.currentTime;
-      const freqs = [110, 164.81, 220, 277.18];
-      const oscs = freqs.map((f, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = idx % 2 === 0 ? "sine" : "triangle";
-        osc.frequency.setValueAtTime(f, now);
-        gain.gain.setValueAtTime(0.015 / (idx + 1), now);
-        osc.connect(gain);
-        gain.connect(filterNode);
-        osc.start(now);
-        return { osc, gain };
-      });
-      ambientPadNodes = oscs;
+      // 已关闭合成器环境底噪，避免在真实歌曲加载前产生干扰音
+      return;
     }
 
     function startSynthMusicLoop() {
-      if (synthSequencerTimer) return;
-      synthSequencerTimer = setInterval(() => {
-        if (!audioEnabled || !isSpinning || !audioCtx) return;
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-          return;
-        }
-        // 若外链 MP3 正在正常出声则降低合成旋律音量仅作和声点缀；若外链被手机拦截/连接超时则由合成旋律完整担纲主音乐
-        const isFallbackPrimary = !externalAudioReady || bgmPlayer.paused;
-        const pattern = TRACK_SYNTH_PATTERNS[currentTrackIdx] || TRACK_SYNTH_PATTERNS[3];
-        const freq = pattern.notes[synthStep % pattern.notes.length];
-        synthStep++;
-
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const subOsc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
-        subOsc.type = "sine";
-        subOsc.frequency.setValueAtTime(freq * 0.5, now);
-
-        const peak = isFallbackPrimary ? 0.11 : 0.012;
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(peak, now + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-
-        osc.connect(g);
-        subOsc.connect(g);
-        g.connect(filterNode);
-
-        osc.start(now);
-        subOsc.start(now);
-        osc.stop(now + 0.6);
-        subOsc.stop(now + 0.6);
-      }, 280);
+      // 已关闭歌曲加载前的合成器循环提示音（噔噔噔噔）
+      return;
     }
 
     function tryNextAudioMirror() {
@@ -1447,7 +1689,7 @@
           }
         }
       }
-      audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
+      audioBtn.textContent = audioEnabled ? "声音：开启" : "声音：静音";
       audioBtn.classList.toggle("active", audioEnabled);
     }
 
@@ -1464,7 +1706,7 @@
       if (audioEnabled && isSpinning && bgmPlayer.paused && bgmPlayer.src) {
         bgmPlayer.play().catch(() => {});
       }
-      audioBtn.textContent = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
+      audioBtn.textContent = audioEnabled ? "声音：开启" : "声音：静音";
       audioBtn.classList.toggle("active", audioEnabled);
     });
 
@@ -1520,7 +1762,7 @@
       recDot.classList.toggle("playing", playing);
       const deckPlayBtn = document.getElementById("deck-play");
       if (deckPlayBtn) {
-        deckPlayBtn.textContent = playing ? "PAUSE ||" : "SPIN ▶";
+        deckPlayBtn.textContent = playing ? "暂停 ||" : "播放 ▶";
       }
       const track = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
       targetArmAngle = playing ? track.armAngle : REST_ARM_ANGLE;
@@ -1528,6 +1770,7 @@
 
     const nodeElements = [];
     const lineElements = [];
+    const orbitPathElements = [];
     let polyElement = null;
 
     function selectTrack(idx, autoPlay = true) {
@@ -1537,9 +1780,9 @@
       externalAudioReady = false;
       clearTimeout(mirrorFallbackTimer);
 
-      deckTrackNum.textContent = `TRACK ${node.id}`;
+      deckTrackNum.textContent = `第 ${node.id} 轨`;
       deckTrackTitle.textContent = node.title;
-      deckBgmText.textContent = `♪ BGM：${node.bgmName} // ${node.shortLabel}`;
+      deckBgmText.textContent = `♪ 配乐：${node.bgmName} // ${node.shortLabel}`;
 
       if (nodeElements.length) {
         nodeElements.forEach((el, i) => {
@@ -1638,26 +1881,66 @@
     }
 
     function getNodeScreenPos(art) {
-      const s = getBaseScale();
       const { cx, cy } = getPlanetCenter();
-      // 移动端保持与桌面端一致的左->右弧形折线序列，收束在星盘下方与底部操作栏之间的干净区域
-      if (isMobileViewport()) {
-        const mobileOffsets = {
-          "01": { x: -1.16, y: 0.72 },
-          "02": { x: -0.60, y: 0.96 },
-          "03": { x: 0.00,  y: 1.08 },
-          "04": { x: 0.60,  y: 0.96 },
-          "05": { x: 1.16,  y: 0.72 }
+      const s = getBaseScale();
+
+      // 01–04 章节节点：按星图弧形排布在星盘左下至右侧外围，并用细线网络彼此及与中心相连
+      if (art.type === "track") {
+        const orbitCx = width * 0.5;
+        const orbitCy = isMobileViewport() ? height * 0.37 : height * 0.48;
+        const stableScale = (isMobileViewport()
+          ? Math.min(width * 0.25, height * 0.18)
+          : Math.min(width, height) * 0.25) * zoom;
+
+        // 极轻微的宇宙失重呼吸微浮，不跑偏、不重叠
+        const floatX = Math.cos(orbitTime * 0.65 + (art.orbitPhase || 0)) * 3.2;
+        const floatY = Math.sin(orbitTime * 0.85 + (art.orbitPhase || 0) * 1.3) * 3.8;
+
+        if (isMobileViewport()) {
+          const mobileNet = {
+            "01": { x: -1.14, y: 0.78 },
+            "02": { x: -0.38, y: 1.02 },
+            "03": { x: 0.42,  y: 0.94 },
+            "04": { x: 1.14,  y: 0.64 }
+          };
+          const off = mobileNet[art.id] || { x: art.dx, y: art.dy };
+          return {
+            x: orbitCx + off.x * stableScale + floatX * 0.5,
+            y: orbitCy + off.y * stableScale + floatY * 0.5,
+            z: 1,
+            depthScale: 1
+          };
+        }
+
+        const desktopNet = {
+          "01": { x: -1.32, y: 0.72 },
+          "02": { x: -0.22, y: 0.60 },
+          "03": { x: 0.72,  y: 0.34 },
+          "04": { x: 1.46,  y: 0.10 }
         };
-        const off = mobileOffsets[art.id] || { x: art.dx * 0.85, y: art.dy * 1.1 };
+        const off = desktopNet[art.id] || { x: art.dx, y: art.dy };
         return {
-          x: cx + off.x * s,
-          y: cy + off.y * s
+          x: orbitCx + off.x * stableScale + floatX,
+          y: orbitCy + off.y * stableScale + floatY,
+          z: 1,
+          depthScale: 1
+        };
+      }
+
+      // 05 主理人档案节点：作为外围观测站锚定在右下方（与 03/04 错开）
+      if (isMobileViewport()) {
+        return {
+          x: cx + 1.06 * s,
+          y: cy + 1.16 * s,
+          z: 1,
+          depthScale: 1
         };
       }
       return {
-        x: cx + art.dx * s,
-        y: cy + art.dy * s
+        x: cx + 1.18 * s,
+        y: cy + 0.66 * s,
+        z: 1,
+        depthScale: 1
       };
     }
 
@@ -1669,203 +1952,6 @@
     let armPivotGroup = null;
     let stylusGlowMesh = null;
     let stylusLight = null;
-
-    function init3DTonearm() {
-      if (typeof THREE === "undefined" || !armCanvas) return;
-
-      armScene = new THREE.Scene();
-      armCamera = new THREE.PerspectiveCamera(28, width / height, 0.1, 100);
-      armCamera.position.set(0, 0, 14);
-      armCamera.lookAt(0, 0, 0);
-
-      armRenderer = new THREE.WebGLRenderer({
-        canvas: armCanvas,
-        alpha: true,
-        antialias: true
-      });
-      armRenderer.setSize(width, height);
-      armRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-      const ambient = new THREE.AmbientLight(0xd8e2de, 0.72);
-      armScene.add(ambient);
-
-      const keyLight = new THREE.DirectionalLight(0xfff2e0, 1.7);
-      keyLight.position.set(-5, 6, 9);
-      armScene.add(keyLight);
-
-      const rimLight = new THREE.DirectionalLight(0x86bbae, 1.35);
-      rimLight.position.set(6, -3, 5);
-      armScene.add(rimLight);
-
-      const darkTitaniumMat = new THREE.MeshStandardMaterial({
-        color: 0x161b19,
-        metalness: 0.85,
-        roughness: 0.28
-      });
-      const brushedSilverMat = new THREE.MeshStandardMaterial({
-        color: 0xcbc4b8,
-        metalness: 0.9,
-        roughness: 0.22
-      });
-      const brassGoldMat = new THREE.MeshStandardMaterial({
-        color: 0xd1aa86,
-        metalness: 0.88,
-        roughness: 0.25
-      });
-      const mintLineMat = new THREE.LineBasicMaterial({
-        color: 0x86bbae,
-        transparent: true,
-        opacity: 0.72
-      });
-      const creamLineMat = new THREE.LineBasicMaterial({
-        color: 0xeae3d7,
-        transparent: true,
-        opacity: 0.65
-      });
-
-      function addWireframeEdges(mesh, mat = mintLineMat, threshold = 24) {
-        const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
-        const line = new THREE.LineSegments(edges, mat);
-        mesh.add(line);
-      }
-
-      armRootGroup = new THREE.Group();
-      armScene.add(armRootGroup);
-
-      const baseGroup = new THREE.Group();
-      armRootGroup.add(baseGroup);
-
-      const plinthGeo = new THREE.CylinderGeometry(0.46, 0.50, 0.14, 36);
-      plinthGeo.rotateX(Math.PI / 2);
-      const plinthMesh = new THREE.Mesh(plinthGeo, darkTitaniumMat);
-      plinthMesh.position.z = 0.07;
-      addWireframeEdges(plinthMesh, mintLineMat, 28);
-      baseGroup.add(plinthMesh);
-
-      const collarGeo = new THREE.CylinderGeometry(0.32, 0.35, 0.22, 32);
-      collarGeo.rotateX(Math.PI / 2);
-      const collarMesh = new THREE.Mesh(collarGeo, darkTitaniumMat);
-      collarMesh.position.z = 0.22;
-      addWireframeEdges(collarMesh, creamLineMat, 28);
-      baseGroup.add(collarMesh);
-
-      const brassRingGeo = new THREE.TorusGeometry(0.335, 0.016, 12, 36);
-      const brassRingMesh = new THREE.Mesh(brassRingGeo, brassGoldMat);
-      brassRingMesh.position.z = 0.24;
-      baseGroup.add(brassRingMesh);
-
-      const leverCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.32, -0.08, 0.22),
-        new THREE.Vector3(-0.52, -0.24, 0.26),
-        new THREE.Vector3(-0.46, -0.44, 0.28)
-      ]);
-      const leverGeo = new THREE.TubeGeometry(leverCurve, 16, 0.022, 10, false);
-      const leverMesh = new THREE.Mesh(leverGeo, brassGoldMat);
-      baseGroup.add(leverMesh);
-
-      armPivotGroup = new THREE.Group();
-      armPivotGroup.position.z = 0.38;
-      armRootGroup.add(armPivotGroup);
-
-      const yokeGeo = new THREE.BoxGeometry(0.42, 0.26, 0.22);
-      const yokeMesh = new THREE.Mesh(yokeGeo, darkTitaniumMat);
-      addWireframeEdges(yokeMesh, mintLineMat, 20);
-      armPivotGroup.add(yokeMesh);
-
-      const capGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.28, 24);
-      capGeo.rotateX(Math.PI / 2);
-      const capMesh = new THREE.Mesh(capGeo, brushedSilverMat);
-      addWireframeEdges(capMesh, creamLineMat, 30);
-      armPivotGroup.add(capMesh);
-
-      const rearStubGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.44, 16);
-      const rearStubMesh = new THREE.Mesh(rearStubGeo, brushedSilverMat);
-      rearStubMesh.position.set(0, 0.22, 0);
-      armPivotGroup.add(rearStubMesh);
-
-      const cwGeo = new THREE.CylinderGeometry(0.185, 0.185, 0.44, 32);
-      const cwMesh = new THREE.Mesh(cwGeo, darkTitaniumMat);
-      cwMesh.position.set(0, 0.56, 0);
-      addWireframeEdges(cwMesh, creamLineMat, 26);
-      armPivotGroup.add(cwMesh);
-
-      const cwDialGeo = new THREE.CylinderGeometry(0.192, 0.192, 0.055, 32);
-      const cwDialMesh = new THREE.Mesh(cwDialGeo, brassGoldMat);
-      cwDialMesh.position.set(0, 0.42, 0);
-      armPivotGroup.add(cwDialMesh);
-
-      const armCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0, -0.78, 0.02),
-        new THREE.Vector3(-0.04, -1.48, 0.02),
-        new THREE.Vector3(-0.28, -2.02, -0.01),
-        new THREE.Vector3(-0.74, -2.44, -0.05),
-        new THREE.Vector3(-1.28, -2.82, -0.10)
-      ]);
-      const armTubeGeo = new THREE.TubeGeometry(armCurve, 48, 0.046, 16, false);
-      const armTubeMesh = new THREE.Mesh(armTubeGeo, brushedSilverMat);
-      armPivotGroup.add(armTubeMesh);
-
-      const wireCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.055, 0, 0.03),
-        new THREE.Vector3(0.055, -0.78, 0.05),
-        new THREE.Vector3(0.015, -1.48, 0.05),
-        new THREE.Vector3(-0.22, -2.02, 0.02),
-        new THREE.Vector3(-0.68, -2.44, -0.02),
-        new THREE.Vector3(-1.22, -2.82, -0.07)
-      ]);
-      const wireTubeGeo = new THREE.TubeGeometry(wireCurve, 40, 0.009, 6, false);
-      const wireTubeMesh = new THREE.Mesh(wireTubeGeo, new THREE.MeshBasicMaterial({ color: 0x86bbae }));
-      armPivotGroup.add(wireTubeMesh);
-
-      const lockGeo = new THREE.CylinderGeometry(0.068, 0.068, 0.14, 20);
-      lockGeo.rotateZ(0.62);
-      const lockMesh = new THREE.Mesh(lockGeo, brassGoldMat);
-      lockMesh.position.set(-1.25, -2.80, -0.095);
-      armPivotGroup.add(lockMesh);
-
-      const headshellGroup = new THREE.Group();
-      headshellGroup.position.set(-1.32, -2.85, -0.10);
-      headshellGroup.rotation.z = 0.62;
-      armPivotGroup.add(headshellGroup);
-
-      const shellGeo = new THREE.BoxGeometry(0.24, 0.54, 0.12);
-      const shellMesh = new THREE.Mesh(shellGeo, darkTitaniumMat);
-      shellMesh.position.set(0, -0.24, 0.02);
-      addWireframeEdges(shellMesh, creamLineMat, 15);
-      headshellGroup.add(shellMesh);
-
-      const cartBodyGeo = new THREE.BoxGeometry(0.16, 0.34, 0.14);
-      const cartBodyMesh = new THREE.Mesh(cartBodyGeo, brushedSilverMat);
-      cartBodyMesh.position.set(0, -0.28, -0.05);
-      addWireframeEdges(cartBodyMesh, mintLineMat, 15);
-      headshellGroup.add(cartBodyMesh);
-
-      const fingerCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.11, -0.18, 0.04),
-        new THREE.Vector3(0.26, -0.22, 0.10),
-        new THREE.Vector3(0.32, -0.34, 0.12)
-      ]);
-      const fingerGeo = new THREE.TubeGeometry(fingerCurve, 12, 0.014, 8, false);
-      const fingerMesh = new THREE.Mesh(fingerGeo, brushedSilverMat);
-      headshellGroup.add(fingerMesh);
-
-      const cantileverGeo = new THREE.CylinderGeometry(0.008, 0.014, 0.24, 8);
-      cantileverGeo.rotateX(0.45);
-      const cantileverMesh = new THREE.Mesh(cantileverGeo, brassGoldMat);
-      cantileverMesh.position.set(0, -0.48, -0.14);
-      headshellGroup.add(cantileverMesh);
-
-      const tipGeo = new THREE.OctahedronGeometry(0.032, 0);
-      const tipMat = new THREE.MeshBasicMaterial({ color: 0x86bbae });
-      stylusGlowMesh = new THREE.Mesh(tipGeo, tipMat);
-      stylusGlowMesh.position.set(0, -0.56, -0.22);
-      headshellGroup.add(stylusGlowMesh);
-
-      stylusLight = new THREE.PointLight(0x86bbae, 0.6, 2.2);
-      stylusLight.position.set(0, -0.56, -0.22);
-      headshellGroup.add(stylusLight);
-    }
 
     function positionPreviewCard(art) {
       const pos = getNodeScreenPos(art);
@@ -1976,7 +2062,7 @@
         ctx.fillStyle = isSpinning ? "rgba(134, 187, 174, 0.85)" : "rgba(161, 154, 142, 0.65)";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.fillText(isSpinning ? "ARM // TRACKING" : "ARM // STANDBY", geom.pivotX + 12, geom.pivotY - 2);
+        ctx.fillText(isSpinning ? "唱臂 // 寻迹中" : "唱臂 // 待机", geom.pivotX + 12, geom.pivotY - 2);
       }
 
       ctx.restore();
@@ -1996,50 +2082,54 @@
         modalHdCanvas.hidden = false;
       }
 
+      const progressPct = ((idx + 1) / ARCHIVE_NODES.length) * 100;
+
       if (item.type === "profile") {
         modalDynamicBody.innerHTML = `
-          <div class="modal-kicker">ALBUM CREDITS // NODE 05</div>
+          <div class="modal-kicker">专辑档案 · 05</div>
           <h2 class="modal-title">${item.title}</h2>
           <div class="modal-subtitle">${item.subtitle}</div>
 
-          <div class="modal-section-label">EDUCATION // 教育背景</div>
+          <div class="modal-section-label">教育背景</div>
           <ul class="modal-career-list">
-            <li><span class="time-tag">DEGREE</span>${item.education}</li>
+            <li><span class="time-tag">学历</span>${item.education}</li>
           </ul>
 
-          <div class="modal-section-label">CAPABILITIES // 四大核心能力矩阵</div>
+          <div class="modal-section-label">核心能力</div>
           <div class="profile-tags">
             ${item.skills.map((s) => `<span class="skill-pill">${s}</span>`).join("")}
           </div>
 
-          <div class="modal-section-label">GEAR & SOFTWARE // 工具武器库</div>
-          <div class="modal-liner-note" style="font-family: var(--mono); font-size: 11px;">${item.tools}</div>
+          <div class="modal-section-label">常用工具</div>
+          <div class="modal-liner-note">${item.tools}</div>
 
-          <div class="modal-section-label">CONTACT & PORTFOLIO // 联系与作品集</div>
+          <div class="modal-section-label">联系方式</div>
           <div class="contact-grid">
             <div class="contact-items">
-              <div>TEL : ${item.phone}</div>
-              <div>MAIL: ${item.email}</div>
+              <div>电话：${item.phone}</div>
+              <div>邮箱：${item.email}</div>
             </div>
-            <div class="qr-placeholder">WECHAT<br>QR CODE<br>[预留框]</div>
+            <div class="qr-placeholder">微信二维码<br>预留框</div>
           </div>
-          <a class="portfolio-cta" href="${item.portfolioUrl}" target="_blank" rel="noopener">↗ OPEN ONLINE PORTFOLIO // 在线作品集入口（预留链接）</a>
+          <a class="portfolio-cta" href="${item.portfolioUrl}" target="_blank" rel="noopener">查看在线作品集 →</a>
+          <div class="modal-progress-track"><div class="modal-progress-bar" style="width:${progressPct}%"></div></div>
         `;
       } else {
         modalDynamicBody.innerHTML = `
-          <div class="modal-kicker">TRACK ${item.id} // BGM: ${item.bgmName}</div>
+          <div class="modal-kicker">第 ${item.id} 轨 · ${item.bgmName}</div>
           <h2 class="modal-title">${item.title}</h2>
           <div class="modal-subtitle">${item.subtitle}</div>
 
-          <div class="modal-section-label">TIMELINE // 履历轨迹</div>
+          <div class="modal-section-label">履历轨迹</div>
           <ul class="modal-career-list">
-            ${item.careers.map((c) => `<li><span class="time-tag">${c.time}</span>${c.text}</li>`).join("")}
+            ${item.careers.map((c) => `<li><span class="time-tag">${c.time}</span><span>${c.text}</span></li>`).join("")}
           </ul>
 
-          <div class="modal-section-label">LINER NOTES // 内页手记</div>
+          <div class="modal-section-label">内页手记</div>
           <div class="modal-liner-note">${item.linerNote}</div>
 
           <div class="modal-specs">${item.specs}</div>
+          <div class="modal-progress-track"><div class="modal-progress-bar" style="width:${progressPct}%"></div></div>
         `;
       }
 
@@ -2060,34 +2150,54 @@
       svg.innerHTML = "";
       nodeElements.length = 0;
       lineElements.length = 0;
+      orbitPathElements.length = 0;
+      polyElement = null;
 
       if (armRenderer) {
         armRenderer.dispose();
         armRenderer = null;
       }
 
+      // 串联 01–04 四颗星球的极细折线网络
       polyElement = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
       polyElement.setAttribute("fill", "none");
-      polyElement.setAttribute("stroke", "rgba(134, 187, 174, 0.34)");
-      polyElement.setAttribute("stroke-width", "1.1");
+      polyElement.setAttribute("stroke", "rgba(234, 227, 215, 0.22)");
+      polyElement.setAttribute("stroke-width", "0.85");
       svg.appendChild(polyElement);
 
       ARCHIVE_NODES.forEach((art, idx) => {
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("stroke", "rgba(134, 187, 174, 0.42)");
-        line.setAttribute("stroke-width", "1.1");
-        svg.appendChild(line);
+        // 仅为 01–04 四颗星球绘制从中心发出的极细连接线
+        let line = null;
+        if (art.type === "track") {
+          line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("stroke", idx === currentTrackIdx ? "rgba(209, 170, 134, 0.42)" : "rgba(134, 187, 174, 0.24)");
+          line.setAttribute("stroke-width", "0.85");
+          svg.appendChild(line);
+        }
         lineElements.push(line);
 
         const el = document.createElement("div");
         el.className = "node" + (idx === currentTrackIdx ? " is-current" : "");
+        const [pDark, pMid, pLight] = art.palette || ["#1b221e", "#86bbae", "#eae3d7"];
+        const markerHtml = art.type === "track"
+          ? `
+            <div class="node-planet-wrap" style="--p-size:${art.planetSize || 16}px;">
+              <div class="node-planet-pulse"></div>
+              <div class="node-planet-orbit"></div>
+              <div class="node-planet${art.hasRing ? " has-ring" : ""}" style="--p-dark:${pDark};--p-mid:${pMid};--p-light:${pLight};--p-size:${art.planetSize || 16}px;"></div>
+            </div>
+          `
+          : `
+            <div class="node-cross"></div>
+            <div class="node-box"></div>
+          `;
+        const cleanTitle = art.title.replace(/[《》]/g, "");
         el.innerHTML = `
           <div class="node-hit"></div>
-          <div class="node-cross"></div>
-          <div class="node-box"></div>
+          ${markerHtml}
           <div class="node-meta">
             <span class="node-id">${art.id}</span>
-            <span class="node-coords">${art.shortLabel}</span>
+            <span class="node-coords">${art.type === "track" ? cleanTitle : art.shortLabel}</span>
           </div>
         `;
 
@@ -2096,10 +2206,12 @@
           hoveredArt = art;
           targetLensRadius = 0;
           el.classList.add("active");
-          line.setAttribute("stroke", "rgba(134, 187, 174, 0.92)");
-          line.setAttribute("stroke-width", "1.45");
+          if (line) {
+            line.setAttribute("stroke", "rgba(134, 187, 174, 0.78)");
+            line.setAttribute("stroke-width", "1.1");
+          }
           previewTitle.textContent = art.title;
-          previewTag.textContent = art.type === "profile" ? "CREDITS" : `TRACK ${art.id}`;
+          previewTag.textContent = art.type === "profile" ? "主理人档案" : `第 ${art.id} 轨`;
           previewBgm.textContent = art.type === "profile" ? `★ ${art.education}` : `♪ ${art.bgmName}`;
           positionPreviewCard(art);
           previewCard.classList.add("visible");
@@ -2115,8 +2227,10 @@
           if (isMobileViewport()) return;
           if (hoveredArt === art) hoveredArt = null;
           el.classList.remove("active");
-          line.setAttribute("stroke", "rgba(134, 187, 174, 0.42)");
-          line.setAttribute("stroke-width", "1.1");
+          if (line) {
+            line.setAttribute("stroke", idx === currentTrackIdx ? "rgba(209, 170, 134, 0.42)" : "rgba(134, 187, 174, 0.24)");
+            line.setAttribute("stroke-width", "0.85");
+          }
           previewCard.classList.remove("visible");
 
           if (art.type === "track" && modalArtIndex === -1) {
@@ -2166,22 +2280,39 @@
       centerCross.style.left = `${cx}px`;
       centerCross.style.top = `${cy}px`;
 
-      zoomLabel.textContent = `ZOOM ${Math.round(zoom * 100)}%`;
+      zoomLabel.textContent = `缩放 ${Math.round(zoom * 100)}%`;
 
-      let pointsStr = "";
+      let netPoints = "";
       ARCHIVE_NODES.forEach((art, i) => {
         const pos = getNodeScreenPos(art);
-        nodeElements[i].style.left = `${pos.x}px`;
-        nodeElements[i].style.top = `${pos.y}px`;
+        const nodeEl = nodeElements[i];
+        nodeEl.style.transform = `translate3d(${pos.x.toFixed(2)}px, ${pos.y.toFixed(2)}px, 0)`;
 
-        lineElements[i].setAttribute("x1", cx);
-        lineElements[i].setAttribute("y1", cy);
-        lineElements[i].setAttribute("x2", pos.x);
-        lineElements[i].setAttribute("y2", pos.y);
+        if (art.type === "track") {
+          nodeEl.style.setProperty("--depth-scale", "1");
+          nodeEl.style.opacity = "1";
+          nodeEl.style.zIndex = "14";
 
-        pointsStr += `${pos.x},${pos.y} `;
+          const line = lineElements[i];
+          if (line) {
+            line.setAttribute("x1", cx);
+            line.setAttribute("y1", cy);
+            line.setAttribute("x2", pos.x);
+            line.setAttribute("y2", pos.y);
+            if (!nodeEl.classList.contains("active")) {
+              line.setAttribute("stroke", i === currentTrackIdx ? "rgba(209, 170, 134, 0.42)" : "rgba(134, 187, 174, 0.24)");
+            }
+          }
+          netPoints += `${pos.x.toFixed(2)},${pos.y.toFixed(2)} `;
+        } else {
+          nodeEl.style.opacity = "1";
+          nodeEl.style.zIndex = "15";
+        }
       });
-      polyElement.setAttribute("points", pointsStr.trim());
+
+      if (polyElement) {
+        polyElement.setAttribute("points", netPoints.trim());
+      }
 
       if (hoveredArt) {
         positionPreviewCard(hoveredArt);
@@ -2368,8 +2499,6 @@
 
       for (let r = 0; r < rows; r++) {
         const py = (r * CELL_H + CELL_H * 0.5 - cy) / scale;
-        const normY = (py / scale) * 1.6;
-        const rowInVerticalGlitch = glitchActive > 0 && Math.abs(normY - glitchBandCenter) < glitchBandSpan;
 
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
@@ -2448,7 +2577,7 @@
             intensity = Math.min(1, Math.max(0.08, ((terminator * 0.94 + band + rim) * ringShadowBand * edgeSoftness) * breathGlow));
             hitPlanet = true;
           } else if (rDist <= planetBloomR) {
-            // 星球外围柔和大气晕染层（强化可见度并平滑向外衰减）
+            // 星球外围柔和大气晕染层
             const bloomT = 1 - (rDist - planetR) / (planetBloomR - planetR);
             const smoothBloom = bloomT * bloomT * (3 - 2 * bloomT);
             const nx = x1 / Math.max(0.0001, rDist);
@@ -2473,7 +2602,7 @@
                 }
                 const angle = Math.atan2(zLocal, x1) - spin * 0.85;
 
-                // 内外环缘晕染衰减系数：环内沿用精细结构，环缘内外扩展柔和散射点阵层
+                // 内外环缘晕染衰减系数
                 let edgeBloomFactor = 1.0;
                 if (dist < ringInner) {
                   const inT = Math.max(0, (dist - ringBloomInner) / (ringInner - ringBloomInner));
@@ -2549,7 +2678,7 @@
             ? 1
             : Math.max(0, Math.min(1, 1 - (effectiveRadial - revealLimit) / bootFeatherWidth));
           const smoothBootAlpha = bootRevealAlpha * bootRevealAlpha * (3 - 2 * bootRevealAlpha);
-          // 绿色扫描环随推进进度在末段（0.76 -> 1.0）平滑消散，避免到达终点时突然消失
+          // 绿色扫描环随推进进度在末段（0.76 -> 1.0）平滑消散
           const scanRingFade = introComplete
             ? 0
             : Math.max(0, Math.min(1, (1 - bootProgress) / 0.24));
@@ -2629,7 +2758,6 @@
             );
             if (isTrack01SideParticle) {
               const isLeftEdge = signedDelta < 0;
-              // 边缘靠近扫描带内缘的格点更密，向外侧渐散，形成参考图中略宽且富有层次的边缘颗粒带
               const edgeProximity = Math.max(
                 0,
                 Math.min(1, 1 - (absDelta - scanHalfWidth) / Math.max(0.004, sideBandThickness))
@@ -2642,7 +2770,6 @@
                 : ["+", "=", "1", "0", "/", "\\", "*", "#"];
               const glyph = edgeGlyphs[(r * 5 + c * 9 + Math.floor(t * 12)) % edgeGlyphs.length];
 
-              // 参考图边缘：部分高亮格点以精致小色块/方块呈现，其余为高对比度字符
               const useBlock = ((r * 3 + c * 7) % 3 === 0) && edgeProximity > 0.14;
               if (isLeftEdge) {
                 ctx.fillStyle = `rgba(255, 246, 228, ${(0.78 + edgeProximity * 0.22) * combinedFade})`;
@@ -2667,14 +2794,12 @@
               const glitchPhase = (r * 7 + c * 13 + glitchSeed) % 6;
               const featherAlpha = Math.min(1, 0.52 + glitchFalloff * 0.65) * combinedFade;
               if (glitchFalloff > 0.25 && glitchPhase < 3) {
-                // 横向扁平色块，宽度大于高度
                 ctx.fillStyle = `rgba(224, 96, 128, ${0.95 * featherAlpha})`;
                 ctx.fillRect(x, y + 1.2, CELL_W + 0.8, Math.max(2.2, CELL_H - 3.4));
               } else if (glitchFalloff > 0.28 && glitchPhase === 3) {
                 ctx.fillStyle = `rgba(134, 225, 206, ${0.95 * featherAlpha})`;
                 ctx.fillRect(x, y + 1.2, CELL_W + 0.8, Math.max(2.2, CELL_H - 3.4));
               } else {
-                // 晕染外围：玫红/薄荷绿混合解码字符平滑散开
                 const gChars = ["#", "+", "=", ":", ".", "*"];
                 const gCh = gChars[Math.abs(r * 17 + c * 5 + glitchSeed) % gChars.length];
                 ctx.fillStyle = glitchPhase % 2 === 0
@@ -2867,7 +2992,6 @@
         const relCellY = (cellScreenY - cy) / scale;
         const rowStepJitter = (((r * 17 + Math.floor(t * 6)) % 5) - 2) * (CELL_W * 0.42 / Math.max(1, scale));
 
-        // 求解该字符行内满足 |relCellX * normX + relCellY * normY + rowStepJitter - scanWavePos| < scanHalfWidth 的列范围
         const baseOffset = scanWavePos - relCellY * normY - rowStepJitter;
         const xA = (baseOffset - scanHalfWidth) / normX;
         const xB = (baseOffset + scanHalfWidth) / normX;
@@ -2965,6 +3089,92 @@
       targetCtx.restore();
     }
 
+    // Attio 风格极简细线同心星轨图（统一暖黑胶配色，用于内页弹窗右侧视觉区）
+    function drawAttioModalOrbit(targetCtx, w, h, art, t) {
+      if (!art) return;
+      targetCtx.fillStyle = "#070807";
+      targetCtx.fillRect(0, 0, w, h);
+
+      // 极淡暖色背景网格线
+      targetCtx.save();
+      targetCtx.strokeStyle = "rgba(234, 227, 215, 0.028)";
+      targetCtx.lineWidth = 1;
+      const step = 48;
+      for (let x = step; x < w; x += step) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(x + 0.5, 0);
+        targetCtx.lineTo(x + 0.5, h);
+        targetCtx.stroke();
+      }
+      for (let y = step; y < h; y += step) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, y + 0.5);
+        targetCtx.lineTo(w, y + 0.5);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+
+      targetCtx.save();
+      targetCtx.translate(w * 0.5, h * 0.47);
+      targetCtx.rotate(-0.24);
+
+      const baseR = Math.min(w, h) * 0.14;
+      const ringCount = 5;
+
+      // 极细暖米纸白与薄荷绿同心椭圆轨道
+      for (let i = 1; i <= ringCount; i++) {
+        const rx = baseR * (1.28 + i * 0.56);
+        const ry = rx * 0.62;
+        const isLast = i === ringCount;
+        const isAccentRing = i === 2;
+        targetCtx.beginPath();
+        if (isLast) targetCtx.setLineDash([2, 5]);
+        else targetCtx.setLineDash([]);
+        targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        targetCtx.strokeStyle = isAccentRing
+          ? "rgba(134, 187, 174, 0.28)"
+          : isLast
+            ? "rgba(234, 227, 215, 0.11)"
+            : `rgba(234, 227, 215, ${(0.20 - i * 0.028).toFixed(3)})`;
+        targetCtx.lineWidth = 1;
+        targetCtx.stroke();
+
+        // 轨道上的微光信号点
+        const dotAngle = t * (0.28 / i) + art.seed * 1.7 + i * 1.45;
+        const dx = Math.cos(dotAngle) * rx;
+        const dy = Math.sin(dotAngle) * ry;
+        targetCtx.setLineDash([]);
+        targetCtx.beginPath();
+        targetCtx.arc(dx, dy, i === 2 ? 2.2 : 1.6, 0, Math.PI * 2);
+        targetCtx.fillStyle = i === 2
+          ? "rgba(134, 187, 174, 0.95)"
+          : i === 4
+            ? "rgba(209, 170, 134, 0.92)"
+            : "rgba(234, 227, 215, 0.88)";
+        targetCtx.fill();
+
+        // 第二个对称微弱点
+        if (i % 2 === 1) {
+          const dx2 = Math.cos(dotAngle + Math.PI * 0.82) * rx;
+          const dy2 = Math.sin(dotAngle + Math.PI * 0.82) * ry;
+          targetCtx.beginPath();
+          targetCtx.arc(dx2, dy2, 1.2, 0, Math.PI * 2);
+          targetCtx.fillStyle = "rgba(234, 227, 215, 0.42)";
+          targetCtx.fill();
+        }
+      }
+
+      // 中心极细暖白圆核
+      targetCtx.setLineDash([]);
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, baseR * 0.92, 0, Math.PI * 2);
+      targetCtx.strokeStyle = "rgba(234, 227, 215, 0.42)";
+      targetCtx.lineWidth = 1;
+      targetCtx.stroke();
+
+      targetCtx.restore();
+    }
+
     function runBootSequence() {
       const l1 = document.getElementById("boot-l1");
       const l2 = document.getElementById("boot-l2");
@@ -3002,7 +3212,10 @@
     }
 
     function loop() {
-      const dt = 0.024;
+      const now = performance.now();
+      const elapsedSec = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      const dt = elapsedSec * 1.44;
       time += dt;
 
       if (glitchActive > 0) {
@@ -3012,14 +3225,11 @@
         glitchTimer -= dt;
         if (glitchTimer <= 0) {
           glitchActive = 0.22 + Math.random() * 0.16;
-          // 锚定在星环与星球主体的纵向区间内（约 -0.28 ~ +0.28）
           glitchBandCenter = (Math.random() - 0.5) * 0.52;
-          // 纵向扁平薄带，横向宽带
           glitchBandSpan = 0.024 + Math.random() * 0.014;
           glitchCenterX = (Math.random() - 0.5) * 0.45;
           glitchSpanX = 0.34 + Math.random() * 0.16;
           glitchSeed = Math.floor(Math.random() * 9999) + 1;
-          // 提高触发频率（约每 0.45 ~ 0.85 秒一次）
           glitchTimer = 0.45 + Math.random() * 0.4;
         }
       }
@@ -3046,6 +3256,13 @@
         spinAngle += 0.022 * (track.spinSpeed || 1.0);
       }
 
+      // 悬停或打开弹窗时平滑减速公转，方便点击；播放时公转更活跃，暂停时保持缓慢星轨漂移
+      const targetOrbitRate = (hoveredArt || modalArtIndex !== -1)
+        ? 0.03
+        : (isSpinning ? 1.15 : 0.45);
+      orbitRate += (targetOrbitRate - orbitRate) * 0.08;
+      orbitTime += dt * orbitRate;
+
       if (analyserNode && freqData && isSpinning && !bgmPlayer.paused && mediaSourceConnected) {
         analyserNode.getByteFrequencyData(freqData);
         let sum = 0;
@@ -3071,10 +3288,10 @@
       renderCosmicVinyl(time, spinAngle);
 
       if (hoveredArt) {
-        drawHDScene(hdCtx, hdCanvas.width, hdCanvas.height, hoveredArt, time);
+        drawAttioModalOrbit(hdCtx, hdCanvas.width, hdCanvas.height, hoveredArt, time);
       }
       if (modalArtIndex !== -1 && !ARCHIVE_NODES[modalArtIndex].image) {
-        drawHDScene(modalHdCtx, modalHdCanvas.width, modalHdCanvas.height, ARCHIVE_NODES[modalArtIndex], time);
+        drawAttioModalOrbit(modalHdCtx, modalHdCanvas.width, modalHdCanvas.height, ARCHIVE_NODES[modalArtIndex], time);
       }
 
       requestAnimationFrame(loop);
