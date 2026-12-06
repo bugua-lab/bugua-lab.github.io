@@ -3326,19 +3326,17 @@
 
     let stopWorkImageQueue = () => {};
 
-    function queueNearbyWorkImages(gallery) {
+    function queueWorkImages(gallery) {
       const images = Array.from(gallery.querySelectorAll("img[data-src]"));
       if (!images.length) return () => {};
-      const nearby = new Set();
+      let next = 0;
       let active = 0;
       let stopped = false;
 
       function loadNext() {
         if (stopped) return;
-        for (const img of images) {
-          if (active >= 2) break;
-          if (!nearby.delete(img) || !img.dataset.src) continue;
-          observer.unobserve(img);
+        while (active < 2 && next < images.length) {
+          const img = images[next++];
           active++;
           const done = () => {
             img.removeEventListener("load", done);
@@ -3358,19 +3356,10 @@
         }
       }
 
-      const observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) nearby.add(entry.target);
-          else nearby.delete(entry.target);
-        }
-        loadNext();
-      }, { root: modalBackdrop, rootMargin: "96px 0px 144px" });
-      images.forEach(img => observer.observe(img));
-
+      const start = setTimeout(loadNext, 700);
       return () => {
         stopped = true;
-        observer.disconnect();
-        nearby.clear();
+        clearTimeout(start);
       };
     }
 
@@ -3379,8 +3368,7 @@
         .replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
       const dimensions = media.width && media.height
         ? ' width="' + Number(media.width) + '" height="' + Number(media.height) + '"' : "";
-      const shouldQueue = Boolean(dimensions) && typeof IntersectionObserver !== "undefined" &&
-        matchMedia("(max-width: 768px)").matches;
+      const shouldQueue = Boolean(dimensions) && matchMedia("(max-width: 768px)").matches;
       const prefix = shouldQueue ? "data-" : "";
       const img = '<img ' + prefix + 'src="' + escapeAttribute(media.src) + '" alt="' +
         escapeAttribute(alt) + '"' + dimensions + ' loading="lazy" decoding="async">';
@@ -3716,7 +3704,7 @@
 
       modalBackdrop.classList.add("open");
       const newGallery = document.getElementById("modal-p2-gallery");
-      if (newGallery) stopWorkImageQueue = queueNearbyWorkImages(newGallery);
+      if (newGallery) stopWorkImageQueue = queueWorkImages(newGallery);
       updateDiscDock();
       playNodePing(idx);
     }
