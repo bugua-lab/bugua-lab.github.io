@@ -3,6 +3,32 @@ const PORTFOLIO_WORKS = {
   "01": [],
   "02": [
     {
+      title: "月光水手 · 中秋月光礼盒",
+      tag: "节日礼盒 / 周边视觉",
+      background: "那年中秋节前，老板在创意市集看中一位画家的画作并买下使用，交由我延展设计成送给客户与朋友的月光主题礼盒。",
+      goal: "围绕盒体结构、光盘与周边视觉展开延展，赋予盒内礼物轻盈的“月光航行”意象，让送礼成为可留存的节日体验。",
+      insights: [
+        { label: "声响留存", desc: "光盘留住当晚声响，把节日氛围转化为可反复聆听的记忆。" },
+        { label: "夜行随性", desc: "织物与周边承载夜行随性，贴合轻盈自在的节日情绪。" },
+        { label: "微光与香气", desc: "微光与香气安放节日松弛，营造安静而有温度的陪伴感。" }
+      ],
+      commercialPath: [
+        { label: "画作延展", desc: "基于市集原作插画提炼月光视觉语言，统一礼盒与周边调性。" },
+        { label: "体验闭环", desc: "从开盒视觉到声光嗅触多维延展，增强客户与友人的记忆点。" }
+      ],
+      characters: [],
+      cover: "work/part-2/yueguangshuishou/yueguangshuishou-1.png",
+      media: [
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-1.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-1-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-1-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-1-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-2.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-2-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-2-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-2-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-3.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-3-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-3-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-3-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-4.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-4-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-4-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-4-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-5.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-5-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-5-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-5-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-6.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-6-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-6-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-6-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-7.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-7-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-7-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-7-960.webp 960w" }
+      ]
+    },
+    {
       title: "名创优品 · 私域 IP 矩阵（名气办公室）",
       layout: "miniso-case",
       tag: "私域 IP 矩阵 / 角色群像与世界观",
@@ -84,32 +110,6 @@ const PORTFOLIO_WORKS = {
         { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-7.png", width: 1932, height: 1088, mobileWebp: "work/part-2/mingchuangyoupin/mingchuangyoupin-7-480.webp", webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-7-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-7-960.webp 960w" },
         { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-8.png", width: 837, height: 964, mobileWebp: "work/part-2/mingchuangyoupin/mingchuangyoupin-8-480.webp", webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-8-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-8-837.webp 837w" },
         { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-9.png", width: 959, height: 931, mobileWebp: "work/part-2/mingchuangyoupin/mingchuangyoupin-9-480.webp", webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-9-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-9-959.webp 959w" }
-      ]
-    },
-    {
-      title: "月光水手 · 中秋月光礼盒",
-      tag: "节日礼盒 / 周边视觉",
-      background: "那年中秋节前，老板在创意市集看中一位画家的画作并买下使用，交由我延展设计成送给客户与朋友的月光主题礼盒。",
-      goal: "围绕盒体结构、光盘与周边视觉展开延展，赋予盒内礼物轻盈的“月光航行”意象，让送礼成为可留存的节日体验。",
-      insights: [
-        { label: "声响留存", desc: "光盘留住当晚声响，把节日氛围转化为可反复聆听的记忆。" },
-        { label: "夜行随性", desc: "织物与周边承载夜行随性，贴合轻盈自在的节日情绪。" },
-        { label: "微光与香气", desc: "微光与香气安放节日松弛，营造安静而有温度的陪伴感。" }
-      ],
-      commercialPath: [
-        { label: "画作延展", desc: "基于市集原作插画提炼月光视觉语言，统一礼盒与周边调性。" },
-        { label: "体验闭环", desc: "从开盒视觉到声光嗅触多维延展，增强客户与友人的记忆点。" }
-      ],
-      characters: [],
-      cover: "work/part-2/yueguangshuishou/yueguangshuishou-1.png",
-      media: [
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-1.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-1-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-1-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-1-960.webp 960w" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-2.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-2-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-2-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-2-960.webp 960w" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-3.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-3-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-3-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-3-960.webp 960w" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-4.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-4-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-4-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-4-960.webp 960w" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-5.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-5-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-5-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-5-960.webp 960w" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-6.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-6-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-6-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-6-960.webp 960w" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-7.png", width: 1920, height: 1080, mobileWebp: "work/part-2/yueguangshuishou/yueguangshuishou-7-480.webp", webp: "work/part-2/yueguangshuishou/yueguangshuishou-7-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-7-960.webp 960w" }
       ]
     }
   ],

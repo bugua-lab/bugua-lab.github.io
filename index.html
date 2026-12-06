@@ -851,10 +851,21 @@
       visibility: visible;
     }
 
-    .modal-back-top {
+    .modal-toolbar {
       position: fixed;
       top: 16px;
-      left: 24px;
+      left: 28px;
+      right: 28px;
+      height: 34px;
+      z-index: 55;
+      pointer-events: none;
+    }
+    .modal-toolbar button { min-height: 34px; pointer-events: auto; }
+
+    .modal-back-top {
+      position: absolute;
+      top: 0;
+      left: 0;
       z-index: 55;
       background: rgba(10, 11, 10, 0.92);
       border: 1px solid rgba(234, 227, 215, 0.18);
@@ -876,9 +887,9 @@
     }
 
     .modal-audio-top {
-      position: fixed;
-      top: 16px;
-      right: 24px;
+      position: absolute;
+      top: 0;
+      right: 0;
       z-index: 55;
       background: rgba(10, 11, 10, 0.92);
       border: 1px solid rgba(234, 227, 215, 0.18);
@@ -1577,8 +1588,8 @@
     }
 
     .modal-nav {
-      position: fixed;
-      top: 16px;
+      position: absolute;
+      top: 0;
       left: 50%;
       z-index: 55;
       transform: translateX(-50%);
@@ -1681,8 +1692,8 @@
       .modal-toolbar {
         position: fixed;
         top: 10px;
-        left: 8px;
-        right: 8px;
+        left: 12px;
+        right: 12px;
         z-index: 55;
         display: flex;
         align-items: center;
@@ -2291,6 +2302,8 @@
     const hdCtx = hdCanvas.getContext("2d");
 
     const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalCard = document.getElementById("modal-card");
+    const modalToolbar = modalBackdrop.querySelector(".modal-toolbar");
     const modalHdCanvas = document.getElementById("modal-hd-canvas");
     const modalHdCtx = modalHdCanvas.getContext("2d");
     const modalMedia = document.getElementById("modal-media");
@@ -3034,7 +3047,18 @@
     }
 
     modalBackdrop.addEventListener("scroll", queueDiscDock, { passive: true });
-    window.addEventListener("resize", queueDiscDock);
+    function alignModalToolbar() {
+      if (!modalBackdrop.classList.contains("open")) return;
+      const card = modalCard.getBoundingClientRect();
+      modalToolbar.style.left = card.left + "px";
+      modalToolbar.style.right = (innerWidth - card.right) + "px";
+      queueDiscDock();
+    }
+
+    window.addEventListener("resize", alignModalToolbar);
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(alignModalToolbar).observe(modalCard);
+    }
 
     const fluidCanvas = partTwoPlay.querySelector(".part-two-fluid");
     const mobileFluidCanvas = partTwoPlay.querySelector(".part-two-fluid-mobile");
@@ -3450,7 +3474,6 @@
       heroNoteEl.hidden = !heroNoteEl.textContent;
       const discArt = item.discArt;
       const hero = document.getElementById("attio-hero");
-      const modalCard = document.getElementById("modal-card");
       modalCard.classList.toggle("has-disc-cover", Boolean(discArt));
       if (discArt) modalCard.style.setProperty("--chapter-accent", item.palette[1]);
       partTwoOrbit.hidden = !discArt;
@@ -3675,6 +3698,7 @@
       }
 
       modalBackdrop.classList.add("open");
+      alignModalToolbar();
       const newGallery = document.getElementById("modal-p2-gallery");
       if (newGallery) stopWorkImageQueue = queueWorkImages(newGallery);
       updateDiscDock();
