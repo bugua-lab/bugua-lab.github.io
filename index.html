@@ -1330,6 +1330,7 @@
 
     .miniso-case picture,
     .modal-p2-item picture { display: block; min-width: 0; }
+    #modal-p2-gallery img[data-src] { visibility: hidden; }
 
     .modal-p2-item img,
     .modal-p2-item video {
@@ -3323,19 +3324,72 @@
       waterDepth.setAttribute("scale", (waterEnergy * 58).toFixed(2));
     }
 
+    let stopWorkImageQueue = () => {};
+
+    function queueNearbyWorkImages(gallery) {
+      const images = Array.from(gallery.querySelectorAll("img[data-src]"));
+      if (!images.length) return () => {};
+      const nearby = new Set();
+      let active = 0;
+      let stopped = false;
+
+      function loadNext() {
+        if (stopped) return;
+        for (const img of images) {
+          if (active >= 2) break;
+          if (!nearby.delete(img) || !img.dataset.src) continue;
+          observer.unobserve(img);
+          active++;
+          const done = () => {
+            img.removeEventListener("load", done);
+            img.removeEventListener("error", done);
+            active--;
+            loadNext();
+          };
+          img.addEventListener("load", done);
+          img.addEventListener("error", done);
+          img.loading = "eager";
+          for (const source of img.parentElement.querySelectorAll("source[data-srcset]")) {
+            source.srcset = source.dataset.srcset;
+            delete source.dataset.srcset;
+          }
+          img.src = img.dataset.src;
+          delete img.dataset.src;
+        }
+      }
+
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) nearby.add(entry.target);
+          else nearby.delete(entry.target);
+        }
+        loadNext();
+      }, { root: modalBackdrop, rootMargin: "96px 0px 144px" });
+      images.forEach(img => observer.observe(img));
+
+      return () => {
+        stopped = true;
+        observer.disconnect();
+        nearby.clear();
+      };
+    }
+
     function renderWorkImage(media, alt, sizes) {
       const escapeAttribute = (value) => String(value)
         .replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
       const dimensions = media.width && media.height
         ? ' width="' + Number(media.width) + '" height="' + Number(media.height) + '"' : "";
-      const img = '<img src="' + escapeAttribute(media.src) + '" alt="' + escapeAttribute(alt) +
-        '"' + dimensions + ' loading="lazy" decoding="async">';
+      const shouldQueue = Boolean(dimensions) && typeof IntersectionObserver !== "undefined" &&
+        matchMedia("(max-width: 768px)").matches;
+      const prefix = shouldQueue ? "data-" : "";
+      const img = '<img ' + prefix + 'src="' + escapeAttribute(media.src) + '" alt="' +
+        escapeAttribute(alt) + '"' + dimensions + ' loading="lazy" decoding="async">';
       if (!media.webp) return img;
       const mobile = media.mobileWebp
-        ? '<source media="(max-width: 768px)" type="image/webp" srcset="' +
+        ? '<source media="(max-width: 768px)" type="image/webp" ' + prefix + 'srcset="' +
           escapeAttribute(media.mobileWebp) + '">' : "";
-      return '<picture>' + mobile + '<source type="image/webp" srcset="' + escapeAttribute(media.webp) +
-        '" sizes="' + escapeAttribute(sizes) + '">' + img + '</picture>';
+      return '<picture>' + mobile + '<source type="image/webp" ' + prefix + 'srcset="' +
+        escapeAttribute(media.webp) + '" sizes="' + escapeAttribute(sizes) + '">' + img + '</picture>';
     }
 
     function buildMinisoCase(group) {
@@ -3467,6 +3521,7 @@
         `).join("");
       }
 
+      stopWorkImageQueue();
       const oldGallery = document.getElementById("modal-p2-gallery");
       if (oldGallery) oldGallery.remove();
 
@@ -3660,11 +3715,14 @@
       }
 
       modalBackdrop.classList.add("open");
+      const newGallery = document.getElementById("modal-p2-gallery");
+      if (newGallery) stopWorkImageQueue = queueNearbyWorkImages(newGallery);
       updateDiscDock();
       playNodePing(idx);
     }
 
     function closeModal() {
+      stopWorkImageQueue();
       modalBackdrop.classList.remove("open");
       modalArtIndex = -1;
       partTwoOrbit.hidden = true;
