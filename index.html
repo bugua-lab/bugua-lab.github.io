@@ -1100,7 +1100,7 @@
     .miniso-case-tag { color: var(--mint); font: 12px/1.5 var(--mono); letter-spacing: .08em; }
     .miniso-case-summary { color: var(--muted); font-size: clamp(14px, 1.45vw, 18px); line-height: 1.8; }
     .miniso-case img { display: block; width: 100%; }
-    .miniso-case > img,
+    .miniso-case > picture > img,
     .miniso-case-extensions img { border: 1px solid var(--case-line); border-radius: 6px; }
     .miniso-case-section {
       padding-block: clamp(32px, 6vw, 68px);
@@ -1160,7 +1160,7 @@
     .miniso-case-character-copy blockquote { margin: 0 0 14px; color: var(--gold); }
     .miniso-case-character-copy ul { padding-left: 1.1em; }
     .miniso-case-extensions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .miniso-case-extensions img:first-child { grid-column: 1 / -1; }
+    .miniso-case-extensions > :first-child { grid-column: 1 / -1; }
     @media (max-width: 700px) {
       .miniso-case-header, .miniso-case-strategy-row, .miniso-case-three,
       .miniso-case-cast, .miniso-case-character:first-child, .miniso-case-extensions {
@@ -1327,6 +1327,9 @@
     .modal-p2-item.is-cover {
       grid-column: 1 / -1;
     }
+
+    .miniso-case picture,
+    .modal-p2-item picture { display: block; min-width: 0; }
 
     .modal-p2-item img,
     .modal-p2-item video {
@@ -2108,12 +2111,13 @@
     </div>
   </div>
 
-  <audio id="bgm-player" loop preload="auto" playsinline webkit-playsinline></audio>
+  <audio id="bgm-player" loop preload="none" playsinline webkit-playsinline></audio>
 
   <script src="works-data.js"></script>
   <script src="part-two-fluid.js"></script>
   <script>
     const AUDIO_MIRRORS = [
+      "https://bugua-lab.github.io/",
       "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/",
       "https://fastly.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/",
       "https://gcore.jsdelivr.net/gh/bugua-lab/bugua-lab.github.io@main/",
@@ -2682,6 +2686,7 @@
     function selectTrack(idx, autoPlay = true) {
       const node = ARCHIVE_NODES[idx];
       if (!node || node.type !== "track") return;
+      if (currentTrackIdx !== idx) currentMirrorIdx = 0;
       currentTrackIdx = idx;
 
       deckTrackNum.textContent = `第 ${node.id} 轨`;
@@ -3151,6 +3156,7 @@
 
     let discAudioUrl = "";
     let discAudioBuffer = null;
+    let discAudioTimer = 0;
     const waterFlow = document.getElementById("part-two-water-flow");
     const waterDepth = document.getElementById("part-two-water-depth");
     let waterEnergy = 0;
@@ -3161,25 +3167,28 @@
       const playing = !bgmPlayer.paused && !bgmPlayer.ended;
       partTwoPlay.setAttribute("aria-label", playing ? "暂停音乐" : "播放音乐");
       partTwoPlay.classList.toggle("is-playing", playing);
+      clearTimeout(discAudioTimer);
       const url = bgmPlayer.currentSrc;
-      if (partTwoOrbit.hidden || (reducedMotion.matches && !partTwoPlay.classList.contains("motion-enabled")) || !playing || !url || url === discAudioUrl) return;
+      if (partTwoOrbit.hidden || (reducedMotion.matches && !partTwoPlay.classList.contains("motion-enabled")) ||
+        !playing || !externalAudioReady || !url || url === discAudioUrl) return;
 
-      // Decode separately so a mirror with restricted CORS cannot mute playback.
-      discAudioUrl = url;
-      discAudioBuffer = null;
-      const track = ARCHIVE_NODES[modalArtIndex];
-      const mirrors = track?.audioFile ? AUDIO_MIRRORS.map(mirror => mirror + track.audioFile) : [];
-      decodePartTwoAudio([url, ...mirrors.filter(mirror => mirror !== url)])
-        .then(buffer => {
-          if (discAudioUrl === url) discAudioBuffer = buffer;
-        })
-        .catch(() => {});
+      // Give the media stream a head start before fetching audio for visual analysis.
+      const chapter = modalArtIndex;
+      discAudioTimer = setTimeout(async () => {
+        if (partTwoOrbit.hidden || bgmPlayer.paused || bgmPlayer.currentSrc !== url || modalArtIndex !== chapter) return;
+        discAudioUrl = url;
+        discAudioBuffer = null;
+        const track = ARCHIVE_NODES[chapter];
+        const mirrors = track?.audioFile ? AUDIO_MIRRORS.map(mirror => mirror + track.audioFile) : [];
+        const buffer = await decodePartTwoAudio([url, ...mirrors.filter(mirror => mirror !== url)]);
+        if (discAudioUrl === url) discAudioBuffer = buffer;
+      }, 2200);
     }
 
     async function decodePartTwoAudio(sources) {
       for (const source of sources) {
         try {
-          const response = await fetch(source, { signal: AbortSignal.timeout(9000) });
+          const response = await fetch(source, { priority: "low", signal: AbortSignal.timeout(9000) });
           if (!response.ok) continue;
           const bytes = await response.arrayBuffer();
           initAudio();
@@ -3335,10 +3344,25 @@
       waterDepth.setAttribute("scale", (waterEnergy * 58).toFixed(2));
     }
 
+    function renderWorkImage(media, alt, sizes, priority = false) {
+      const escapeAttribute = (value) => String(value)
+        .replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+      const dimensions = media.width && media.height
+        ? ' width="' + Number(media.width) + '" height="' + Number(media.height) + '"' : "";
+      const loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      const img = '<img src="' + escapeAttribute(media.src) + '" alt="' + escapeAttribute(alt) +
+        '"' + dimensions + ' ' + loading + ' decoding="async">';
+      if (!media.webp) return img;
+      return '<picture><source type="image/webp" srcset="' + escapeAttribute(media.webp) +
+        '" sizes="' + escapeAttribute(sizes) + '">' + img + '</picture>';
+    }
+
     function buildMinisoCase(group) {
       const section = document.createElement("section");
       section.className = "miniso-case";
       const characterImages = new Set(group.characters.map(character => character.image));
+      const mediaBySource = new Map(group.media.map(media => [media.src, media]));
+      const cover = mediaBySource.get(group.cover) || { src: group.cover };
       const extensions = group.media.filter(media => media.src !== group.cover && !characterImages.has(media.src));
       const fact = (label, desc) => `
         <div class="miniso-case-fact"><h4>${label}</h4><p>${desc}</p></div>
@@ -3351,7 +3375,7 @@
           </div>
           <p class="miniso-case-summary">${group.goal}</p>
         </header>
-        <img src="${group.cover}" alt="Zao 造起来活动主视觉" decoding="async">
+        ${renderWorkImage(cover, "造起来活动主视觉", "(max-width: 740px) 90vw, 960px", true)}
         <section class="miniso-case-section miniso-case-strategy">
           <div class="miniso-case-strategy-row">
             <h3>项目背景与目标</h3>
@@ -3378,7 +3402,7 @@
           <div class="miniso-case-grid miniso-case-cast">
             ${group.characters.map(character => `
               <article class="miniso-case-character">
-                <img src="${character.image}" alt="${character.name}" decoding="async">
+                ${renderWorkImage(mediaBySource.get(character.image) || { src: character.image }, character.name, "(max-width: 700px) 90vw, 480px")}
                 <div class="miniso-case-character-copy">
                   <h4>${character.name.replace(" -- ", " · ")}</h4>
                   <blockquote>${character.quote}</blockquote>
@@ -3391,7 +3415,7 @@
         <section class="miniso-case-section">
           <h3>产品视觉延展</h3>
           <div class="miniso-case-grid miniso-case-extensions">
-            ${extensions.map((media, index) => `<img src="${media.src}" alt="名创优品产品视觉延展 ${index + 1}" decoding="async">`).join("")}
+            ${extensions.map((media, index) => renderWorkImage(media, "名创优品产品视觉延展 " + (index + 1), index === 0 ? "(max-width: 740px) 90vw, 960px" : "(max-width: 700px) 90vw, 480px")).join("")}
           </div>
         </section>
       `;
@@ -3592,14 +3616,8 @@
               video.playsInline = true;
               figure.appendChild(video);
             } else {
-              const img = document.createElement("img");
-              img.decoding = "async";
-              img.src = mediaItem.src;
-              img.alt = `${group.title} - ${mIdx + 1}`;
-              img.addEventListener("error", () => {
-                img.alt = `图片路径未加载：${mediaItem.src}`;
-              });
-              figure.appendChild(img);
+              const sizes = isCover ? "(max-width: 768px) 90vw, 960px" : "(max-width: 768px) 90vw, 480px";
+              figure.innerHTML = renderWorkImage(mediaItem, group.title + " - " + (mIdx + 1), sizes);
             }
 
             gridEl.appendChild(figure);

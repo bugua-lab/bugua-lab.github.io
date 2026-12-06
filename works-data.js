@@ -75,15 +75,15 @@ const PORTFOLIO_WORKS = {
       ],
       cover: "work/part-2/mingchuangyoupin/mingchuangyoupin-7.png",
       media: [
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-1.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-2.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-3.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-4.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-5.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-6.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-7.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-8.png" },
-        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-9.png" }
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-1.png", width: 742, height: 958, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-1-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-1-742.webp 742w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-2.png", width: 700, height: 1008, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-2-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-2-700.webp 700w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-3.png", width: 1054, height: 933, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-3-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-3-960.webp 960w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-4.png", width: 1920, height: 1080, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-4-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-4-960.webp 960w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-5.png", width: 1920, height: 1080, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-5-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-5-960.webp 960w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-6.png", width: 1920, height: 1080, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-6-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-6-960.webp 960w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-7.png", width: 1932, height: 1088, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-7-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-7-960.webp 960w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-8.png", width: 837, height: 964, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-8-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-8-837.webp 837w" },
+        { type: "image", src: "work/part-2/mingchuangyoupin/mingchuangyoupin-9.png", width: 959, height: 931, webp: "work/part-2/mingchuangyoupin/mingchuangyoupin-9-640.webp 640w, work/part-2/mingchuangyoupin/mingchuangyoupin-9-959.webp 959w" }
       ]
     },
     {
@@ -103,13 +103,13 @@ const PORTFOLIO_WORKS = {
       characters: [],
       cover: "work/part-2/yueguangshuishou/yueguangshuishou-1.png",
       media: [
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-1.png" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-2.png" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-3.png" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-4.png" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-5.png" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-6.png" },
-        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-7.png" }
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-1.png", width: 1920, height: 1080, webp: "work/part-2/yueguangshuishou/yueguangshuishou-1-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-1-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-2.png", width: 1920, height: 1080, webp: "work/part-2/yueguangshuishou/yueguangshuishou-2-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-2-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-3.png", width: 1920, height: 1080, webp: "work/part-2/yueguangshuishou/yueguangshuishou-3-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-3-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-4.png", width: 1920, height: 1080, webp: "work/part-2/yueguangshuishou/yueguangshuishou-4-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-4-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-5.png", width: 1920, height: 1080, webp: "work/part-2/yueguangshuishou/yueguangshuishou-5-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-5-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-6.png", width: 1920, height: 1080, webp: "work/part-2/yueguangshuishou/yueguangshuishou-6-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-6-960.webp 960w" },
+        { type: "image", src: "work/part-2/yueguangshuishou/yueguangshuishou-7.png", width: 1920, height: 1080, webp: "work/part-2/yueguangshuishou/yueguangshuishou-7-640.webp 640w, work/part-2/yueguangshuishou/yueguangshuishou-7-960.webp 960w" }
       ]
     }
   ],
