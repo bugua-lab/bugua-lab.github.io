@@ -878,7 +878,7 @@
     .modal-audio-top {
       position: fixed;
       top: 16px;
-      right: 64px;
+      right: 24px;
       z-index: 55;
       background: rgba(10, 11, 10, 0.92);
       border: 1px solid rgba(234, 227, 215, 0.18);
@@ -1358,32 +1358,6 @@
       border-top: 1px solid rgba(234, 227, 215, 0.08);
     }
 
-    .modal-close {
-      position: fixed;
-      top: 16px;
-      right: 24px;
-      background: rgba(10, 11, 10, 0.9);
-      border: 1px solid rgba(234, 227, 215, 0.18);
-      border-radius: 6px;
-      color: var(--muted);
-      width: 30px;
-      height: 30px;
-      font-family: var(--mono);
-      font-size: 15px;
-      cursor: pointer;
-      z-index: 55;
-      transition: all 0.18s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      backdrop-filter: blur(8px);
-    }
-    .modal-close:hover {
-      background: rgba(134, 187, 174, 0.12);
-      border-color: rgba(134, 187, 174, 0.42);
-      color: var(--paper);
-    }
-
     .modal-kicker {
       display: inline-flex;
       align-items: center;
@@ -1733,7 +1707,6 @@
       .modal-toolbar .modal-audio-top { margin-left: auto; }
       .modal-toolbar .modal-nav { margin-right: auto; }
       .modal-backdrop.has-docked-disc .modal-nav { margin-right: 42px; }
-      .modal-toolbar .modal-close { width: 25px; min-height: 34px; }
       .modal-card {
         min-height: auto;
         border-radius: 6px;
@@ -2060,7 +2033,6 @@
       <button id="next-art"><span class="modal-nav-long">下一章节 →</span><span class="modal-nav-short">下一章 →</span></button>
     </nav>
       <button type="button" class="modal-audio-top" id="modal-audio-btn">声音：开启</button>
-      <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
     </div>
     <div class="chapter-disc-dock" id="chapter-disc-dock" hidden></div>
     <div class="modal-card" id="modal-card">
@@ -3889,7 +3861,6 @@
       }
     }
 
-    document.getElementById("modal-close").addEventListener("click", closeModal);
     document.getElementById("modal-back-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       closeModal();
