@@ -524,6 +524,16 @@
       display: block;
     }
 
+    .preview-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .preview-window.has-cover #preview-hd-canvas { visibility: hidden; }
+
     .preview-bgm-badge {
       position: absolute;
       bottom: 8px;
@@ -572,6 +582,113 @@
       border-radius: 4px;
       padding: 2px 6px;
       flex-shrink: 0;
+    }
+
+    .preview-card.is-disc-preview {
+      width: 208px;
+      overflow: visible;
+      background: transparent;
+      border: 0;
+      backdrop-filter: none;
+      box-shadow: none;
+      text-align: center;
+    }
+    .is-disc-preview .preview-window {
+      width: 132px;
+      height: 132px;
+      margin-inline: auto;
+      overflow: visible;
+      border: 0;
+      border-radius: 50%;
+      background: #101310;
+      box-shadow: 0 0 0 1px rgba(234, 227, 215, .21), 0 0 0 5px #10131088,
+        0 0 0 6px rgba(134, 187, 174, .24), 0 10px 26px #0009;
+    }
+    .preview-fluid,
+    .preview-play { display: none; }
+    .is-disc-preview.visible { pointer-events: auto; }
+    .is-disc-preview .preview-fluid {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      clip-path: circle(50%);
+      opacity: 0;
+    }
+    .is-disc-preview .preview-play {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+    .preview-play,
+    .part-two-play span {
+      background: rgba(178, 226, 207, .47);
+      color: var(--mint);
+      box-shadow: inset 0 0 0 1px rgba(204, 241, 225, .56), 0 3px 14px rgba(0, 0, 0, .2);
+      -webkit-backdrop-filter: blur(9px) saturate(1.2);
+      backdrop-filter: blur(9px) saturate(1.2);
+    }
+    .preview-play::before {
+      content: "";
+      width: 34%;
+      aspect-ratio: 1;
+      background: currentColor;
+      clip-path: polygon(18% 3%, 94% 50%, 18% 97%);
+    }
+    .preview-play.is-playing::before {
+      background: linear-gradient(90deg, currentColor 36%, transparent 36% 64%, currentColor 64%);
+      clip-path: inset(8% 0);
+    }
+    .is-disc-preview .preview-cover {
+      border-radius: 50%;
+      clip-path: circle(50%);
+    }
+    .is-disc-preview .preview-footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 4px;
+      margin-top: 12px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: rgba(8, 10, 9, .84);
+    }
+    .is-disc-preview .preview-footer > * { grid-column: 1; }
+    .is-disc-preview .preview-tag {
+      grid-row: 1;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: 9px/1.5 var(--mono);
+      letter-spacing: .09em;
+    }
+    .is-disc-preview .preview-title {
+      grid-row: 2;
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .is-disc-preview .preview-bgm-badge {
+      grid-row: 3;
+      position: static;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      backdrop-filter: none;
     }
 
     .deck-bar {
@@ -1494,6 +1611,8 @@
       gap: 10px;
     }
 
+    .modal-nav-short { display: none; }
+
     .modal-nav button {
       padding: 7px 13px;
       border-radius: 6px;
@@ -1580,26 +1699,37 @@
         font-size: 10.5px;
         text-align: center;
       }
-      .modal-backdrop {
-        padding: 104px 12px 40px;
+      .modal-backdrop { padding: 60px 12px 40px; }
+      .modal-toolbar {
+        position: fixed;
+        top: 10px;
+        left: 8px;
+        right: 8px;
+        z-index: 55;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        pointer-events: none;
       }
-      .modal-nav { top: 54px; }
-      .modal-back-top {
-        top: 12px;
-        left: 12px;
-        padding: 6px 11px;
+      .modal-toolbar > button,
+      .modal-toolbar .modal-nav {
+        position: static;
+        transform: none;
+      }
+      .modal-toolbar button {
+        min-height: 34px;
+        padding-inline: 5px;
         font-size: 11px;
+        white-space: nowrap;
+        pointer-events: auto;
       }
-      .modal-audio-top {
-        top: 12px;
-        right: 50px;
-        padding: 6px 10px;
-        font-size: 11px;
-      }
-      .modal-close {
-        top: 12px;
-        right: 12px;
-      }
+      .modal-toolbar .modal-nav { gap: 4px; }
+      .modal-nav-long { display: none; }
+      .modal-nav-short { display: inline; }
+      .modal-toolbar .modal-audio-top { margin-left: auto; }
+      .modal-toolbar .modal-nav { margin-right: auto; }
+      .modal-backdrop.has-docked-disc .modal-nav { margin-right: 42px; }
+      .modal-toolbar .modal-close { width: 25px; min-height: 34px; }
       .modal-card {
         min-height: auto;
         border-radius: 6px;
@@ -1645,34 +1775,16 @@
       }
     }
 
-    /* Tracks 01 and 02 use a two-column cover above the work gallery. */
     .has-disc-cover .attio-hero {
       display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: clamp(24px, 5vw, 76px);
-      padding: clamp(30px, 5vw, 76px);
-      text-align: left;
-      background: radial-gradient(ellipse at 73% 116%, #344e46, transparent 58%), #0b0e0c;
-    }
-
-    .has-disc-cover[data-chapter="02"] .attio-hero {
-      isolation: isolate;
-      background: #0a0d0c;
       grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
       gap: clamp(14px, 3vw, 42px);
+      padding: clamp(30px, 5vw, 76px);
+      text-align: left;
+      isolation: isolate;
+      background: #0a0d0c;
     }
-    .has-disc-cover[data-chapter="02"] #chapter-hero-copy { max-width: 500px; }
-    .has-disc-cover[data-chapter="02"] .attio-meta-strip {
-      margin-top: clamp(22px, 3vw, 38px);
-      gap: 12px;
-    }
-    .has-disc-cover[data-chapter="02"] .part-two-orbit {
-      width: min(93%, 510px);
-      margin-left: 0;
-    }
-    .has-disc-cover[data-chapter="02"] .attio-hero-sub {
-      color: #c1b6a4;
-    }
+    .has-disc-cover #chapter-hero-copy { max-width: 500px; }
     .chapter-aurora {
       display: none;
       position: absolute;
@@ -1682,8 +1794,8 @@
       z-index: -1;
       pointer-events: none;
     }
-    .has-disc-cover[data-chapter="02"] .chapter-aurora { display: block; }
-    .has-disc-cover[data-chapter="02"] .attio-hero::after {
+    .has-disc-cover .chapter-aurora { display: block; }
+    .has-disc-cover .attio-hero::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -1691,58 +1803,46 @@
       pointer-events: none;
       background: linear-gradient(90deg, #0a0d0ceb, #0a0d0c9c 31%, #0a0d0c34 56%, transparent 78%);
     }
-    @media (max-width: 740px) {
-      .has-disc-cover[data-chapter="02"] .attio-hero {
-        grid-template-columns: 1fr;
-        gap: 28px;
-      }
-      .has-disc-cover[data-chapter="02"] .part-two-orbit {
-        width: min(92%, 420px);
-        margin-inline: auto;
-      }
-      .has-disc-cover[data-chapter="02"] .attio-hero::after {
-        background: linear-gradient(180deg, #0a0d0ce8, #0a0d0caa 49%, transparent 82%);
-      }
-    }
-    .has-disc-cover[data-chapter="01"] .attio-hero {
-      background: radial-gradient(ellipse at 73% 116%, #574533, transparent 58%), #0e0d0b;
-    }
-    .has-disc-cover[data-chapter="01"] .attio-hero-kicker { color: #d4ad83; }
     .has-disc-cover .attio-hero-title {
       font-size: clamp(30px, 3.9vw, 58px);
       font-weight: 500;
       letter-spacing: -.015em;
       line-height: 1.22;
     }
-    .has-disc-cover .attio-hero-kicker { color: #a0c5ba; }
-    .has-disc-cover .attio-hero-sub { color: #b29d86; }
+    .has-disc-cover .attio-hero-kicker { color: var(--chapter-accent, #a0c5ba); }
+    .has-disc-cover .attio-hero-sub { color: #c1b6a4; }
     .attio-hero-note {
       max-width: 510px;
       margin-top: 16px;
       color: var(--paper);
       font: 14px/1.8 var(--sans);
     }
-    .has-disc-cover[data-chapter="01"] .attio-meta-cell:nth-child(3) .attio-meta-icon {
-      display: block;
-      color: #a0c5ba;
-    }
     .has-disc-cover .attio-meta-strip {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
-      margin-top: clamp(24px, 5vw, 64px);
+      margin-top: clamp(22px, 3vw, 38px);
+      gap: 12px;
       padding: 0;
       background: transparent;
       border: 0;
     }
     .has-disc-cover .attio-meta-cell { padding: 0; border: 0; }
-    .has-disc-cover .attio-meta-cell:nth-child(-n+2) .attio-meta-icon { color: #a0c5ba; }
-    .has-disc-cover .attio-meta-cell:nth-child(n+3) .attio-meta-icon { display: none; }
+    .has-disc-cover .attio-meta-icon { color: var(--chapter-accent, #a0c5ba); }
+    .has-disc-cover .attio-meta-icon:empty,
     .has-disc-cover #modal-hd-canvas,
-    .has-disc-cover .modal-visual,
-    .has-disc-cover[data-has-works="true"] #modal-dynamic-body { display: none; }
-    .has-disc-cover .modal-body-columns { display: block; }
+    .has-disc-cover .modal-body-columns { display: none; }
     .has-disc-cover .modal-p2-gallery { padding: clamp(24px, 5vw, 72px); }
+    @media (min-width: 741px) {
+      .has-disc-cover .part-two-orbit {
+        width: min(93%, 510px);
+        margin-left: 0;
+      }
+    }
+    @media (max-width: 740px) {
+      .has-disc-cover .attio-hero::after {
+        background: linear-gradient(180deg, #0a0d0cd9, #0a0d0c99 49%, transparent 82%);
+      }
+    }
 
     .part-two-orbit {
       position: relative;
@@ -1768,51 +1868,15 @@
       width: var(--dock-icon-size, 20px);
       opacity: var(--dock-icon-opacity, 1);
     }
-    .part-two-orbit .part-two-ring {
-      opacity: calc((.73 + var(--pulse, 0) * .27) * (1 - var(--dock-progress, 0)));
-    }
-    .part-two-ring {
-      position: absolute;
-      inset: var(--inset);
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      pointer-events: none;
-      opacity: calc(.73 + var(--pulse, 0) * .27);
-      transform: rotate(calc(var(--turn, 0deg) * var(--speed)));
-    }
-    .part-two-ring::before,
-    .part-two-ring::after {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border: 1px solid transparent;
-      border-radius: inherit;
-      border-top-color: var(--arc);
-      transform: rotate(var(--angle));
-    }
-    .part-two-ring::after {
-      border-top-color: transparent;
-      border-bottom-color: var(--arc);
-      opacity: .37;
-    }
-    .part-two-star {
+    .chapter-orbit-lines {
       position: absolute;
       inset: 0;
-      transform: rotate(var(--angle));
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: calc(1 - var(--dock-progress, 0));
     }
-    .part-two-star::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      right: 0;
-      width: var(--size, 4px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--star, #a7d4c5);
-      box-shadow: 0 0 10px var(--star, #a7d4c5);
-      opacity: calc(var(--light, .65) + var(--pulse, 0) * .3);
-      transform: translate(50%, -50%) scale(calc(1 + var(--pulse, 0) * .5));
-    }
+
     .part-two-play {
       position: relative;
       display: grid;
@@ -1832,6 +1896,8 @@
       inset: 0;
       overflow: hidden;
       border-radius: 50%;
+      -webkit-clip-path: circle(50% at 50% 50%);
+      clip-path: circle(50% at 50% 50%);
       background: #183a33 var(--chapter-disc-art, url("work/hero/1.jpg")) center / cover no-repeat;
       box-shadow: 0 0 calc(18px + var(--pulse, 0) * 32px) #76bda32b;
     }
@@ -1874,8 +1940,6 @@
       width: clamp(46px, 5.2vw, 78px);
       aspect-ratio: 1;
       border-radius: 50%;
-      background: #fcfaf5;
-      color: #101511;
     }
     .part-two-play span::before {
       content: "";
@@ -1890,8 +1954,14 @@
     }
 
     @media (max-width: 740px) {
-      .has-disc-cover .attio-hero { grid-template-columns: 1fr; }
-      .part-two-orbit { width: min(100%, 440px); }
+      .has-disc-cover .attio-hero { grid-template-columns: 1fr; gap: 28px; }
+      .has-disc-cover .part-two-orbit {
+        grid-row: 1;
+        width: min(88%, 370px);
+        margin-inline: auto;
+      }
+      .has-disc-cover #chapter-hero-copy { grid-row: 2; }
+      .part-two-disc img { filter: none; }
     }
   </style>
 </head>
@@ -1936,6 +2006,17 @@
   <div class="preview-card" id="preview-card">
     <div class="preview-window">
       <canvas id="preview-hd-canvas" width="440" height="250"></canvas>
+      <img class="preview-cover" id="preview-cover" alt="" decoding="async" hidden>
+      <canvas class="preview-fluid" id="preview-fluid" width="256" height="256" aria-hidden="true"></canvas>
+      <button type="button" class="preview-play" id="preview-play" aria-label="播放音乐"></button>
+      <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+        <filter id="preview-water">
+          <feTurbulence type="fractalNoise" baseFrequency=".013 .029" numOctaves="2" result="noise"></feTurbulence>
+          <feOffset id="preview-water-flow" in="noise" result="flow"></feOffset>
+          <feTile in="flow" result="water"></feTile>
+          <feDisplacementMap in="SourceGraphic" in2="water" scale="12" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+      </svg>
       <div class="preview-bgm-badge" id="preview-bgm">♪ 配乐：加载中...</div>
     </div>
     <div class="preview-footer">
@@ -1961,13 +2042,15 @@
   </div>
 
   <div class="modal-backdrop" id="modal-backdrop">
-    <button type="button" class="modal-back-top" id="modal-back-btn">← 返回</button>
-    <button type="button" class="modal-audio-top" id="modal-audio-btn">声音：开启</button>
-    <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
-    <nav class="modal-nav" aria-label="章节导航">
-      <button id="prev-art">← 上一章节</button>
-      <button id="next-art">下一章节 →</button>
+    <div class="modal-toolbar">
+      <button type="button" class="modal-back-top" id="modal-back-btn">← 返回</button>
+      <nav class="modal-nav" aria-label="章节导航">
+      <button id="prev-art"><span class="modal-nav-long">← 上一章节</span><span class="modal-nav-short">← 上一章</span></button>
+      <button id="next-art"><span class="modal-nav-long">下一章节 →</span><span class="modal-nav-short">下一章 →</span></button>
     </nav>
+      <button type="button" class="modal-audio-top" id="modal-audio-btn">声音：开启</button>
+      <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
+    </div>
     <div class="chapter-disc-dock" id="chapter-disc-dock" hidden></div>
     <div class="modal-card" id="modal-card">
       <header class="attio-hero" id="attio-hero">
@@ -1980,22 +2063,7 @@
         <p class="attio-hero-note" id="attio-hero-note" hidden></p>
         </div>
         <div class="part-two-orbit" id="part-two-orbit" hidden>
-          <div class="part-two-ring" style="--inset: 0%; --speed: .32; --angle: 32deg; --line: #b4997333; --arc: #bda38070" aria-hidden="true">
-            <i class="part-two-star" style="--angle: -12deg; --size: 6px; --star: #d3ad81"></i>
-            <i class="part-two-star" style="--angle: 151deg; --size: 3px; --star: #d3ad81"></i>
-          </div>
-          <div class="part-two-ring" style="--inset: 5%; --speed: -.43; --angle: 108deg; --line: #7da99b25; --arc: #98beaf77" aria-hidden="true">
-            <i class="part-two-star" style="--angle: 35deg; --size: 7px"></i>
-            <i class="part-two-star" style="--angle: 43deg; --size: 2px; --light: .42"></i>
-            <i class="part-two-star" style="--angle: -108deg; --size: 3px"></i>
-          </div>
-          <div class="part-two-ring" style="--inset: 11%; --speed: .62; --angle: 216deg; --line: #b499732e; --arc: #c5a37a65" aria-hidden="true">
-            <i class="part-two-star" style="--angle: 108deg; --size: 3px; --star: #d3ad81"></i>
-          </div>
-          <div class="part-two-ring" style="--inset: 16%; --speed: -.82; --angle: -35deg; --line: #7da99b40; --arc: #98beaf80" aria-hidden="true">
-            <i class="part-two-star" style="--angle: 202deg; --size: 5px"></i>
-            <i class="part-two-star" style="--angle: 212deg; --size: 2px; --light: .38"></i>
-          </div>
+          <canvas class="chapter-orbit-lines" id="chapter-orbit-lines" width="720" height="720" aria-hidden="true"></canvas>
           <svg width="0" height="0" aria-hidden="true" style="position: absolute">
             <filter id="part-two-water" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
               <feTurbulence type="fractalNoise" baseFrequency=".004 .009" numOctaves="1" seed="11" stitchTiles="stitch" result="noise"></feTurbulence>
@@ -2049,6 +2117,8 @@
       {
         id: "01",
         type: "track",
+        discArt: "work/hero/2.jpg",
+        auroraColors: [67, 41, 32, 91, 44, 18],
         shortLabel: "0.239 0.524",
         title: "《黄金时代的舞池》",
         subtitle: "A面 · 第 01 轨 // 商业与地产视觉基石（2015.06 – 2021.06）",
@@ -2082,6 +2152,8 @@
       {
         id: "02",
         type: "track",
+        discArt: "work/hero/1.jpg",
+        auroraColors: [43, 77, 66, 60, 84, 76],
         shortLabel: "0.332 0.606",
         title: "《喧嚣之外的暗涌》",
         subtitle: "A面 · 第 02 轨 // 行业退潮与闭关技能重构（2021.06 – 2023.05）",
@@ -2114,6 +2186,8 @@
       {
         id: "03",
         type: "track",
+        discArt: "work/hero/3.jpg",
+        auroraColors: [72, 36, 47, 99, 59, 68],
         shortLabel: "0.484 0.670",
         title: "《无声的转场》",
         subtitle: "B面 · 第 03 轨 // 三维盲测破格入局与全链路淬炼（2023.05 – 2025.06）",
@@ -2146,6 +2220,8 @@
       {
         id: "04",
         type: "track",
+        discArt: "work/hero/4.png",
+        auroraColors: [38, 34, 84, 65, 56, 112],
         shortLabel: "0.666 0.695",
         title: "《跨越山海的弦乐》",
         subtitle: "B面 · 第 04 轨 // 跨界互联网大厂全链路视觉（2026.01.14 – 至今）",
@@ -2217,9 +2293,11 @@
     const zoomLabel = document.getElementById("zoom-label");
     const nodesLayer = document.getElementById("nodes-layer");
     const previewCard = document.getElementById("preview-card");
+    const previewCover = document.getElementById("preview-cover");
     const previewTitle = document.getElementById("preview-title");
     const previewTag = document.getElementById("preview-tag");
     const previewBgm = document.getElementById("preview-bgm");
+    const previewFooter = previewCard.querySelector(".preview-footer");
     const hdCanvas = document.getElementById("preview-hd-canvas");
     const hdCtx = hdCanvas.getContext("2d");
 
@@ -2262,6 +2340,62 @@
     let zoom = 1.0;
     let targetZoom = 1.0;
     let hoveredArt = null;
+    let previewLeaveTimer = 0;
+    const previewFluid = document.getElementById("preview-fluid");
+    const previewPlay = document.getElementById("preview-play");
+    const previewWaterFlow = document.getElementById("preview-water-flow");
+    let previewRenderer;
+    let previewRenderTime = 0;
+    let previewPhase = 0;
+
+    function schedulePreviewClose(art) {
+      clearTimeout(previewLeaveTimer);
+      previewLeaveTimer = setTimeout(() => {
+        if (hoveredArt !== art) return;
+        hoveredArt = null;
+        previewCard.classList.remove("visible");
+        if (art?.type === "track" && modalArtIndex === -1) stopPlayback();
+      }, art?.discArt ? 350 : 0);
+    }
+
+    previewCard.addEventListener("mouseenter", () => clearTimeout(previewLeaveTimer));
+    previewCard.addEventListener("mouseleave", () => schedulePreviewClose(hoveredArt));
+    previewPlay.addEventListener("click", () => {
+      const idx = ARCHIVE_NODES.indexOf(hoveredArt);
+      if (idx < 0) return;
+      unlockAudioOnGesture();
+      if (currentTrackIdx === idx && !bgmPlayer.paused) stopPlayback();
+      else selectTrack(idx, true);
+    });
+
+    function drawPreviewDisc(now, chapter) {
+      const playing = ARCHIVE_NODES[currentTrackIdx] === chapter && !bgmPlayer.paused && !bgmPlayer.ended;
+      previewPlay.classList.toggle("is-playing", playing);
+      previewPlay.setAttribute("aria-label", playing ? "暂停音乐" : "播放音乐");
+      if (!playing || reducedMotion.matches || !previewCover.complete || !previewCover.naturalWidth) {
+        previewRenderTime = 0;
+        previewFluid.style.opacity = 0;
+        previewCover.style.filter = "";
+        return;
+      }
+      const elapsed = now - previewRenderTime;
+      if (previewRenderTime && elapsed < 32) return;
+      previewRenderTime = now;
+      const step = Math.min(.05, elapsed / 1000);
+      previewPhase += step;
+      if (previewRenderer === undefined && typeof createPartTwoFluid === "function") {
+        previewRenderer = createPartTwoFluid(previewFluid, previewCover);
+      }
+      if (previewRenderer?.(step, previewPhase, 0)) {
+        previewFluid.style.opacity = 1;
+        previewCover.style.filter = "";
+      } else {
+        previewFluid.style.opacity = 0;
+        previewCover.style.filter = "url(#preview-water)";
+        previewWaterFlow.setAttribute("dx", Math.sin(previewPhase * 1.1) * 9);
+        previewWaterFlow.setAttribute("dy", Math.cos(previewPhase * .8) * 12);
+      }
+    }
     let modalArtIndex = -1;
     let currentTrackIdx = 3;
     let isSpinning = false;
@@ -2542,8 +2676,6 @@
       const node = ARCHIVE_NODES[idx];
       if (!node || node.type !== "track") return;
       currentTrackIdx = idx;
-      externalAudioReady = false;
-      clearTimeout(mirrorFallbackTimer);
 
       deckTrackNum.textContent = `第 ${node.id} 轨`;
       deckTrackTitle.textContent = node.title;
@@ -2556,7 +2688,10 @@
       }
 
       const targetUrl = node.audioFile ? (AUDIO_MIRRORS[currentMirrorIdx] + node.audioFile) : node.audioSrc;
-      if (targetUrl && bgmPlayer.src !== targetUrl) {
+      const sourceChanged = Boolean(targetUrl && bgmPlayer.src !== targetUrl);
+      if (sourceChanged) {
+        externalAudioReady = false;
+        clearTimeout(mirrorFallbackTimer);
         bgmPlayer.src = targetUrl;
       }
 
@@ -2564,7 +2699,8 @@
         bgmPlayer.dataset.unlocked = "1";
         bgmPlayer.muted = !audioEnabled;
         updatePlayingUI(true);
-        scheduleMirrorWatchdog();
+        if (!sourceChanged && !bgmPlayer.paused && !bgmPlayer.ended) return;
+        if (!externalAudioReady) scheduleMirrorWatchdog();
         const p = bgmPlayer.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
@@ -2700,8 +2836,8 @@
 
     function positionPreviewCard(art) {
       const pos = getNodeScreenPos(art);
-      const cardW = 244;
-      const cardH = 172;
+      const cardW = previewCard.offsetWidth;
+      const cardH = previewCard.offsetHeight;
       const gap = 18;
 
       let left = pos.x + gap;
@@ -2850,23 +2986,8 @@
         head: c.text.split(" · ")[0] || `履历 ${idx + 1}`,
         desc: c.text
       }));
-      const cellLimit = item.id === "02" ? 3 : 4;
-      while (cells.length < cellLimit) {
-        if (cells.length === 2 && item.id !== "02") {
-          cells.push({
-            icon: "内页手记",
-            head: "阶段沉淀",
-            desc: item.linerNote
-          });
-        } else {
-          cells.push({
-            icon: "交付维度",
-            head: "核心产出",
-            desc: item.specs
-          });
-        }
-      }
-      return cells.slice(0, 4);
+      if (cells.length < 4 && item.specs) cells.push({ icon: "", head: "核心产出", desc: item.specs });
+      return cells;
     }
 
     const partTwoOrbit = document.getElementById("part-two-orbit");
@@ -2882,6 +3003,7 @@
       if (!active || scroll <= 1) {
         if (partTwoPlay.parentElement !== partTwoOrbit) partTwoOrbit.appendChild(partTwoPlay);
         discDock.hidden = true;
+        modalBackdrop.classList.remove("has-docked-disc");
         partTwoOrbit.style.removeProperty("--dock-progress");
         return;
       }
@@ -2891,8 +3013,9 @@
       const sourceSize = orbit.width * .63;
       const sourceX = orbit.left + (orbit.width - sourceSize) / 2;
       const sourceY = orbit.top + (orbit.height - sourceSize) / 2;
-      const targetSize = Math.max(44, audio.height + 12);
-      const targetX = audio.left - targetSize - 8;
+      const compactDock = innerWidth <= 768;
+      const targetSize = compactDock ? 38 : Math.max(44, audio.height + 12);
+      const targetX = audio.left - targetSize - (compactDock ? 4 : 8);
       const targetY = audio.top + (audio.height - targetSize) / 2;
       const distance = Math.max(100, sourceY + scroll - targetY);
       const fraction = Math.min(1, scroll / distance);
@@ -2908,6 +3031,7 @@
       discDock.style.setProperty("--dock-icon-opacity", Math.max(0, 1 - progress * 1.34));
       partTwoOrbit.style.setProperty("--dock-progress", progress);
       discDock.hidden = false;
+      modalBackdrop.classList.add("has-docked-disc");
       if (partTwoPlay.parentElement !== discDock) discDock.appendChild(partTwoPlay);
     }
 
@@ -2943,7 +3067,7 @@
       inkBeat += (beat - inkBeat) * (1 - Math.exp(-elapsed / response));
       fluidTime += elapsed * (1 + inkBeat * .12);
       fluidStep += elapsed;
-      if (fluidRenderer === undefined && fluidImage.complete && fluidImage.naturalWidth) {
+      if (fluidRenderer === undefined && typeof createPartTwoFluid === "function" && fluidImage.complete && fluidImage.naturalWidth) {
         fluidRenderer = createPartTwoFluid(fluidCanvas, fluidImage);
       }
       if (fluidRenderer && fluidImage.complete && fluidImage.naturalWidth && fluidStep >= 1 / 30) {
@@ -2953,7 +3077,6 @@
         fluidStep = 0;
       }
       partTwoOrbit.style.setProperty("--pulse", (inkBeat * .4).toFixed(3));
-      partTwoOrbit.style.setProperty("--turn", (fluidTime * 3).toFixed(2) + "deg");
       inkFrame = requestAnimationFrame(renderPartTwoInk);
     }
 
@@ -3050,12 +3173,15 @@
     const auroraCanvas = document.getElementById("chapter-aurora");
     const auroraCtx = auroraCanvas.getContext("2d");
     let lastAuroraFrame = -1;
+    let lastAuroraChapter = "";
     const auroraPixels = auroraCtx?.createImageData(auroraCanvas.width, auroraCanvas.height);
 
-    function drawChapterAurora(now) {
+    function drawChapterAurora(now, chapter) {
       const frame = reducedMotion.matches ? 0 : Math.floor(now / 48);
-      if (!auroraPixels || lastAuroraFrame === frame) return;
+      if (!auroraPixels || !chapter.auroraColors || (lastAuroraFrame === frame && lastAuroraChapter === chapter.id)) return;
       lastAuroraFrame = frame;
+      lastAuroraChapter = chapter.id;
+      const [red, green, blue, shineR, shineG, shineB] = chapter.auroraColors;
       const phase = frame * .048 * .21;
       const { width, height, data } = auroraPixels;
       let index = 0;
@@ -3078,13 +3204,83 @@
             Math.exp(-((u - .56) ** 2) / .09);
           const light = (broad * .4 + rim * .29 + deep * .17) * edge + bridge * .14;
           const highlight = rim * edge * .075;
-          data[index++] = 10 + 43 * light + 60 * highlight;
-          data[index++] = 13 + 77 * light + 84 * highlight;
-          data[index++] = 12 + 66 * light + 76 * highlight;
+          data[index++] = 10 + red * light + shineR * highlight;
+          data[index++] = 13 + green * light + shineG * highlight;
+          data[index++] = 12 + blue * light + shineB * highlight;
           data[index++] = 255;
         }
       }
       auroraCtx.putImageData(auroraPixels, 0, 0);
+    }
+
+    const orbitCanvas = document.getElementById("chapter-orbit-lines");
+    const orbitCtx = orbitCanvas.getContext("2d");
+    let lastOrbitFrame = -1;
+    let lastOrbitChapter = "";
+
+    function drawChapterOrbits(now, chapter) {
+      const reduced = reducedMotion.matches;
+      const frame = reduced ? 0 : Math.floor(now / 33);
+      if (!orbitCtx || (lastOrbitFrame === frame && lastOrbitChapter === chapter.id)) return;
+      lastOrbitFrame = frame;
+      lastOrbitChapter = chapter.id;
+      const t = reduced ? 0 : frame * .033;
+      const size = orbitCanvas.width;
+      const center = size / 2;
+      const lanes = [0, .23, .56, 1];
+      const starLanes = [0, .56, 1, .56];
+      const tau = Math.PI * 2;
+      const inner = size * .341;
+      const outer = size * .48;
+      const accent = chapter.palette[1];
+      orbitCtx.clearRect(0, 0, size, size);
+
+      for (let ring = 0; ring < lanes.length; ring++) {
+        const lane = lanes[ring];
+        const radius = inner + lane * (outer - inner);
+        const emphasized = ring === 0 || ring === 2;
+        const turn = ring * 1.27;
+        const spans = [[.12, 2.18], [2.5, 3.42], [4.02, 5.46], [5.68, 6.01]];
+        orbitCtx.strokeStyle = ring === 3 ? "#bea07d" : accent;
+        orbitCtx.lineWidth = emphasized ? 1.15 : .8;
+        orbitCtx.lineCap = "round";
+        spans.forEach(([start, end], segment) => {
+          orbitCtx.globalAlpha = (emphasized ? .44 : .27) * [1, .56, .76, .46][segment];
+          orbitCtx.beginPath();
+          orbitCtx.arc(center, center, radius, turn + start, turn + end);
+          orbitCtx.stroke();
+        });
+      }
+
+      for (let star = 0; star < starLanes.length; star++) {
+        const lane = starLanes[star];
+        const radius = inner + lane * (outer - inner);
+        const direction = star === 2 ? -1 : 1;
+        const speed = (.095 + star * .026) * direction;
+        const angle = star * 2.399 + t * speed;
+        const color = star === 2 ? "#d3ad81" : "#b4ded1";
+        orbitCtx.strokeStyle = color;
+        orbitCtx.fillStyle = color;
+        if (!reduced) {
+          for (let tail = 6; tail > 0; tail--) {
+            const back = angle - direction * tail * .013;
+            const front = back + direction * .013;
+            orbitCtx.globalAlpha = (1 - tail / 7) * .48;
+            orbitCtx.lineWidth = .65 + (1 - tail / 7) * .8;
+            orbitCtx.beginPath();
+            orbitCtx.moveTo(center + radius * Math.cos(back), center + radius * Math.sin(back));
+            orbitCtx.lineTo(center + radius * Math.cos(front), center + radius * Math.sin(front));
+            orbitCtx.stroke();
+          }
+        }
+        const shimmer = reduced ? 0 : .24 * Math.sin(t * 2.5 + star);
+        orbitCtx.globalAlpha = .74 + shimmer;
+        orbitCtx.beginPath();
+        orbitCtx.arc(center + radius * Math.cos(angle), center + radius * Math.sin(angle),
+          (star % 4 === 0 ? 2.9 : 1.55) + shimmer, 0, tau);
+        orbitCtx.fill();
+      }
+      orbitCtx.globalAlpha = 1;
     }
 
     function drawPartTwoDisc() {
@@ -3117,7 +3313,7 @@
           </div>
           <p class="miniso-case-summary">${group.goal}</p>
         </header>
-        <img src="${group.cover}" alt="Zao 造起来活动主视觉" loading="lazy">
+        <img src="${group.cover}" alt="Zao 造起来活动主视觉" decoding="async">
         <section class="miniso-case-section miniso-case-strategy">
           <div class="miniso-case-strategy-row">
             <h3>项目背景与目标</h3>
@@ -3144,7 +3340,7 @@
           <div class="miniso-case-grid miniso-case-cast">
             ${group.characters.map(character => `
               <article class="miniso-case-character">
-                <img src="${character.image}" alt="${character.name}" loading="lazy">
+                <img src="${character.image}" alt="${character.name}" decoding="async">
                 <div class="miniso-case-character-copy">
                   <h4>${character.name.replace(" -- ", " · ")}</h4>
                   <blockquote>${character.quote}</blockquote>
@@ -3157,7 +3353,7 @@
         <section class="miniso-case-section">
           <h3>产品视觉延展</h3>
           <div class="miniso-case-grid miniso-case-extensions">
-            ${extensions.map((media, index) => `<img src="${media.src}" alt="名创优品产品视觉延展 ${index + 1}" loading="lazy">`).join("")}
+            ${extensions.map((media, index) => `<img src="${media.src}" alt="名创优品产品视觉延展 ${index + 1}" decoding="async">`).join("")}
           </div>
         </section>
       `;
@@ -3193,13 +3389,13 @@
         }
       }
       const heroNoteEl = document.getElementById("attio-hero-note");
-      heroNoteEl.textContent = item.id === "01" ? item.linerNote : "";
+      heroNoteEl.textContent = item.discArt && item.id !== "02" ? item.linerNote : "";
       heroNoteEl.hidden = !heroNoteEl.textContent;
-      const discArt = { "01": "work/hero/2.jpg", "02": "work/hero/1.jpg" }[item.id];
+      const discArt = item.discArt;
       const hero = document.getElementById("attio-hero");
       const modalCard = document.getElementById("modal-card");
       modalCard.classList.toggle("has-disc-cover", Boolean(discArt));
-      modalCard.dataset.chapter = item.id;
+      if (discArt) modalCard.style.setProperty("--chapter-accent", item.palette[1]);
       partTwoOrbit.hidden = !discArt;
       if (discArt) {
         document.getElementById("chapter-hero-copy").append(metaStripEl);
@@ -3242,7 +3438,6 @@
         ? PORTFOLIO_WORKS[item.id]
         : [];
 
-      modalCard.dataset.hasWorks = String(worksList.length > 0);
       if (worksList.length > 0) {
         const galleryWrap = document.createElement("div");
         galleryWrap.id = "modal-p2-gallery";
@@ -3359,6 +3554,7 @@
               figure.appendChild(video);
             } else {
               const img = document.createElement("img");
+              img.decoding = "async";
               img.src = mediaItem.src;
               img.alt = `${group.title} - ${mIdx + 1}`;
               img.addEventListener("error", () => {
@@ -3489,12 +3685,26 @@
 
         el.addEventListener("mouseenter", () => {
           if (isMobileViewport()) return;
+          clearTimeout(previewLeaveTimer);
           hoveredArt = art;
+          previewRenderTime = 0;
+          previewFluid.style.opacity = 0;
           targetLensRadius = 0;
           el.classList.add("active");
           if (line) {
             line.setAttribute("stroke", "rgba(134, 187, 174, 0.78)");
             line.setAttribute("stroke-width", "1.1");
+          }
+          const hasDisc = Boolean(art.discArt);
+          const previewWindow = previewCover.parentElement;
+          previewCard.classList.toggle("is-disc-preview", hasDisc);
+          previewCover.hidden = !hasDisc;
+          previewWindow.classList.toggle("has-cover", hasDisc);
+          if (hasDisc) {
+            previewCover.src = art.discArt;
+            previewFooter.appendChild(previewBgm);
+          } else {
+            previewWindow.appendChild(previewBgm);
           }
           previewTitle.textContent = art.title;
           previewTag.textContent = art.type === "profile" ? "主理人档案" : `第 ${art.id} 轨`;
@@ -3511,16 +3721,11 @@
 
         el.addEventListener("mouseleave", () => {
           if (isMobileViewport()) return;
-          if (hoveredArt === art) hoveredArt = null;
+          schedulePreviewClose(art);
           el.classList.remove("active");
           if (line) {
             line.setAttribute("stroke", idx === currentTrackIdx ? "rgba(209, 170, 134, 0.42)" : "rgba(134, 187, 174, 0.24)");
             line.setAttribute("stroke-width", "0.85");
-          }
-          previewCard.classList.remove("visible");
-
-          if (art.type === "track" && modalArtIndex === -1) {
-            stopPlayback();
           }
         });
 
@@ -3602,9 +3807,6 @@
     document.getElementById("modal-back-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       closeModal();
-    });
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closeModal();
     });
     document.getElementById("prev-art").addEventListener("click", () => {
       const nextIdx = (modalArtIndex - 1 + ARCHIVE_NODES.length) % ARCHIVE_NODES.length;
@@ -4510,11 +4712,16 @@
       syncHUDLayout();
       renderCosmicVinyl(time, spinAngle);
 
-      if (hoveredArt) {
+      if (hoveredArt?.discArt && modalArtIndex === -1) {
+        drawPreviewDisc(performance.now(), hoveredArt);
+      } else if (hoveredArt) {
         drawAttioModalOrbit(hdCtx, hdCanvas.width, hdCanvas.height, hoveredArt, time);
       }
       if (modalArtIndex !== -1 && !partTwoOrbit.hidden) {
-        if (ARCHIVE_NODES[modalArtIndex].id === "02") drawChapterAurora(performance.now());
+        const chapter = ARCHIVE_NODES[modalArtIndex];
+        const now = performance.now();
+        drawChapterAurora(now, chapter);
+        drawChapterOrbits(now, chapter);
         drawPartTwoDisc();
       } else if (modalArtIndex !== -1) {
         drawAttioModalOrbit(modalHdCtx, modalHdCanvas.width, modalHdCanvas.height, ARCHIVE_NODES[modalArtIndex], time);
