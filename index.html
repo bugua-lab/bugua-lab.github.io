@@ -269,7 +269,6 @@
     .node-cross::before { left: 50%; top: 0; width: 1.2px; height: 100%; transform: translateX(-0.6px); }
     .node-cross::after { top: 50%; left: 0; width: 100%; height: 1.2px; transform: translateY(-0.6px); }
 
-    /* 绕主体公转的行星节点样式（01–04 音乐章节，与 Attio 极简 1px 细线 UI 风格统一） */
     .node-planet-wrap {
       position: absolute;
       left: 0;
@@ -346,7 +345,6 @@
       transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
     }
 
-    /* 中心微光信号点，呼应内页星轨图 */
     .node-planet::before {
       content: "";
       position: absolute;
@@ -360,7 +358,6 @@
       transition: background 0.22s ease, transform 0.22s ease;
     }
 
-    /* 极细椭圆星环（01 / 04 专属） */
     .node-planet.has-ring::after {
       content: "";
       position: absolute;
@@ -489,7 +486,6 @@
       color: var(--mint);
     }
 
-    /* === Attio 风格极简细线悬停预览卡片（暖黑胶配色） === */
     .preview-card {
       position: fixed;
       z-index: 26;
@@ -578,7 +574,6 @@
       flex-shrink: 0;
     }
 
-    /* === Attio 风格全宽极简底部播放控制栏（暖黑胶配色） === */
     .deck-bar {
       position: fixed;
       bottom: 0;
@@ -717,20 +712,21 @@
       opacity: 1;
     }
 
-    /* === Attio 风格深色极简细线内页弹窗（统一暖黑胶配色） === */
+    /* === 全屏内页视图：大气星轨顶区 + 顶部 4 栏履历条 + 作品纵向顺排 === */
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 50;
-      background: rgba(5, 6, 5, 0.86);
-      backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      background: #080908;
+      overflow-y: auto;
+      padding: 64px 28px 72px;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.22s ease, visibility 0.22s;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+      user-select: text;
+      touch-action: pan-y;
     }
 
     .modal-backdrop.open {
@@ -738,83 +734,528 @@
       visibility: visible;
     }
 
+    .modal-back-top {
+      position: fixed;
+      top: 16px;
+      left: 24px;
+      z-index: 55;
+      background: rgba(10, 11, 10, 0.92);
+      border: 1px solid rgba(234, 227, 215, 0.18);
+      border-radius: 6px;
+      color: var(--paper);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-back-top:hover {
+      border-color: rgba(134, 187, 174, 0.55);
+      background: rgba(134, 187, 174, 0.12);
+      color: var(--mint);
+    }
+
+    .modal-audio-top {
+      position: fixed;
+      top: 16px;
+      right: 64px;
+      z-index: 55;
+      background: rgba(10, 11, 10, 0.92);
+      border: 1px solid rgba(234, 227, 215, 0.18);
+      border-radius: 6px;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 13px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-audio-top:hover {
+      border-color: rgba(234, 227, 215, 0.34);
+      color: var(--paper);
+    }
+
+    .modal-audio-top.active {
+      border-color: rgba(134, 187, 174, 0.45);
+      background: rgba(134, 187, 174, 0.1);
+      color: var(--mint);
+    }
+
     .modal-card {
-      width: min(960px, 100%);
-      max-height: 86svh;
+      width: 100%;
+      max-width: 1200px;
+      min-height: calc(100vh - 136px);
+      max-height: none;
+      margin: 0 auto;
       background: #0a0b0a;
       border: 1px solid rgba(234, 227, 215, 0.11);
       border-radius: 6px;
-      display: grid;
-      grid-template-columns: 1.18fr 1fr;
-      overflow: hidden;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.88);
-      position: relative;
-    }
-
-    .modal-info {
-      order: 1;
-      padding: 32px 34px 26px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      overflow-y: auto;
-      font-family: var(--sans);
-      background: #0a0b0a;
-      border-right: 1px solid rgba(234, 227, 215, 0.08);
+      overflow: hidden;
+      position: relative;
     }
 
-    .modal-visual {
-      order: 2;
+    /* 顶部大气星轨头图区（无弧线遮罩，星轨居中放大铺展） */
+    .attio-hero {
       position: relative;
+      width: 100%;
+      min-height: 410px;
+      padding: 52px 36px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
       background: #070807;
-      min-height: 320px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      border-bottom: 1px solid rgba(234, 227, 215, 0.09);
     }
 
-    #modal-hd-canvas, #modal-media {
+    #modal-hd-canvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
       display: block;
+      z-index: 1;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .attio-hero-kicker {
+      position: relative;
+      z-index: 3;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--mint);
+      margin-bottom: 12px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .attio-hero-title {
+      position: relative;
+      z-index: 3;
+      font-family: var(--sans);
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--paper);
+      max-width: 880px;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.92);
+    }
+
+    .attio-hero-title .dim-phrase {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .attio-hero-sub {
+      position: relative;
+      z-index: 3;
+      margin-top: 12px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--gold);
+      opacity: 0.95;
+      max-width: 720px;
+      line-height: 1.6;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
+    }
+
+    /* 顶部 4 栏直接承载履历内容 */
+    .attio-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid rgba(234, 227, 215, 0.09);
+      background: #090a09;
+    }
+
+    .attio-meta-cell {
+      padding: 20px 22px;
+      border-right: 1px solid rgba(234, 227, 215, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--sans);
+    }
+
+    .attio-meta-cell:last-child {
+      border-right: none;
+    }
+
+    .attio-meta-icon {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--mint);
+      letter-spacing: 0.04em;
+    }
+
+    .attio-meta-head {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--paper);
+      line-height: 1.45;
+    }
+
+    .attio-meta-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* 下方作品与补充说明顺排区 */
+    .modal-body-columns {
+      display: flex;
+      flex-direction: column;
       flex: 1;
     }
 
+    .modal-visual {
+      position: relative;
+      background: #080908;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 32px 20px;
+      gap: 24px;
+    }
+
+    #modal-media {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 5px;
+    }
+
+    #modal-media[hidden] {
+      display: none !important;
+    }
+
     .modal-visual-overlay {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(to top, rgba(7, 8, 7, 0.95) 40%, transparent);
-      border-top: 1px solid rgba(234, 227, 215, 0.07);
-      padding: 12px 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(234, 227, 215, 0.08);
       font-family: var(--sans);
-      font-size: 11px;
+      font-size: 11.5px;
       letter-spacing: 0.02em;
-      color: var(--muted);
+      color: var(--dim);
       line-height: 1.5;
     }
 
+    .modal-p2-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .modal-p2-group {
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(234, 227, 215, 0.08);
+    }
+
+    .miniso-case {
+      --case-line: rgba(234, 227, 215, .14);
+      color: var(--paper);
+      font-family: var(--sans);
+    }
+    .miniso-case-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      align-items: end;
+      gap: clamp(16px, 5vw, 64px);
+      padding: clamp(28px, 5.5vw, 72px) 0 clamp(22px, 4vw, 44px);
+      border-top: 1px solid var(--case-line);
+    }
+    .miniso-case-header h2 {
+      margin: 8px 0 0;
+      font-size: clamp(30px, 3.8vw, 48px);
+      font-weight: 500;
+      letter-spacing: -.01em;
+      line-height: 1.24;
+    }
+    .miniso-case-tag { color: var(--mint); font: 12px/1.5 var(--mono); letter-spacing: .08em; }
+    .miniso-case-summary { color: var(--muted); font-size: clamp(14px, 1.45vw, 18px); line-height: 1.8; }
+    .miniso-case img { display: block; width: 100%; }
+    .miniso-case > img,
+    .miniso-case-extensions img { border: 1px solid var(--case-line); border-radius: 6px; }
+    .miniso-case-section {
+      padding-block: clamp(32px, 6vw, 68px);
+      border-bottom: 1px solid var(--case-line);
+    }
+    .miniso-case-section h3 {
+      margin: 0 0 22px;
+      font-size: clamp(19px, 2.1vw, 26px);
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 1.4;
+    }
+    .miniso-case-section h4 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+    .miniso-case-section p,
+    .miniso-case-section li { color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .miniso-case-grid { display: grid; gap: 20px; }
+    .miniso-case-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .miniso-case-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .miniso-case-strategy-row {
+      display: grid;
+      grid-template-columns: minmax(125px, 1fr) minmax(0, 3fr);
+      gap: clamp(16px, 3vw, 36px);
+      align-items: start;
+    }
+    .miniso-case-strategy h3 { margin: 0; font-size: 15px; letter-spacing: 0; color: var(--muted); }
+    .miniso-case-strategy-row + .miniso-case-strategy-row {
+      border-top: 1px solid var(--case-line);
+      margin-top: clamp(18px, 3vw, 34px);
+      padding-top: clamp(18px, 3vw, 34px);
+    }
+    .miniso-case-fact { padding-right: 12px; }
+    .miniso-case-cast {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 22px);
+    }
+    .miniso-case-character {
+      min-width: 0;
+      overflow: hidden;
+      background: #101210;
+      border: 1px solid var(--case-line);
+      border-radius: 6px;
+    }
+    .miniso-case-character:first-child {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .miniso-case-character img {
+      aspect-ratio: 5 / 3;
+      object-fit: contain;
+      padding: clamp(14px, 3vw, 30px);
+      background: radial-gradient(ellipse at 50% 75%, #26312c, #101310 76%);
+    }
+    .miniso-case-character-copy { padding: clamp(20px, 3.2vw, 40px); }
+    .miniso-case-character-copy h4 { font-size: clamp(16px, 1.65vw, 21px); font-weight: 500; }
+    .miniso-case-character-copy blockquote { margin: 0 0 14px; color: var(--gold); }
+    .miniso-case-character-copy ul { padding-left: 1.1em; }
+    .miniso-case-extensions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .miniso-case-extensions img:first-child { grid-column: 1 / -1; }
+    @media (max-width: 700px) {
+      .miniso-case-header, .miniso-case-strategy-row, .miniso-case-three,
+      .miniso-case-cast, .miniso-case-character:first-child, .miniso-case-extensions {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 440px) {
+      .miniso-case-pair { grid-template-columns: 1fr; }
+    }
+
+    .modal-p2-group:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .modal-p2-group-title {
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--paper);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-p2-group-tag {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--gold);
+    }
+
+    .modal-p2-story {
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-p2-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .modal-p2-brief {
+      margin-bottom: 18px;
+      border-top: 1px solid rgba(234, 227, 215, 0.09);
+      border-bottom: 1px solid rgba(234, 227, 215, 0.09);
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-family: var(--sans);
+    }
+
+    .modal-p2-brief-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .modal-p2-brief-badge {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--mint);
+      background: rgba(134, 187, 174, 0.09);
+      border: 1px solid rgba(134, 187, 174, 0.24);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+
+    .modal-p2-brief-text {
+      font-size: 12.5px;
+      line-height: 1.68;
+      color: var(--muted);
+    }
+
+    .modal-p2-subgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .modal-p2-subcell {
+      padding: 9px 11px;
+      border: 1px solid rgba(234, 227, 215, 0.08);
+      border-radius: 4px;
+      background: rgba(234, 227, 215, 0.015);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .modal-p2-subcell-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--paper);
+    }
+
+    .modal-p2-subcell-desc {
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .modal-p2-char-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .modal-p2-char-card {
+      padding: 12px 13px;
+      border: 1px solid rgba(234, 227, 215, 0.09);
+      border-radius: 5px;
+      background: rgba(234, 227, 215, 0.015);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-p2-char-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(234, 227, 215, 0.07);
+      padding-bottom: 5px;
+    }
+
+    .modal-p2-char-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--paper);
+    }
+
+    .modal-p2-char-quote {
+      font-size: 11px;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .modal-p2-char-traits {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .modal-p2-item {
+      border-radius: 4px;
+      overflow: hidden;
+      background: #070807;
+    }
+
+    .modal-p2-item.is-cover {
+      grid-column: 1 / -1;
+    }
+
+    .modal-p2-item img,
+    .modal-p2-item video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .modal-p2-cap {
+      padding: 6px 2px 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-info {
+      padding: 20px 32px 28px;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--sans);
+      background: #0a0b0a;
+      border-top: 1px solid rgba(234, 227, 215, 0.08);
+    }
+
     .modal-close {
-      position: absolute;
+      position: fixed;
       top: 16px;
-      right: 16px;
-      background: rgba(10, 11, 10, 0.78);
-      border: 1px solid rgba(234, 227, 215, 0.14);
+      right: 24px;
+      background: rgba(10, 11, 10, 0.9);
+      border: 1px solid rgba(234, 227, 215, 0.18);
       border-radius: 6px;
       color: var(--muted);
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       font-family: var(--mono);
-      font-size: 14px;
+      font-size: 15px;
       cursor: pointer;
-      z-index: 6;
+      z-index: 55;
       transition: all 0.18s ease;
       display: flex;
       align-items: center;
       justify-content: center;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
     }
     .modal-close:hover {
       background: rgba(134, 187, 174, 0.12);
@@ -1041,7 +1482,12 @@
     }
 
     .modal-nav {
-      margin-top: 16px;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      z-index: 55;
+      transform: translateX(-50%);
+      white-space: nowrap;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1051,7 +1497,7 @@
     .modal-nav button {
       padding: 7px 13px;
       border-radius: 6px;
-      background: rgba(234, 227, 215, 0.03);
+      background: rgba(10, 11, 10, 0.96);
       border: 1px solid rgba(234, 227, 215, 0.12);
       color: var(--muted);
       font-family: var(--sans);
@@ -1064,10 +1510,6 @@
       background: rgba(134, 187, 174, 0.1);
       border-color: rgba(134, 187, 174, 0.38);
       color: var(--paper);
-    }
-
-    #mobile-deck-shell {
-      display: none;
     }
 
     @media (max-width: 768px) {
@@ -1138,29 +1580,318 @@
         font-size: 10.5px;
         text-align: center;
       }
+      .modal-backdrop {
+        padding: 104px 12px 40px;
+      }
+      .modal-nav { top: 54px; }
+      .modal-back-top {
+        top: 12px;
+        left: 12px;
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+      .modal-audio-top {
+        top: 12px;
+        right: 50px;
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+      .modal-close {
+        top: 12px;
+        right: 12px;
+      }
       .modal-card {
+        min-height: auto;
+        border-radius: 6px;
+      }
+      .attio-hero {
+        min-height: 250px;
+        padding: 36px 18px 40px;
+      }
+      .attio-hero-title {
+        font-size: 24px;
+      }
+      .attio-meta-strip {
         grid-template-columns: 1fr;
-        max-height: 86svh;
-        border-radius: 8px;
+      }
+      .attio-meta-cell {
+        border-right: none;
+        border-bottom: 1px solid rgba(234, 227, 215, 0.09);
+      }
+      .attio-meta-cell:last-child {
+        border-bottom: none;
       }
       .modal-visual {
-        order: 1;
-        min-height: 155px;
-        max-height: 175px;
-        border-right: none;
-        border-bottom: 1px solid rgba(234, 227, 215, 0.08);
+        padding: 18px 16px 14px;
       }
       .modal-info {
-        order: 2;
-        border-right: none;
-        padding: 20px 18px 18px;
+        padding: 16px 16px 22px;
       }
       .modal-title {
         font-size: 20px;
       }
+      .modal-p2-subgrid,
+      .modal-p2-char-list {
+        grid-template-columns: 1fr;
+      }
+      .modal-p2-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-p2-item.is-cover {
+        grid-column: auto;
+      }
       .profile-tags {
         grid-template-columns: 1fr;
       }
+    }
+
+    /* Tracks 01 and 02 use a two-column cover above the work gallery. */
+    .has-disc-cover .attio-hero {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: clamp(24px, 5vw, 76px);
+      padding: clamp(30px, 5vw, 76px);
+      text-align: left;
+      background: radial-gradient(ellipse at 73% 116%, #344e46, transparent 58%), #0b0e0c;
+    }
+
+    .has-disc-cover[data-chapter="02"] .attio-hero {
+      isolation: isolate;
+      background: #0a0d0c;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: clamp(14px, 3vw, 42px);
+    }
+    .has-disc-cover[data-chapter="02"] #chapter-hero-copy { max-width: 500px; }
+    .has-disc-cover[data-chapter="02"] .attio-meta-strip {
+      margin-top: clamp(22px, 3vw, 38px);
+      gap: 12px;
+    }
+    .has-disc-cover[data-chapter="02"] .part-two-orbit {
+      width: min(93%, 510px);
+      margin-left: 0;
+    }
+    .has-disc-cover[data-chapter="02"] .attio-hero-sub {
+      color: #c1b6a4;
+    }
+    .chapter-aurora {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .has-disc-cover[data-chapter="02"] .chapter-aurora { display: block; }
+    .has-disc-cover[data-chapter="02"] .attio-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(90deg, #0a0d0ceb, #0a0d0c9c 31%, #0a0d0c34 56%, transparent 78%);
+    }
+    @media (max-width: 740px) {
+      .has-disc-cover[data-chapter="02"] .attio-hero {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .has-disc-cover[data-chapter="02"] .part-two-orbit {
+        width: min(92%, 420px);
+        margin-inline: auto;
+      }
+      .has-disc-cover[data-chapter="02"] .attio-hero::after {
+        background: linear-gradient(180deg, #0a0d0ce8, #0a0d0caa 49%, transparent 82%);
+      }
+    }
+    .has-disc-cover[data-chapter="01"] .attio-hero {
+      background: radial-gradient(ellipse at 73% 116%, #574533, transparent 58%), #0e0d0b;
+    }
+    .has-disc-cover[data-chapter="01"] .attio-hero-kicker { color: #d4ad83; }
+    .has-disc-cover .attio-hero-title {
+      font-size: clamp(30px, 3.9vw, 58px);
+      font-weight: 500;
+      letter-spacing: -.015em;
+      line-height: 1.22;
+    }
+    .has-disc-cover .attio-hero-kicker { color: #a0c5ba; }
+    .has-disc-cover .attio-hero-sub { color: #b29d86; }
+    .attio-hero-note {
+      max-width: 510px;
+      margin-top: 16px;
+      color: var(--paper);
+      font: 14px/1.8 var(--sans);
+    }
+    .has-disc-cover[data-chapter="01"] .attio-meta-cell:nth-child(3) .attio-meta-icon {
+      display: block;
+      color: #a0c5ba;
+    }
+    .has-disc-cover .attio-meta-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: clamp(24px, 5vw, 64px);
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+    .has-disc-cover .attio-meta-cell { padding: 0; border: 0; }
+    .has-disc-cover .attio-meta-cell:nth-child(-n+2) .attio-meta-icon { color: #a0c5ba; }
+    .has-disc-cover .attio-meta-cell:nth-child(n+3) .attio-meta-icon { display: none; }
+    .has-disc-cover #modal-hd-canvas,
+    .has-disc-cover .modal-visual,
+    .has-disc-cover[data-has-works="true"] #modal-dynamic-body { display: none; }
+    .has-disc-cover .modal-body-columns { display: block; }
+    .has-disc-cover .modal-p2-gallery { padding: clamp(24px, 5vw, 72px); }
+
+    .part-two-orbit {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(100%, 560px);
+      aspect-ratio: 1;
+      margin-inline: auto;
+    }
+    .part-two-orbit[hidden],
+    .chapter-disc-dock[hidden] { display: none; }
+    .chapter-disc-dock {
+      position: fixed;
+      z-index: 54;
+      pointer-events: none;
+    }
+    .chapter-disc-dock .part-two-play {
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+    }
+    .chapter-disc-dock .part-two-play span {
+      width: var(--dock-icon-size, 20px);
+      opacity: var(--dock-icon-opacity, 1);
+    }
+    .part-two-orbit .part-two-ring {
+      opacity: calc((.73 + var(--pulse, 0) * .27) * (1 - var(--dock-progress, 0)));
+    }
+    .part-two-ring {
+      position: absolute;
+      inset: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: calc(.73 + var(--pulse, 0) * .27);
+      transform: rotate(calc(var(--turn, 0deg) * var(--speed)));
+    }
+    .part-two-ring::before,
+    .part-two-ring::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border: 1px solid transparent;
+      border-radius: inherit;
+      border-top-color: var(--arc);
+      transform: rotate(var(--angle));
+    }
+    .part-two-ring::after {
+      border-top-color: transparent;
+      border-bottom-color: var(--arc);
+      opacity: .37;
+    }
+    .part-two-star {
+      position: absolute;
+      inset: 0;
+      transform: rotate(var(--angle));
+    }
+    .part-two-star::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: var(--size, 4px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--star, #a7d4c5);
+      box-shadow: 0 0 10px var(--star, #a7d4c5);
+      opacity: calc(var(--light, .65) + var(--pulse, 0) * .3);
+      transform: translate(50%, -50%) scale(calc(1 + var(--pulse, 0) * .5));
+    }
+    .part-two-play {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 63%;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      isolation: isolate;
+    }
+    .part-two-disc {
+      position: absolute;
+      isolation: isolate;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 50%;
+      background: #183a33 var(--chapter-disc-art, url("work/hero/1.jpg")) center / cover no-repeat;
+      box-shadow: 0 0 calc(18px + var(--pulse, 0) * 32px) #76bda32b;
+    }
+    .part-two-disc img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: url(#part-two-water);
+      mask-image: radial-gradient(circle closest-side, #000 82%, transparent 100%);
+    }
+    .part-two-fluid {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity .45s ease;
+      pointer-events: none;
+    }
+    .part-two-disc::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    .part-two-disc::after {
+      inset: 0;
+      z-index: 2;
+      background: #808080;
+      filter: url(#part-two-grain);
+      mix-blend-mode: soft-light;
+      opacity: .26;
+    }
+    .part-two-play span {
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: clamp(46px, 5.2vw, 78px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fcfaf5;
+      color: #101511;
+    }
+    .part-two-play span::before {
+      content: "";
+      width: 34%;
+      aspect-ratio: 1;
+      background: currentColor;
+      clip-path: polygon(18% 3%, 94% 50%, 18% 97%);
+    }
+    .part-two-play.is-playing span::before {
+      clip-path: polygon(18% 8%, 42% 8%, 42% 92%, 18% 92%, 18% 8%,
+        58% 8%, 82% 8%, 82% 92%, 58% 92%, 58% 8%);
+    }
+
+    @media (max-width: 740px) {
+      .has-disc-cover .attio-hero { grid-template-columns: 1fr; }
+      .part-two-orbit { width: min(100%, 440px); }
     }
   </style>
 </head>
@@ -1230,18 +1961,73 @@
   </div>
 
   <div class="modal-backdrop" id="modal-backdrop">
+    <button type="button" class="modal-back-top" id="modal-back-btn">← 返回</button>
+    <button type="button" class="modal-audio-top" id="modal-audio-btn">声音：开启</button>
+    <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
+    <nav class="modal-nav" aria-label="章节导航">
+      <button id="prev-art">← 上一章节</button>
+      <button id="next-art">下一章节 →</button>
+    </nav>
+    <div class="chapter-disc-dock" id="chapter-disc-dock" hidden></div>
     <div class="modal-card" id="modal-card">
-      <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
-      <div class="modal-visual">
-        <canvas id="modal-hd-canvas" width="640" height="480"></canvas>
-        <img id="modal-media" alt="作品视觉预览" hidden />
-        <div class="modal-visual-overlay" id="modal-visual-caption"></div>
-      </div>
-      <div class="modal-info">
-        <div id="modal-dynamic-body"></div>
-        <div class="modal-nav">
-          <button id="prev-art">← 上一章节</button>
-          <button id="next-art">下一章节 →</button>
+      <header class="attio-hero" id="attio-hero">
+        <canvas class="chapter-aurora" id="chapter-aurora" width="420" height="240" aria-hidden="true"></canvas>
+        <canvas id="modal-hd-canvas" width="1180" height="360"></canvas>
+        <div id="chapter-hero-copy">
+        <div class="attio-hero-kicker" id="attio-hero-kicker">TRACK 02 // COSMIC VINYL ARCHIVE</div>
+        <h1 class="attio-hero-title" id="attio-hero-title">《喧嚣之外的暗涌》</h1>
+        <p class="attio-hero-sub" id="attio-hero-sub">喧嚣退潮后，主动按下暂停键，在三维空间与早期算法里重新校准自己的视觉坐标系。</p>
+        <p class="attio-hero-note" id="attio-hero-note" hidden></p>
+        </div>
+        <div class="part-two-orbit" id="part-two-orbit" hidden>
+          <div class="part-two-ring" style="--inset: 0%; --speed: .32; --angle: 32deg; --line: #b4997333; --arc: #bda38070" aria-hidden="true">
+            <i class="part-two-star" style="--angle: -12deg; --size: 6px; --star: #d3ad81"></i>
+            <i class="part-two-star" style="--angle: 151deg; --size: 3px; --star: #d3ad81"></i>
+          </div>
+          <div class="part-two-ring" style="--inset: 5%; --speed: -.43; --angle: 108deg; --line: #7da99b25; --arc: #98beaf77" aria-hidden="true">
+            <i class="part-two-star" style="--angle: 35deg; --size: 7px"></i>
+            <i class="part-two-star" style="--angle: 43deg; --size: 2px; --light: .42"></i>
+            <i class="part-two-star" style="--angle: -108deg; --size: 3px"></i>
+          </div>
+          <div class="part-two-ring" style="--inset: 11%; --speed: .62; --angle: 216deg; --line: #b499732e; --arc: #c5a37a65" aria-hidden="true">
+            <i class="part-two-star" style="--angle: 108deg; --size: 3px; --star: #d3ad81"></i>
+          </div>
+          <div class="part-two-ring" style="--inset: 16%; --speed: -.82; --angle: -35deg; --line: #7da99b40; --arc: #98beaf80" aria-hidden="true">
+            <i class="part-two-star" style="--angle: 202deg; --size: 5px"></i>
+            <i class="part-two-star" style="--angle: 212deg; --size: 2px; --light: .38"></i>
+          </div>
+          <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+            <filter id="part-two-water" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".004 .009" numOctaves="1" seed="11" stitchTiles="stitch" result="noise"></feTurbulence>
+              <feOffset id="part-two-water-flow" in="noise" dx="0" dy="0" result="shifted"></feOffset>
+              <feTile in="shifted" result="water"></feTile>
+              <feDisplacementMap id="part-two-water-depth" in="SourceGraphic" in2="water" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+            </filter>
+            <filter id="part-two-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="2" seed="27"></feTurbulence>
+              <feColorMatrix type="saturate" values="0"></feColorMatrix>
+              <feComponentTransfer>
+                <feFuncR type="linear" slope="2.1" intercept="-.55"></feFuncR>
+                <feFuncG type="linear" slope="2.1" intercept="-.55"></feFuncG>
+                <feFuncB type="linear" slope="2.1" intercept="-.55"></feFuncB>
+                <feFuncA type="linear" slope="0" intercept="1"></feFuncA>
+              </feComponentTransfer>
+            </filter>
+          </svg>
+          <button type="button" class="part-two-play" id="part-two-play" aria-label="播放音乐">
+            <div class="part-two-disc"><img src="work/hero/1.jpg" alt=""><canvas class="part-two-fluid" width="512" height="512" aria-hidden="true"></canvas></div>
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+      <div class="attio-meta-strip" id="attio-meta-strip"></div>
+      <div class="modal-body-columns">
+        <div class="modal-visual">
+          <img id="modal-media" alt="" hidden />
+          <div class="modal-visual-overlay" id="modal-visual-caption"></div>
+        </div>
+        <div class="modal-info">
+          <div id="modal-dynamic-body"></div>
         </div>
       </div>
     </div>
@@ -1249,7 +2035,8 @@
 
   <audio id="bgm-player" loop preload="auto" playsinline webkit-playsinline></audio>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="works-data.js"></script>
+  <script src="part-two-fluid.js"></script>
   <script>
     const AUDIO_MIRRORS = [
       "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/",
@@ -1289,7 +2076,7 @@
           { time: "2017.08 – 2020.08", text: "广州昭阳和牧场广告有限公司 · 美术指导" },
           { time: "2021.01 – 2021.06", text: "广州市奔步广告有限公司 · 设计师" }
         ],
-        linerNote: "在快消与地产的黄金浪潮里打磨视觉秩序，像迪斯科灯球下第一圈稳健旋转的纹路。",
+        linerNote: "在快消与地产的黄金浪潮里，打磨视觉秩序，像迪斯科灯球下第一圈稳健旋转的纹路。",
         specs: "服务品牌矩阵：保利地产 · 合景 · 新鸿基 · 山东健康 · 中海 · 融创 · 立白 · 康师傅 · 红牛 · 果倍爽 · 维他可可"
       },
       {
@@ -1316,12 +2103,12 @@
         seed: 2.4,
         spinSpeed: 0.85,
         effectMode: "star-beacons",
-        visualCaption: "星轨 02 // 广州 · 2021–2023 · 星环信号光点脉冲",
+        visualCaption: "星轨 02 // 广州 · 2021–2023 · Part 2 作品集（名创优品 · 月光水手）",
         careers: [
           { time: "2021.06 – 2022.08", text: "广州白鹿青崖广告有限公司 · 美术指导（服务心相印纸巾、星河地产）" },
           { time: "2022.08 – 2023.05", text: "职业沉淀与技能重构期 · 闭关自学三维建模渲染与早期人工智能视觉生成" }
         ],
-        linerNote: "喧嚣退潮后主动按下暂停键，在三维空间与早期算法里重新校准自己的视觉坐标系。",
+        linerNote: "喧嚣退潮后，主动按下暂停键，在三维空间与早期算法里重新校准自己的视觉坐标系。",
         specs: "能力跃迁：平面主视觉 ➔ 三维建模渲染 ➔ 早期智能视觉探索"
       },
       {
@@ -1493,7 +2280,6 @@
     let lensRadius = 0;
     let targetLensRadius = 0;
 
-    // 局部扫描行微抖动与解码字符闪烁状态
     let glitchTimer = 1.35;
     let glitchActive = 0;
     let glitchBandCenter = 0;
@@ -1509,19 +2295,12 @@
     let heatGrid = new Float32Array(cols * rows);
     let lastGrainSoundTime = 0;
 
-    // 离屏缓冲画布：用于渲染完整黑胶唱片并进行无边框羽化合成
     const vinylBuffer = document.createElement("canvas");
     const vinylBufCtx = vinylBuffer.getContext("2d");
 
-    // Track 01 斜向光学扫描带专用离屏画布
     const scanVinylBuffer = document.createElement("canvas");
     const scanVinylBufCtx = scanVinylBuffer.getContext("2d");
 
-    // 唱臂落针时的针尖涟漪与当前 ASCII 坐标
-    let stylusScreenPos = { x: width * 0.5, y: height * 0.5 };
-    let isStylusEngaged = false;
-
-    // 计算点 (px, py) 到线段 (ax, ay)-(bx, by) 的最短距离
     function distToSegment(px, py, ax, ay, bx, by) {
       const vx = bx - ax;
       const vy = by - ay;
@@ -1541,24 +2320,30 @@
     let freqData = null;
     let mediaSourceConnected = false;
     let audioEnergy = 0;
-    let ambientPadNodes = null;
-    let synthSequencerTimer = null;
-    let synthStep = 0;
     let externalAudioReady = false;
     let currentMirrorIdx = 0;
     let mirrorFallbackTimer = null;
     const audioBtn = document.getElementById("audio-btn");
+    const modalAudioBtn = document.getElementById("modal-audio-btn");
 
-    const TRACK_SYNTH_PATTERNS = [
-      // 01: 复古迪斯科温暖律动
-      { tempo: 240, notes: [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63] },
-      // 02: 民谣摇滚空灵分解
-      { tempo: 310, notes: [220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 261.63] },
-      // 03: 沉静转场深邃低音
-      { tempo: 340, notes: [196.00, 246.94, 293.66, 369.99, 392.00, 369.99, 293.66, 246.94] },
-      // 04: 弦乐抒情宽广琶音
-      { tempo: 290, notes: [246.94, 293.66, 369.99, 440.00, 493.88, 587.33, 493.88, 369.99] }
-    ];
+    if (modalAudioBtn) {
+      modalAudioBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (audioBtn) audioBtn.click();
+      });
+    }
+
+    function syncAudioButtonsUI() {
+      const label = audioEnabled ? "声音：开启" : "声音：静音";
+      if (audioBtn) {
+        audioBtn.textContent = label;
+        audioBtn.classList.toggle("active", audioEnabled);
+      }
+      if (modalAudioBtn) {
+        modalAudioBtn.textContent = label;
+        modalAudioBtn.classList.toggle("active", audioEnabled);
+      }
+    }
 
     function createReverbImpulse(ctx, duration = 3.2, decay = 2.4) {
       const rate = ctx.sampleRate;
@@ -1602,20 +2387,6 @@
       dryGain.connect(masterGain);
       wetGain.connect(masterGain);
       masterGain.connect(audioCtx.destination);
-    }
-
-    function connectMediaAnalyser() {
-      mediaSourceConnected = false;
-    }
-
-    function startWarmAmbientBed() {
-      // 已关闭合成器环境底噪，避免在真实歌曲加载前产生干扰音
-      return;
-    }
-
-    function startSynthMusicLoop() {
-      // 已关闭歌曲加载前的合成器循环提示音（噔噔噔噔）
-      return;
     }
 
     function tryNextAudioMirror() {
@@ -1664,9 +2435,6 @@
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume().catch(() => {});
       }
-      startWarmAmbientBed();
-      startSynthMusicLoop();
-      connectMediaAnalyser();
 
       if (bgmPlayer && !bgmPlayer.dataset.unlocked) {
         bgmPlayer.dataset.unlocked = "1";
@@ -1689,8 +2457,7 @@
           }
         }
       }
-      audioBtn.textContent = audioEnabled ? "声音：开启" : "声音：静音";
-      audioBtn.classList.toggle("active", audioEnabled);
+      syncAudioButtonsUI();
     }
 
     audioBtn.addEventListener("click", (e) => {
@@ -1706,8 +2473,7 @@
       if (audioEnabled && isSpinning && bgmPlayer.paused && bgmPlayer.src) {
         bgmPlayer.play().catch(() => {});
       }
-      audioBtn.textContent = audioEnabled ? "声音：开启" : "声音：静音";
-      audioBtn.classList.toggle("active", audioEnabled);
+      syncAudioButtonsUI();
     });
 
     ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach((evtName) => {
@@ -1770,7 +2536,6 @@
 
     const nodeElements = [];
     const lineElements = [];
-    const orbitPathElements = [];
     let polyElement = null;
 
     function selectTrack(idx, autoPlay = true) {
@@ -1884,7 +2649,6 @@
       const { cx, cy } = getPlanetCenter();
       const s = getBaseScale();
 
-      // 01–04 章节节点：按星图弧形排布在星盘左下至右侧外围，并用细线网络彼此及与中心相连
       if (art.type === "track") {
         const orbitCx = width * 0.5;
         const orbitCy = isMobileViewport() ? height * 0.37 : height * 0.48;
@@ -1892,7 +2656,6 @@
           ? Math.min(width * 0.25, height * 0.18)
           : Math.min(width, height) * 0.25) * zoom;
 
-        // 极轻微的宇宙失重呼吸微浮，不跑偏、不重叠
         const floatX = Math.cos(orbitTime * 0.65 + (art.orbitPhase || 0)) * 3.2;
         const floatY = Math.sin(orbitTime * 0.85 + (art.orbitPhase || 0) * 1.3) * 3.8;
 
@@ -1906,9 +2669,7 @@
           const off = mobileNet[art.id] || { x: art.dx, y: art.dy };
           return {
             x: orbitCx + off.x * stableScale + floatX * 0.5,
-            y: orbitCy + off.y * stableScale + floatY * 0.5,
-            z: 1,
-            depthScale: 1
+            y: orbitCy + off.y * stableScale + floatY * 0.5
           };
         }
 
@@ -1921,37 +2682,21 @@
         const off = desktopNet[art.id] || { x: art.dx, y: art.dy };
         return {
           x: orbitCx + off.x * stableScale + floatX,
-          y: orbitCy + off.y * stableScale + floatY,
-          z: 1,
-          depthScale: 1
+          y: orbitCy + off.y * stableScale + floatY
         };
       }
 
-      // 05 主理人档案节点：作为外围观测站锚定在右下方（与 03/04 错开）
       if (isMobileViewport()) {
         return {
           x: cx + 1.06 * s,
-          y: cy + 1.16 * s,
-          z: 1,
-          depthScale: 1
+          y: cy + 1.16 * s
         };
       }
       return {
         x: cx + 1.18 * s,
-        y: cy + 0.66 * s,
-        z: 1,
-        depthScale: 1
+        y: cy + 0.66 * s
       };
     }
-
-    const armCanvas = document.getElementById("tonearm-3d-canvas");
-    let armScene = null;
-    let armCamera = null;
-    let armRenderer = null;
-    let armRootGroup = null;
-    let armPivotGroup = null;
-    let stylusGlowMesh = null;
-    let stylusLight = null;
 
     function positionPreviewCard(art) {
       const pos = getNodeScreenPos(art);
@@ -1972,14 +2717,12 @@
       previewCard.style.top = `${top}px`;
     }
 
-    // 计算唱臂在当前视角下的枢轴点、尾配重、J型臂管与唱针落点
     function getTonearmGeometry(cx, cy, s) {
       const breathTilt = Math.sin(time * 0.95) * 0.015;
       const tiltX = 0.25 + smoothNormY * 0.11 + breathTilt;
       const tiltZ = -0.22 + smoothNormX * 0.11;
       const perspectiveY = Math.sin(tiltX);
 
-      // 枢轴位于右上方外侧，唱针摆动时落于星环音轨范围（r ≈ 0.78~1.38）
       const localPivotX = s * 1.48;
       const localPivotY = -s * 0.42;
       const cosZ = Math.cos(tiltZ);
@@ -1992,11 +2735,9 @@
       const tailLen = s * 0.22;
       const baseAngle = Math.PI * 0.82 + currentArmAngle * 0.48;
 
-      // 尾配重端
       const tailX = pivotX - Math.cos(baseAngle) * tailLen;
       const tailY = pivotY - Math.sin(baseAngle) * tailLen * Math.max(0.55, perspectiveY);
 
-      // J 型臂管中段与唱头端
       const midAngle = baseAngle + 0.12;
       const midX = pivotX + Math.cos(midAngle) * (armLen * 0.56);
       const midY = pivotY + Math.sin(midAngle) * (armLen * 0.56) * Math.max(0.55, perspectiveY);
@@ -2008,15 +2749,11 @@
       return { pivotX, pivotY, tailX, tailY, midX, midY, tipX, tipY, tipAngle };
     }
 
-    // 绘制与 HUD 准星和连线同风格的 ASCII 观测唱臂刻度与导引线
     function drawAsciiTonearmOverlay(cx, cy, s) {
       const geom = getTonearmGeometry(cx, cy, s);
-      stylusScreenPos = { x: geom.tipX, y: geom.tipY };
-      isStylusEngaged = isSpinning;
 
       ctx.save();
 
-      // 1. 枢轴到针尖的微弱测绘参考线
       ctx.strokeStyle = isSpinning ? "rgba(134, 187, 174, 0.34)" : "rgba(161, 154, 142, 0.16)";
       ctx.lineWidth = 0.9;
       ctx.setLineDash([3, 3]);
@@ -2026,7 +2763,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 2. 枢轴基座外框与十字中心
       ctx.strokeStyle = "rgba(134, 187, 174, 0.55)";
       ctx.lineWidth = 1;
       ctx.strokeRect(geom.pivotX - 7, geom.pivotY - 7, 14, 14);
@@ -2037,7 +2773,6 @@
       ctx.lineTo(geom.pivotX, geom.pivotY + 10);
       ctx.stroke();
 
-      // 3. 唱针落点准星与播放时的声波涟漪环
       const tipColor = isSpinning ? "rgba(158, 240, 220, 0.92)" : "rgba(209, 170, 134, 0.65)";
       ctx.strokeStyle = tipColor;
       ctx.beginPath();
@@ -2056,7 +2791,6 @@
         ctx.stroke();
       }
 
-      // 4. 极简等宽遥测标注（移动端隐藏防止超出右屏边缘）
       if (!isMobileViewport()) {
         ctx.font = `8.5px "SF Mono", "JetBrains Mono", Consolas, monospace`;
         ctx.fillStyle = isSpinning ? "rgba(134, 187, 174, 0.85)" : "rgba(161, 154, 142, 0.65)";
@@ -2068,18 +2802,582 @@
       ctx.restore();
     }
 
+    const CHAPTER_HERO_META = {
+      "01": {
+        kicker: "SIDE A · TRACK 01",
+        titleMain: "黄金时代的舞池",
+        titleDim: "",
+        sub: "商业与地产视觉基石"
+      },
+      "02": {
+        kicker: "SIDE A · TRACK 02",
+        titleMain: "喧嚣之外的暗涌",
+        titleDim: "",
+        sub: ""
+      },
+      "03": {
+        kicker: "SIDE B · TRACK 03",
+        titleMain: "无声的转场",
+        titleDim: "",
+        sub: "三维盲测破格与全链路淬炼"
+      },
+      "04": {
+        kicker: "SIDE B · TRACK 04",
+        titleMain: "跨越山海的弦乐",
+        titleDim: "",
+        sub: "跨界互联网大厂全链路视觉"
+      },
+      "05": {
+        kicker: "LINER NOTES · 05",
+        titleMain: "主理人档案与联系",
+        titleDim: "",
+        sub: "全链路创意视觉设计师"
+      }
+    };
+
+    function buildTopCareerCells(item) {
+      if (item.type === "profile") {
+        return [
+          { icon: "学历", head: "华南师范大学", desc: item.education },
+          { icon: "能力 01", head: "平面与界面视觉", desc: `${item.skills[0]} · ${item.skills[1]}` },
+          { icon: "能力 02", head: "三维与视频智能", desc: `${item.skills[2]} · ${item.skills[3]}` },
+          { icon: "工具", head: "全栈设计工具箱", desc: item.tools }
+        ];
+      }
+      const list = (item.careers || []).slice(0, 4);
+      const cells = list.map((c, idx) => ({
+        icon: c.time,
+        head: c.text.split(" · ")[0] || `履历 ${idx + 1}`,
+        desc: c.text
+      }));
+      const cellLimit = item.id === "02" ? 3 : 4;
+      while (cells.length < cellLimit) {
+        if (cells.length === 2 && item.id !== "02") {
+          cells.push({
+            icon: "内页手记",
+            head: "阶段沉淀",
+            desc: item.linerNote
+          });
+        } else {
+          cells.push({
+            icon: "交付维度",
+            head: "核心产出",
+            desc: item.specs
+          });
+        }
+      }
+      return cells.slice(0, 4);
+    }
+
+    const partTwoOrbit = document.getElementById("part-two-orbit");
+    const partTwoPlay = document.getElementById("part-two-play");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const discDock = document.getElementById("chapter-disc-dock");
+    let dockFrame = 0;
+
+    function updateDiscDock() {
+      dockFrame = 0;
+      const active = !partTwoOrbit.hidden && modalBackdrop.classList.contains("open");
+      const scroll = modalBackdrop.scrollTop;
+      if (!active || scroll <= 1) {
+        if (partTwoPlay.parentElement !== partTwoOrbit) partTwoOrbit.appendChild(partTwoPlay);
+        discDock.hidden = true;
+        partTwoOrbit.style.removeProperty("--dock-progress");
+        return;
+      }
+
+      const orbit = partTwoOrbit.getBoundingClientRect();
+      const audio = modalAudioBtn.getBoundingClientRect();
+      const sourceSize = orbit.width * .63;
+      const sourceX = orbit.left + (orbit.width - sourceSize) / 2;
+      const sourceY = orbit.top + (orbit.height - sourceSize) / 2;
+      const targetSize = Math.max(44, audio.height + 12);
+      const targetX = audio.left - targetSize - 8;
+      const targetY = audio.top + (audio.height - targetSize) / 2;
+      const distance = Math.max(100, sourceY + scroll - targetY);
+      const fraction = Math.min(1, scroll / distance);
+      const progress = reducedMotion.matches ? Number(fraction === 1) : fraction * fraction * (3 - 2 * fraction);
+      const blend = (start, end) => start + (end - start) * progress;
+      const size = blend(sourceSize, targetSize);
+      const iconSize = Math.max(46, Math.min(78, innerWidth * .052));
+      discDock.style.left = blend(sourceX, targetX) + "px";
+      discDock.style.top = blend(sourceY, targetY) + "px";
+      discDock.style.width = size + "px";
+      discDock.style.height = size + "px";
+      discDock.style.setProperty("--dock-icon-size", blend(iconSize, 19) + "px");
+      discDock.style.setProperty("--dock-icon-opacity", Math.max(0, 1 - progress * 1.34));
+      partTwoOrbit.style.setProperty("--dock-progress", progress);
+      discDock.hidden = false;
+      if (partTwoPlay.parentElement !== discDock) discDock.appendChild(partTwoPlay);
+    }
+
+    function queueDiscDock() {
+      if (!dockFrame) dockFrame = requestAnimationFrame(updateDiscDock);
+    }
+
+    modalBackdrop.addEventListener("scroll", queueDiscDock, { passive: true });
+    window.addEventListener("resize", queueDiscDock);
+
+    const fluidCanvas = partTwoPlay.querySelector(".part-two-fluid");
+    const fluidImage = partTwoPlay.querySelector(".part-two-disc img");
+    let fluidRenderer;
+    let inkBeat = 0;
+    let inkFrame = 0;
+    let inkTime = 0;
+    let fluidTime = 0;
+    let fluidStep = 0;
+
+    function renderPartTwoInk(now) {
+      const elapsed = inkTime ? Math.min(.05, (now - inkTime) / 1000) : 0;
+      inkTime = now;
+      let beat = 0;
+      if (discAudioBuffer && discAudioUrl === bgmPlayer.currentSrc) {
+        const samples = discAudioBuffer.getChannelData(0);
+        const rate = discAudioBuffer.sampleRate;
+        const position = Math.floor(bgmPlayer.currentTime * rate);
+        const recent = measureBass(samples, rate, position - rate * .05, .05);
+        const baseline = measureBass(samples, rate, position - rate * .27, .20);
+        beat = Math.min(1, Math.max(0, (recent - baseline * 1.1) * 12));
+      }
+      const response = beat > inkBeat ? .035 : .24;
+      inkBeat += (beat - inkBeat) * (1 - Math.exp(-elapsed / response));
+      fluidTime += elapsed * (1 + inkBeat * .12);
+      fluidStep += elapsed;
+      if (fluidRenderer === undefined && fluidImage.complete && fluidImage.naturalWidth) {
+        fluidRenderer = createPartTwoFluid(fluidCanvas, fluidImage);
+      }
+      if (fluidRenderer && fluidImage.complete && fluidImage.naturalWidth && fluidStep >= 1 / 30) {
+        const rendered = fluidRenderer(fluidStep, fluidTime, inkBeat);
+        fluidCanvas.style.opacity = rendered ? 1 : 0;
+        if (!rendered) fluidRenderer = null;
+        fluidStep = 0;
+      }
+      partTwoOrbit.style.setProperty("--pulse", (inkBeat * .4).toFixed(3));
+      partTwoOrbit.style.setProperty("--turn", (fluidTime * 3).toFixed(2) + "deg");
+      inkFrame = requestAnimationFrame(renderPartTwoInk);
+    }
+
+    function measureBass(samples, rate, start, duration) {
+      const stride = Math.max(1, Math.floor(rate / 2200));
+      const end = Math.min(samples.length, Math.floor(start + duration * rate));
+      const smoothing = 1 - Math.exp(-2 * Math.PI * 170 * stride / rate);
+      let bass = 0;
+      let sum = 0;
+      let count = 0;
+      for (let i = Math.max(0, Math.floor(start)); i < end; i += stride) {
+        bass += (samples[i] - bass) * smoothing;
+        sum += bass * bass;
+        count++;
+      }
+      return count ? Math.sqrt(sum / count) : 0;
+    }
+
+    function syncPartTwoInk() {
+      const motionAllowed = !reducedMotion.matches || partTwoPlay.classList.contains("motion-enabled");
+      const shouldAnimate = !partTwoOrbit.hidden &&
+        motionAllowed && !bgmPlayer.paused && !bgmPlayer.ended;
+      if (shouldAnimate) {
+        if (!inkFrame) inkFrame = requestAnimationFrame(renderPartTwoInk);
+      } else {
+        cancelAnimationFrame(inkFrame);
+        inkFrame = 0;
+        inkTime = 0;
+        inkBeat = 0;
+        fluidStep = 0;
+        fluidCanvas.style.opacity = 0;
+      }
+    }
+
+    let discAudioUrl = "";
+    let discAudioBuffer = null;
+    const waterFlow = document.getElementById("part-two-water-flow");
+    const waterDepth = document.getElementById("part-two-water-depth");
+    let waterEnergy = 0;
+    let previousWaterFrame = null;
+
+    function syncPartTwoPlayback() {
+      syncPartTwoInk();
+      const playing = !bgmPlayer.paused && !bgmPlayer.ended;
+      partTwoPlay.setAttribute("aria-label", playing ? "暂停音乐" : "播放音乐");
+      partTwoPlay.classList.toggle("is-playing", playing);
+      const url = bgmPlayer.currentSrc;
+      if (partTwoOrbit.hidden || (reducedMotion.matches && !partTwoPlay.classList.contains("motion-enabled")) || !playing || !url || url === discAudioUrl) return;
+
+      // Decode separately so a mirror with restricted CORS cannot mute playback.
+      discAudioUrl = url;
+      discAudioBuffer = null;
+      const track = ARCHIVE_NODES[modalArtIndex];
+      const mirrors = track?.audioFile ? AUDIO_MIRRORS.map(mirror => mirror + track.audioFile) : [];
+      decodePartTwoAudio([url, ...mirrors.filter(mirror => mirror !== url)])
+        .then(buffer => {
+          if (discAudioUrl === url) discAudioBuffer = buffer;
+        })
+        .catch(() => {});
+    }
+
+    async function decodePartTwoAudio(sources) {
+      for (const source of sources) {
+        try {
+          const response = await fetch(source, { signal: AbortSignal.timeout(9000) });
+          if (!response.ok) continue;
+          const bytes = await response.arrayBuffer();
+          initAudio();
+          return await audioCtx.decodeAudioData(bytes);
+        } catch {
+          // A mirror may work for playback but forbid analysis requests.
+        }
+      }
+      return null;
+    }
+
+    for (const event of ["play", "playing", "pause", "ended", "emptied", "error"]) {
+      bgmPlayer.addEventListener(event, syncPartTwoPlayback);
+    }
+
+    partTwoPlay.addEventListener("click", () => {
+      if (reducedMotion.matches && !partTwoPlay.classList.contains("motion-enabled")) {
+        partTwoPlay.classList.add("motion-enabled");
+        if (!bgmPlayer.paused) {
+          syncPartTwoPlayback();
+          return;
+        }
+      }
+      unlockAudioOnGesture();
+      if (!bgmPlayer.paused) stopPlayback();
+      else selectTrack(modalArtIndex, true);
+    });
+
+    const auroraCanvas = document.getElementById("chapter-aurora");
+    const auroraCtx = auroraCanvas.getContext("2d");
+    let lastAuroraFrame = -1;
+    const auroraPixels = auroraCtx?.createImageData(auroraCanvas.width, auroraCanvas.height);
+
+    function drawChapterAurora(now) {
+      const frame = reducedMotion.matches ? 0 : Math.floor(now / 48);
+      if (!auroraPixels || lastAuroraFrame === frame) return;
+      lastAuroraFrame = frame;
+      const phase = frame * .048 * .21;
+      const { width, height, data } = auroraPixels;
+      let index = 0;
+
+      for (let y = 0; y < height; y++) {
+        const v = y / (height - 1);
+        const cross = Math.sin(v * 5.4 - phase * .8);
+        for (let x = 0; x < width; x++) {
+          const u = x / (width - 1);
+          // Bend each band locally so the folds travel through the color.
+          const bend = Math.sin(u * 5.7 + cross * .82 + phase) * .19;
+          const fold = Math.sin(u * 9.6 - v * 3.5 - phase * .69) * .088;
+          const drift = Math.sin(v * 8.2 + u * 4.4 + phase * .58) * .065;
+          const coordinate = v + bend + fold + drift - u * .15;
+          const broad = Math.exp(-((coordinate - .72) ** 2) / .062);
+          const rim = Math.exp(-((coordinate - .63) ** 2) / .0038);
+          const deep = Math.exp(-((coordinate - 1.03) ** 2) / .035);
+          const edge = (.2 + u * .8) * (.32 + v * .68);
+          const bridge = Math.exp(-((coordinate - .81) ** 2) / .011) *
+            Math.exp(-((u - .56) ** 2) / .09);
+          const light = (broad * .4 + rim * .29 + deep * .17) * edge + bridge * .14;
+          const highlight = rim * edge * .075;
+          data[index++] = 10 + 43 * light + 60 * highlight;
+          data[index++] = 13 + 77 * light + 84 * highlight;
+          data[index++] = 12 + 66 * light + 76 * highlight;
+          data[index++] = 255;
+        }
+      }
+      auroraCtx.putImageData(auroraPixels, 0, 0);
+    }
+
+    function drawPartTwoDisc() {
+      const now = performance.now();
+      const elapsed = previousWaterFrame === null ? 0 : Math.min(.05, (now - previousWaterFrame) / 1000);
+      previousWaterFrame = now;
+      const motionAllowed = !reducedMotion.matches || partTwoPlay.classList.contains("motion-enabled");
+      const playing = motionAllowed && !bgmPlayer.paused && !bgmPlayer.ended;
+      const fallback = playing && !fluidRenderer;
+      const target = fallback ? .58 + inkBeat * .42 : 0;
+      waterEnergy += (target - waterEnergy) * (1 - Math.exp(-elapsed / .3));
+      waterFlow.setAttribute("dx", (Math.sin(fluidTime * .71) * 23).toFixed(2));
+      waterFlow.setAttribute("dy", (Math.cos(fluidTime * .49) * 27).toFixed(2));
+      waterDepth.setAttribute("scale", (waterEnergy * 58).toFixed(2));
+    }
+
+    function buildMinisoCase(group) {
+      const section = document.createElement("section");
+      section.className = "miniso-case";
+      const characterImages = new Set(group.characters.map(character => character.image));
+      const extensions = group.media.filter(media => media.src !== group.cover && !characterImages.has(media.src));
+      const fact = (label, desc) => `
+        <div class="miniso-case-fact"><h4>${label}</h4><p>${desc}</p></div>
+      `;
+      section.innerHTML = `
+        <header class="miniso-case-header">
+          <div>
+            <p class="miniso-case-tag">名创优品 / ${group.tag}</p>
+            <h2>名气办公室</h2>
+          </div>
+          <p class="miniso-case-summary">${group.goal}</p>
+        </header>
+        <img src="${group.cover}" alt="Zao 造起来活动主视觉" loading="lazy">
+        <section class="miniso-case-section miniso-case-strategy">
+          <div class="miniso-case-strategy-row">
+            <h3>项目背景与目标</h3>
+            <div class="miniso-case-grid miniso-case-pair">
+              ${fact("项目背景", group.background)}
+              ${fact("项目目标", group.goal)}
+            </div>
+          </div>
+          <div class="miniso-case-strategy-row">
+            <h3>消费者洞察</h3>
+            <div class="miniso-case-grid miniso-case-pair">
+              ${group.insights.map(insight => fact(insight.label, insight.desc)).join("")}
+            </div>
+          </div>
+          <div class="miniso-case-strategy-row">
+            <h3>商业化路径</h3>
+            <div class="miniso-case-grid miniso-case-three">
+              ${group.commercialPath.map(step => fact(step.label, step.desc)).join("")}
+            </div>
+          </div>
+        </section>
+        <section class="miniso-case-section">
+          <h3>名气办公室的五位角色</h3>
+          <div class="miniso-case-grid miniso-case-cast">
+            ${group.characters.map(character => `
+              <article class="miniso-case-character">
+                <img src="${character.image}" alt="${character.name}" loading="lazy">
+                <div class="miniso-case-character-copy">
+                  <h4>${character.name.replace(" -- ", " · ")}</h4>
+                  <blockquote>${character.quote}</blockquote>
+                  <ul>${character.traits.map(trait => `<li>${trait}</li>`).join("")}</ul>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+        <section class="miniso-case-section">
+          <h3>产品视觉延展</h3>
+          <div class="miniso-case-grid miniso-case-extensions">
+            ${extensions.map((media, index) => `<img src="${media.src}" alt="名创优品产品视觉延展 ${index + 1}" loading="lazy">`).join("")}
+          </div>
+        </section>
+      `;
+      return section;
+    }
+
     function openModal(idx) {
       modalArtIndex = idx;
       const item = ARCHIVE_NODES[idx];
       modalVisualCaption.textContent = item.visualCaption;
+      modalBackdrop.scrollTop = 0;
 
-      if (item.image) {
+      const heroMeta = CHAPTER_HERO_META[item.id] || {
+        kicker: `TRACK ${item.id}`,
+        titleMain: item.title,
+        titleDim: "",
+        cells: []
+      };
+      const heroKickerEl = document.getElementById("attio-hero-kicker");
+      const heroTitleEl = document.getElementById("attio-hero-title");
+      const heroSubEl = document.getElementById("attio-hero-sub");
+      const metaStripEl = document.getElementById("attio-meta-strip");
+
+      if (heroKickerEl) heroKickerEl.textContent = heroMeta.kicker;
+      if (heroTitleEl) {
+        heroTitleEl.textContent = heroMeta.titleMain;
+      }
+      if (heroSubEl) {
+        heroSubEl.textContent = heroMeta.sub || "";
+        if (item.id === "02") {
+          const split = item.linerNote.lastIndexOf("，") + 1;
+          heroSubEl.replaceChildren(item.linerNote.slice(0, split), document.createElement("br"), item.linerNote.slice(split));
+        }
+      }
+      const heroNoteEl = document.getElementById("attio-hero-note");
+      heroNoteEl.textContent = item.id === "01" ? item.linerNote : "";
+      heroNoteEl.hidden = !heroNoteEl.textContent;
+      const discArt = { "01": "work/hero/2.jpg", "02": "work/hero/1.jpg" }[item.id];
+      const hero = document.getElementById("attio-hero");
+      const modalCard = document.getElementById("modal-card");
+      modalCard.classList.toggle("has-disc-cover", Boolean(discArt));
+      modalCard.dataset.chapter = item.id;
+      partTwoOrbit.hidden = !discArt;
+      if (discArt) {
+        document.getElementById("chapter-hero-copy").append(metaStripEl);
+        if (fluidImage.getAttribute("src") !== discArt) {
+          fluidCanvas.style.opacity = 0;
+          fluidImage.src = discArt;
+          const artwork = 'url("' + discArt + '")';
+          partTwoOrbit.style.setProperty("--chapter-disc-art", artwork);
+          discDock.style.setProperty("--chapter-disc-art", artwork);
+        }
+      } else {
+        hero.after(metaStripEl);
+      }
+      syncPartTwoPlayback();
+      const careerCells = buildTopCareerCells(item);
+      if (metaStripEl) {
+        metaStripEl.innerHTML = careerCells.map((cell) => `
+          <div class="attio-meta-cell">
+            <span class="attio-meta-icon">${cell.icon}</span>
+            <div class="attio-meta-head">${cell.head}</div>
+            <div class="attio-meta-desc">${cell.desc}</div>
+          </div>
+        `).join("");
+      }
+
+      const oldGallery = document.getElementById("modal-p2-gallery");
+      if (oldGallery) oldGallery.remove();
+
+      modalHdCanvas.hidden = false;
+      syncAudioButtonsUI();
+      if (item.image && item.image.trim() !== "") {
         modalMedia.src = item.image;
         modalMedia.hidden = false;
-        modalHdCanvas.hidden = true;
       } else {
+        modalMedia.removeAttribute("src");
         modalMedia.hidden = true;
-        modalHdCanvas.hidden = false;
+      }
+
+      const worksList = (typeof PORTFOLIO_WORKS !== "undefined" && PORTFOLIO_WORKS[item.id])
+        ? PORTFOLIO_WORKS[item.id]
+        : [];
+
+      modalCard.dataset.hasWorks = String(worksList.length > 0);
+      if (worksList.length > 0) {
+        const galleryWrap = document.createElement("div");
+        galleryWrap.id = "modal-p2-gallery";
+        galleryWrap.className = "modal-p2-gallery";
+
+        worksList.forEach((group) => {
+          if (group.layout === "miniso-case") {
+            galleryWrap.appendChild(buildMinisoCase(group));
+            return;
+          }
+          const groupEl = document.createElement("section");
+          groupEl.className = "modal-p2-group";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "modal-p2-group-title";
+          titleEl.innerHTML = `<span>${group.title}</span><span class="modal-p2-group-tag">${group.tag || ""}</span>`;
+
+          const briefEl = document.createElement("div");
+          briefEl.className = "modal-p2-brief";
+
+          if (group.background) {
+            briefEl.innerHTML += `
+              <div class="modal-p2-brief-block">
+                <span class="modal-p2-brief-badge">项目背景</span>
+                <p class="modal-p2-brief-text">${group.background}</p>
+              </div>
+            `;
+          }
+
+          if (group.goal) {
+            briefEl.innerHTML += `
+              <div class="modal-p2-brief-block">
+                <span class="modal-p2-brief-badge">项目目的</span>
+                <p class="modal-p2-brief-text">${group.goal}</p>
+              </div>
+            `;
+          }
+
+          if (Array.isArray(group.insights) && group.insights.length > 0) {
+            briefEl.innerHTML += `
+              <div class="modal-p2-brief-block">
+                <span class="modal-p2-brief-badge">消费者洞察</span>
+                <div class="modal-p2-subgrid">
+                  ${group.insights.map((ins) => `
+                    <div class="modal-p2-subcell">
+                      <div class="modal-p2-subcell-title">● ${ins.label}</div>
+                      <div class="modal-p2-subcell-desc">${ins.desc}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          }
+
+          if (Array.isArray(group.commercialPath) && group.commercialPath.length > 0) {
+            briefEl.innerHTML += `
+              <div class="modal-p2-brief-block">
+                <span class="modal-p2-brief-badge">商业化路径与延展</span>
+                <div class="modal-p2-subgrid">
+                  ${group.commercialPath.map((cp) => `
+                    <div class="modal-p2-subcell">
+                      <div class="modal-p2-subcell-title">● ${cp.label}</div>
+                      <div class="modal-p2-subcell-desc">${cp.desc}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          }
+
+          if (Array.isArray(group.characters) && group.characters.length > 0) {
+            briefEl.innerHTML += `
+              <div class="modal-p2-brief-block">
+                <span class="modal-p2-brief-badge">角色设定与性格</span>
+                <div class="modal-p2-char-list">
+                  ${group.characters.map((ch) => `
+                    <div class="modal-p2-char-card">
+                      <div class="modal-p2-char-head">
+                        <span class="modal-p2-char-name">${ch.name}</span>
+                        <span class="modal-p2-char-quote">${ch.quote}</span>
+                      </div>
+                      <ul class="modal-p2-char-traits">
+                        ${(ch.traits || []).map((tr) => `<li>· ${tr}</li>`).join("")}
+                      </ul>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          }
+
+          if (group.story && !group.background && !group.goal) {
+            const storyEl = document.createElement("p");
+            storyEl.className = "modal-p2-story";
+            storyEl.textContent = group.story;
+            briefEl.appendChild(storyEl);
+          }
+
+          const gridEl = document.createElement("div");
+          gridEl.className = "modal-p2-grid";
+
+          (group.media || []).forEach((mediaItem, mIdx) => {
+            const isCover = mediaItem.src === group.cover;
+            const figure = document.createElement("figure");
+            figure.className = "modal-p2-item" + (isCover ? " is-cover" : "");
+
+            if (mediaItem.type === "video") {
+              const video = document.createElement("video");
+              video.src = mediaItem.src;
+              if (mediaItem.poster) video.poster = mediaItem.poster;
+              video.controls = true;
+              video.preload = "metadata";
+              video.playsInline = true;
+              figure.appendChild(video);
+            } else {
+              const img = document.createElement("img");
+              img.src = mediaItem.src;
+              img.alt = `${group.title} - ${mIdx + 1}`;
+              img.addEventListener("error", () => {
+                img.alt = `图片路径未加载：${mediaItem.src}`;
+              });
+              figure.appendChild(img);
+            }
+
+            gridEl.appendChild(figure);
+          });
+
+          groupEl.appendChild(titleEl);
+          groupEl.appendChild(briefEl);
+          groupEl.appendChild(gridEl);
+          galleryWrap.appendChild(groupEl);
+        });
+
+        if (discArt) hero.after(galleryWrap);
+        else modalVisualCaption.before(galleryWrap);
       }
 
       const progressPct = ((idx + 1) / ARCHIVE_NODES.length) * 100;
@@ -2116,30 +3414,26 @@
         `;
       } else {
         modalDynamicBody.innerHTML = `
-          <div class="modal-kicker">第 ${item.id} 轨 · ${item.bgmName}</div>
-          <h2 class="modal-title">${item.title}</h2>
-          <div class="modal-subtitle">${item.subtitle}</div>
-
-          <div class="modal-section-label">履历轨迹</div>
-          <ul class="modal-career-list">
-            ${item.careers.map((c) => `<li><span class="time-tag">${c.time}</span><span>${c.text}</span></li>`).join("")}
-          </ul>
-
-          <div class="modal-section-label">内页手记</div>
+          ${item.id === "01" ? "" : `
+          <div class="modal-section-label">内页手记 · ${item.bgmName}</div>
           <div class="modal-liner-note">${item.linerNote}</div>
-
+          `}
           <div class="modal-specs">${item.specs}</div>
           <div class="modal-progress-track"><div class="modal-progress-bar" style="width:${progressPct}%"></div></div>
         `;
       }
 
       modalBackdrop.classList.add("open");
+      updateDiscDock();
       playNodePing(idx);
     }
 
     function closeModal() {
       modalBackdrop.classList.remove("open");
       modalArtIndex = -1;
+      partTwoOrbit.hidden = true;
+      updateDiscDock();
+      syncPartTwoInk();
       if (!hoveredArt && !isMobileViewport()) {
         stopPlayback();
       }
@@ -2150,15 +3444,8 @@
       svg.innerHTML = "";
       nodeElements.length = 0;
       lineElements.length = 0;
-      orbitPathElements.length = 0;
       polyElement = null;
 
-      if (armRenderer) {
-        armRenderer.dispose();
-        armRenderer = null;
-      }
-
-      // 串联 01–04 四颗星球的极细折线网络
       polyElement = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
       polyElement.setAttribute("fill", "none");
       polyElement.setAttribute("stroke", "rgba(234, 227, 215, 0.22)");
@@ -2166,7 +3453,6 @@
       svg.appendChild(polyElement);
 
       ARCHIVE_NODES.forEach((art, idx) => {
-        // 仅为 01–04 四颗星球绘制从中心发出的极细连接线
         let line = null;
         if (art.type === "track") {
           line = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -2255,16 +3541,9 @@
       syncHUDLayout();
     }
 
-    function render3DTonearm(cx, cy, s) {
-      // 已替换为与全站 ASCII 网格一致的唱臂渲染
-      return;
-    }
-
     function syncHUDLayout() {
       const { cx, cy } = getPlanetCenter();
       const s = getBaseScale();
-
-      render3DTonearm(cx, cy, s);
 
       const frameW = isMobileViewport()
         ? Math.min(width - 28, s * 2.75)
@@ -2320,6 +3599,10 @@
     }
 
     document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("modal-back-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeModal();
+    });
     modalBackdrop.addEventListener("click", (e) => {
       if (e.target === modalBackdrop) closeModal();
     });
@@ -2443,11 +3726,6 @@
       cols = Math.ceil(width / CELL_W);
       rows = Math.ceil(height / CELL_H);
       heatGrid = new Float32Array(cols * rows);
-      if (armRenderer && armCamera) {
-        armCamera.aspect = width / height;
-        armCamera.updateProjectionMatrix();
-        armRenderer.setSize(width, height);
-      }
       syncHUDLayout();
     });
 
@@ -2488,7 +3766,6 @@
       const ringBloomOuter = 1.72;
 
       const revealLimit = introComplete ? 99 : Math.pow(bootProgress, 1.35) * 1.95;
-      // 宏观斜向直线扫描带 + 基于字符网格(CELL_W x CELL_H)的阶梯状字符锯齿边缘
       const scanAngle = -0.66;
       const scanNormX = Math.cos(scanAngle);
       const scanNormY = Math.sin(scanAngle);
@@ -2513,7 +3790,6 @@
           const pyLocal = (r * CELL_H + CELL_H * 0.5 - cy) / scale;
           const normX = px / 1.4;
           const normY = pyLocal / 0.85;
-          // 横向扁平条带衰减（横向范围更宽，纵向范围更扁平，不形成竖向块）
           const dGlitchX = (normX - glitchCenterX) / Math.max(0.16, glitchSpanX);
           const dGlitchY = (normY - glitchBandCenter) / Math.max(0.015, glitchBandSpan);
           const glitchDistSq = dGlitchX * dGlitchX * 0.35 + dGlitchY * dGlitchY * 2.4;
@@ -2521,7 +3797,6 @@
             ? Math.max(0, 1 - Math.sqrt(glitchDistSq))
             : 0;
           const inGlitchBand = glitchFalloff > 0.04;
-          // 仅做水平方向微偏移，避免竖向抖动
           const rowJitter = inGlitchBand
             ? Math.round(Math.sin(r * 19.7 + glitchSeed * 13.1) * 4.5 * glitchFalloff)
             : 0;
@@ -2544,7 +3819,6 @@
           let hitPlanet = false;
           let zSphere = -Infinity;
           let isMintGroove = false;
-          let isBeaconStar = false;
           let harmonicHighlight = 0;
 
           const r2 = x1 * x1 + y1 * y1;
@@ -2572,12 +3846,10 @@
             const terminator = Math.max(0.05, Math.pow(Math.max(0, (rawDot + 0.16) / 1.16), 1.35));
             const rim = Math.pow(1 - Math.max(0, nz), 3.2) * (rawDot > -0.25 ? 0.28 : 0.06);
 
-            // 星球最外缘略微柔和收边，避免与背景产生生硬割裂
             const edgeSoftness = Math.min(1, (planetR - rDist) / 0.032 + 0.72);
             intensity = Math.min(1, Math.max(0.08, ((terminator * 0.94 + band + rim) * ringShadowBand * edgeSoftness) * breathGlow));
             hitPlanet = true;
           } else if (rDist <= planetBloomR) {
-            // 星球外围柔和大气晕染层
             const bloomT = 1 - (rDist - planetR) / (planetBloomR - planetR);
             const smoothBloom = bloomT * bloomT * (3 - 2 * bloomT);
             const nx = x1 / Math.max(0.0001, rDist);
@@ -2602,7 +3874,6 @@
                 }
                 const angle = Math.atan2(zLocal, x1) - spin * 0.85;
 
-                // 内外环缘晕染衰减系数
                 let edgeBloomFactor = 1.0;
                 if (dist < ringInner) {
                   const inT = Math.max(0, (dist - ringBloomInner) / (ringInner - ringBloomInner));
@@ -2641,13 +3912,6 @@
                   isMintGroove = true;
                 }
 
-                if (dist >= ringInner && dist <= ringOuter && mode === "star-beacons" && cassiniGap > 0.4) {
-                  const beaconWave = Math.sin(angle * 9 + dist * 16 - t * 2.2) * Math.cos(angle * 5 - t * 1.3);
-                  if (beaconWave > 0.84) {
-                    isBeaconStar = true;
-                  }
-                }
-
                 if (dist >= ringInner && dist <= ringOuter && mode === "harmonic-drift" && cassiniGap > 0.4) {
                   const bowWave = Math.sin(angle * 3 - t * 1.7 + dist * 7.5);
                   if (bowWave > 0.55) {
@@ -2678,7 +3942,6 @@
             ? 1
             : Math.max(0, Math.min(1, 1 - (effectiveRadial - revealLimit) / bootFeatherWidth));
           const smoothBootAlpha = bootRevealAlpha * bootRevealAlpha * (3 - 2 * bootRevealAlpha);
-          // 绿色扫描环随推进进度在末段（0.76 -> 1.0）平滑消散
           const scanRingFade = introComplete
             ? 0
             : Math.max(0, Math.min(1, (1 - bootProgress) / 0.24));
@@ -2686,7 +3949,6 @@
           const ringGuideAlpha = isScanEdge
             ? Math.max(0, 1 - Math.abs(radialDist - revealLimit) / 0.085) * scanRingFade
             : 0;
-          // 基于字符单元格中心坐标计算扫描带位置，并加入轻微字符行错落形成自然字符锯齿边
           const relCellX = (cellScreenX - cx) / scale;
           const relCellY = (cellScreenY - cy) / scale;
           const rowStepJitter = (((r * 17 + Math.floor(t * 6)) % 5) - 2) * (CELL_W * 0.42 / Math.max(1, scale));
@@ -2695,13 +3957,11 @@
           const absDelta = Math.abs(signedDelta);
 
           const onBodyMask = hitPlanet || onRingBody;
-          // 唱片透视区域（扫描带中心字符格）内不叠加粒子或字符，保持唱片画面干净
           const isInScanVinylCore =
             mode === "scan-reveal" &&
             onBodyMask &&
             absDelta < scanHalfWidth;
 
-          // 亮色粒子严格紧贴字符阶梯锯齿边缘排列
           const isTrack01SideParticle =
             mode === "scan-reveal" &&
             onBodyMask &&
@@ -2733,7 +3993,6 @@
             const combinedFade = lensFade * smoothBootAlpha;
             if (combinedFade <= 0.02) continue;
 
-            // 将唱臂轴线（尾配重 -> 枢轴 -> J型臂管 -> 唱头落点）直接融入 ASCII 字符矩阵
             const geom = getTonearmGeometry(cx, cy, scale);
             const cellMidX = x + CELL_W * 0.5;
             const cellMidY = y + CELL_H * 0.5;
@@ -2860,7 +4119,6 @@
       }
     }
 
-    // 复用同倾角黑胶盘面绘制逻辑，供鼠标透视镜与 Track 01 斜向扫描带共用
     function renderVinylDiscToContext(targetCtx, cx, cy, scale, spin, activeTrack) {
       const breathTilt = Math.sin(time * 0.95) * 0.015;
       const tiltX = 0.25 + smoothNormY * 0.11 + breathTilt;
@@ -2965,7 +4223,6 @@
       targetCtx.restore();
     }
 
-    // Track 01：斜向光学扫描带按字符网格（CELL_W x CELL_H）裁剪黑胶画面，形成与两侧字符严丝合缝的阶梯锯齿边缘
     function drawSlantedScanVinyl(targetCtx, cx, cy, scale, spin, t, activeTrack) {
       if (scanVinylBuffer.width !== width || scanVinylBuffer.height !== height) {
         scanVinylBuffer.width = width;
@@ -2981,7 +4238,6 @@
       const scanWavePos = ((t * 0.58) % 2.4) - 1.2;
       const scanHalfWidth = 0.105;
 
-      // 按字符网格逐行生成与 ASCII 字符完全对齐的阶梯矩形遮罩
       scanVinylBufCtx.save();
       scanVinylBufCtx.globalCompositeOperation = "destination-in";
       scanVinylBufCtx.fillStyle = "#000000";
@@ -3044,135 +4300,111 @@
       targetCtx.drawImage(vinylBuffer, 0, 0);
     }
 
-    function drawHDScene(targetCtx, w, h, art, t) {
-      if (!art) return;
-      const [cDark, cMid, cLight] = art.palette;
-      const grad = targetCtx.createRadialGradient(w * 0.35, h * 0.38, 8, w * 0.5, h * 0.5, w * 0.72);
-      grad.addColorStop(0, cMid);
-      grad.addColorStop(0.55, cDark);
-      grad.addColorStop(1, "#050605");
-      targetCtx.fillStyle = grad;
-      targetCtx.fillRect(0, 0, w, h);
-
-      targetCtx.save();
-      targetCtx.translate(w * 0.5, h * 0.52);
-      targetCtx.rotate(-0.22);
-
-      const baseR = Math.min(w, h) * 0.25;
-      for (let i = 0; i < 16; i++) {
-        const rx = baseR * 1.38 + i * (baseR * 0.09);
-        const ry = rx * 0.26;
-        targetCtx.beginPath();
-        targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        const pulse = 0.28 + 0.5 * Math.abs(Math.sin(i * 0.55 + t * 1.3 + art.seed));
-        targetCtx.strokeStyle = i % 5 === 0 ? cLight : cMid;
-        targetCtx.globalAlpha = i === 7 ? 0.1 : pulse * 0.65;
-        targetCtx.lineWidth = i % 3 === 0 ? 2 : 1;
-        targetCtx.stroke();
-      }
-
-      targetCtx.globalAlpha = 1;
-      const sg = targetCtx.createRadialGradient(-baseR * 0.32, -baseR * 0.32, 4, 0, 0, baseR);
-      sg.addColorStop(0, cLight);
-      sg.addColorStop(0.5, cMid);
-      sg.addColorStop(1, "#080908");
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, baseR * 0.94, 0, Math.PI * 2);
-      targetCtx.fillStyle = sg;
-      targetCtx.fill();
-
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, baseR * 0.14, 0, Math.PI * 2);
-      targetCtx.fillStyle = "#080908";
-      targetCtx.fill();
-
-      targetCtx.restore();
-    }
-
-    // Attio 风格极简细线同心星轨图（统一暖黑胶配色，用于内页弹窗右侧视觉区）
     function drawAttioModalOrbit(targetCtx, w, h, art, t) {
       if (!art) return;
-      targetCtx.fillStyle = "#070807";
+      targetCtx.clearRect(0, 0, w, h);
+
+      // 四周环境微光（消除死黑四边，让星轨往四周自然延展）
+      const bgGlow = targetCtx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.62);
+      bgGlow.addColorStop(0, "rgba(134, 187, 174, 0.06)");
+      bgGlow.addColorStop(0.55, "rgba(209, 170, 134, 0.035)");
+      bgGlow.addColorStop(1, "rgba(12, 14, 13, 0.45)");
+      targetCtx.fillStyle = bgGlow;
       targetCtx.fillRect(0, 0, w, h);
 
-      // 极淡暖色背景网格线
+      // 极淡四周结构网格与角标，填补四角空白但不抢文字
       targetCtx.save();
-      targetCtx.strokeStyle = "rgba(234, 227, 215, 0.028)";
+      targetCtx.strokeStyle = "rgba(234, 227, 215, 0.032)";
       targetCtx.lineWidth = 1;
-      const step = 48;
-      for (let x = step; x < w; x += step) {
+      const gridStep = 64;
+      for (let gx = gridStep; gx < w; gx += gridStep) {
         targetCtx.beginPath();
-        targetCtx.moveTo(x + 0.5, 0);
-        targetCtx.lineTo(x + 0.5, h);
+        targetCtx.moveTo(gx + 0.5, 0);
+        targetCtx.lineTo(gx + 0.5, h);
         targetCtx.stroke();
       }
-      for (let y = step; y < h; y += step) {
+      for (let gy = gridStep; gy < h; gy += gridStep) {
         targetCtx.beginPath();
-        targetCtx.moveTo(0, y + 0.5);
-        targetCtx.lineTo(w, y + 0.5);
+        targetCtx.moveTo(0, gy + 0.5);
+        targetCtx.lineTo(w, gy + 0.5);
         targetCtx.stroke();
       }
+
+      // 四周散落微尘光点，把视觉重心拉向四周
+      const edgeSparks = [
+        { x: 0.11, y: 0.22, c: "rgba(134, 187, 174, 0.45)", r: 1.6 },
+        { x: 0.88, y: 0.24, c: "rgba(209, 170, 134, 0.42)", r: 1.6 },
+        { x: 0.14, y: 0.82, c: "rgba(234, 227, 215, 0.32)", r: 1.4 },
+        { x: 0.87, y: 0.78, c: "rgba(134, 187, 174, 0.38)", r: 1.5 },
+        { x: 0.06, y: 0.52, c: "rgba(234, 227, 215, 0.24)", r: 1.2 },
+        { x: 0.94, y: 0.48, c: "rgba(209, 170, 134, 0.28)", r: 1.2 }
+      ];
+      edgeSparks.forEach((sp, idx) => {
+        const pulse = 0.72 + 0.28 * Math.sin(t * 1.4 + idx * 1.7);
+        targetCtx.beginPath();
+        targetCtx.arc(w * sp.x, h * sp.y, sp.r, 0, Math.PI * 2);
+        targetCtx.fillStyle = sp.c;
+        targetCtx.globalAlpha = pulse;
+        targetCtx.fill();
+      });
+      targetCtx.globalAlpha = 1;
       targetCtx.restore();
 
+      // 星轨整体放大并略微下沉，让正中文字上方留出干净呼吸区，轨道向左右/四周展开
       targetCtx.save();
-      targetCtx.translate(w * 0.5, h * 0.47);
-      targetCtx.rotate(-0.24);
+      targetCtx.translate(w * 0.5, h * 0.56);
+      targetCtx.rotate(-0.14);
 
-      const baseR = Math.min(w, h) * 0.14;
+      const maxSpan = Math.max(w * 0.46, h * 0.68);
       const ringCount = 5;
 
-      // 极细暖米纸白与薄荷绿同心椭圆轨道
       for (let i = 1; i <= ringCount; i++) {
-        const rx = baseR * (1.28 + i * 0.56);
-        const ry = rx * 0.62;
-        const isLast = i === ringCount;
-        const isAccentRing = i === 2;
+        const ratio = i / ringCount;
+        const rx = maxSpan * (0.34 + ratio * 0.68);
+        const ry = rx * 0.34;
+        const isOuter = i === ringCount;
+        const isMint = i === 2;
+        const isGold = i === 4;
+
         targetCtx.beginPath();
-        if (isLast) targetCtx.setLineDash([2, 5]);
+        if (isOuter) targetCtx.setLineDash([4, 7]);
         else targetCtx.setLineDash([]);
         targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        targetCtx.strokeStyle = isAccentRing
-          ? "rgba(134, 187, 174, 0.28)"
-          : isLast
-            ? "rgba(234, 227, 215, 0.11)"
-            : `rgba(234, 227, 215, ${(0.20 - i * 0.028).toFixed(3)})`;
-        targetCtx.lineWidth = 1;
+        targetCtx.strokeStyle = isMint
+          ? "rgba(134, 187, 174, 0.26)"
+          : isGold
+            ? "rgba(209, 170, 134, 0.22)"
+            : isOuter
+              ? "rgba(234, 227, 215, 0.14)"
+              : "rgba(234, 227, 215, 0.12)";
+        targetCtx.lineWidth = isMint || isGold ? 1.05 : 0.85;
         targetCtx.stroke();
 
-        // 轨道上的微光信号点
-        const dotAngle = t * (0.28 / i) + art.seed * 1.7 + i * 1.45;
+        // 节点放在轨道左右两侧，避开中间文字区域
+        const sideOffset = (i % 2 === 0 ? 0.12 : Math.PI - 0.14);
+        const dotAngle = sideOffset + Math.sin(t * 0.25 + art.seed + i) * 0.22;
         const dx = Math.cos(dotAngle) * rx;
         const dy = Math.sin(dotAngle) * ry;
         targetCtx.setLineDash([]);
         targetCtx.beginPath();
-        targetCtx.arc(dx, dy, i === 2 ? 2.2 : 1.6, 0, Math.PI * 2);
-        targetCtx.fillStyle = i === 2
-          ? "rgba(134, 187, 174, 0.95)"
-          : i === 4
-            ? "rgba(209, 170, 134, 0.92)"
-            : "rgba(234, 227, 215, 0.88)";
+        targetCtx.arc(dx, dy, isMint || isGold ? 2.5 : 1.9, 0, Math.PI * 2);
+        targetCtx.fillStyle = isMint
+          ? "rgba(134, 187, 174, 0.9)"
+          : isGold
+            ? "rgba(209, 170, 134, 0.88)"
+            : "rgba(234, 227, 215, 0.78)";
         targetCtx.fill();
-
-        // 第二个对称微弱点
-        if (i % 2 === 1) {
-          const dx2 = Math.cos(dotAngle + Math.PI * 0.82) * rx;
-          const dy2 = Math.sin(dotAngle + Math.PI * 0.82) * ry;
-          targetCtx.beginPath();
-          targetCtx.arc(dx2, dy2, 1.2, 0, Math.PI * 2);
-          targetCtx.fillStyle = "rgba(234, 227, 215, 0.42)";
-          targetCtx.fill();
-        }
       }
 
-      // 中心极细暖白圆核
-      targetCtx.setLineDash([]);
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, baseR * 0.92, 0, Math.PI * 2);
-      targetCtx.strokeStyle = "rgba(234, 227, 215, 0.42)";
-      targetCtx.lineWidth = 1;
-      targetCtx.stroke();
-
       targetCtx.restore();
+
+      // 文字正后方加一层柔和暗角渐变，保证“喧嚣之外的暗涌”字迹清晰不和线条打架
+      const textBackdrop = targetCtx.createRadialGradient(w * 0.5, h * 0.5, 16, w * 0.5, h * 0.5, Math.min(w, h) * 0.42);
+      textBackdrop.addColorStop(0, "rgba(8, 9, 8, 0.72)");
+      textBackdrop.addColorStop(0.65, "rgba(8, 9, 8, 0.28)");
+      textBackdrop.addColorStop(1, "rgba(8, 9, 8, 0)");
+      targetCtx.fillStyle = textBackdrop;
+      targetCtx.fillRect(0, 0, w, h);
     }
 
     function runBootSequence() {
@@ -3183,7 +4415,6 @@
       hudRevealed = false;
       hudEls.forEach((el) => el.classList.remove("ready"));
 
-      // 初始停留在星核微亮待机状态，等待用户点击后再展开完整开场动画
       setTimeout(() => l1 && l1.classList.add("show"), 140);
       setTimeout(() => l2 && l2.classList.add("show"), 620);
     }
@@ -3235,12 +4466,10 @@
       }
 
       if (!bootStarted) {
-        // 待机状态：保持星核微脉冲呼吸，停留在中心准星处等待用户点击
         bootProgress = 0.085 + Math.sin(time * 2.2) * 0.012;
       } else {
         const elapsedBoot = (performance.now() - bootStartTime) / 1000;
         const rawBoot = Math.min(1, Math.max(0, elapsedBoot / 2.25));
-        // 先快后慢（easeOutQuart）：点击瞬间如脉冲弹开，随后平滑减速缓冲
         const easeOutPop = 1 - Math.pow(1 - rawBoot, 4);
         bootProgress = 0.085 + (1 - 0.085) * easeOutPop;
 
@@ -3256,19 +4485,13 @@
         spinAngle += 0.022 * (track.spinSpeed || 1.0);
       }
 
-      // 悬停或打开弹窗时平滑减速公转，方便点击；播放时公转更活跃，暂停时保持缓慢星轨漂移
       const targetOrbitRate = (hoveredArt || modalArtIndex !== -1)
         ? 0.03
         : (isSpinning ? 1.15 : 0.45);
       orbitRate += (targetOrbitRate - orbitRate) * 0.08;
       orbitTime += dt * orbitRate;
 
-      if (analyserNode && freqData && isSpinning && !bgmPlayer.paused && mediaSourceConnected) {
-        analyserNode.getByteFrequencyData(freqData);
-        let sum = 0;
-        for (let i = 0; i < 12; i++) sum += freqData[i];
-        audioEnergy = sum / (12 * 255);
-      } else if (isSpinning && !bgmPlayer.paused) {
+      if (isSpinning && !bgmPlayer.paused) {
         audioEnergy = 0.35 + 0.25 * Math.abs(Math.sin(time * 3.2));
       } else {
         audioEnergy *= 0.88;
@@ -3290,7 +4513,10 @@
       if (hoveredArt) {
         drawAttioModalOrbit(hdCtx, hdCanvas.width, hdCanvas.height, hoveredArt, time);
       }
-      if (modalArtIndex !== -1 && !ARCHIVE_NODES[modalArtIndex].image) {
+      if (modalArtIndex !== -1 && !partTwoOrbit.hidden) {
+        if (ARCHIVE_NODES[modalArtIndex].id === "02") drawChapterAurora(performance.now());
+        drawPartTwoDisc();
+      } else if (modalArtIndex !== -1) {
         drawAttioModalOrbit(modalHdCtx, modalHdCanvas.width, modalHdCanvas.height, ARCHIVE_NODES[modalArtIndex], time);
       }
 
