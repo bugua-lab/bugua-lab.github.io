@@ -1099,7 +1099,7 @@
     }
     .miniso-case-tag { color: var(--mint); font: 12px/1.5 var(--mono); letter-spacing: .08em; }
     .miniso-case-summary { color: var(--muted); font-size: clamp(14px, 1.45vw, 18px); line-height: 1.8; }
-    .miniso-case img { display: block; width: 100%; }
+    .miniso-case img { display: block; width: 100%; height: auto; }
     .miniso-case > picture > img,
     .miniso-case-extensions img { border: 1px solid var(--case-line); border-radius: 6px; }
     .miniso-case-section {
@@ -1901,7 +1901,7 @@
       border-radius: 50%;
       -webkit-clip-path: circle(50% at 50% 50%);
       clip-path: circle(50% at 50% 50%);
-      background: #183a33 var(--chapter-disc-art, url("work/hero/1.jpg")) center / cover no-repeat;
+      background: #183a33 var(--chapter-disc-art, none) center / cover no-repeat;
       box-shadow: 0 0 calc(18px + var(--pulse, 0) * 32px) #76bda32b;
     }
     .part-two-disc img {
@@ -2093,7 +2093,7 @@
             </filter>
           </svg>
           <button type="button" class="part-two-play" id="part-two-play" aria-label="播放音乐">
-            <div class="part-two-disc"><img src="work/hero/1.jpg" alt=""><canvas class="part-two-fluid" width="512" height="512" aria-hidden="true"></canvas><canvas class="part-two-fluid part-two-fluid-mobile" width="360" height="360" aria-hidden="true"></canvas></div>
+            <div class="part-two-disc"><img alt="" decoding="async"><canvas class="part-two-fluid" width="512" height="512" aria-hidden="true"></canvas><canvas class="part-two-fluid part-two-fluid-mobile" width="360" height="360" aria-hidden="true"></canvas></div>
             <span aria-hidden="true"></span>
           </button>
         </div>
@@ -2115,6 +2115,7 @@
 
   <script src="works-data.js"></script>
   <script src="part-two-fluid.js"></script>
+  <script src="audio-levels.js"></script>
   <script>
     const AUDIO_MIRRORS = [
       "https://bugua-lab.github.io/",
@@ -2135,6 +2136,7 @@
         subtitle: "A面 · 第 01 轨 // 商业与地产视觉基石（2015.06 – 2021.06）",
         bgmName: "张蔷《夜猫》",
         audioFile: "yemao.MP3",
+        audioOptimized: "work/audio/yemao.m4a",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/yemao.MP3",
         image: "",
         trackRadius: 0.78,
@@ -2170,6 +2172,7 @@
         subtitle: "A面 · 第 02 轨 // 行业退潮与闭关技能重构（2021.06 – 2023.05）",
         bgmName: "麻园诗人《泸沽湖》",
         audioFile: "luguhu.MP3",
+        audioOptimized: "work/audio/luguhu.m4a",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/luguhu.MP3",
         image: "",
         trackRadius: 0.96,
@@ -2204,6 +2207,7 @@
         subtitle: "B面 · 第 03 轨 // 三维盲测破格入局与全链路淬炼（2023.05 – 2025.06）",
         bgmName: "麻园诗人《泸沽湖 II》（沉淀余韵）",
         audioFile: "luguhu2.MP3",
+        audioOptimized: "work/audio/luguhu2.m4a",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/luguhu2.MP3",
         image: "",
         trackRadius: 1.18,
@@ -2238,6 +2242,7 @@
         subtitle: "B面 · 第 04 轨 // 跨界互联网大厂全链路视觉（2026.01.14 – 至今）",
         bgmName: "《传奇（弦乐版）》",
         audioFile: "chaunqi.MP3",
+        audioOptimized: "work/audio/chaunqi.m4a",
         audioSrc: "https://jsd.onmicrosoft.cn/gh/bugua-lab/bugua-lab.github.io@main/chaunqi.MP3",
         image: "",
         trackRadius: 1.38,
@@ -2534,15 +2539,23 @@
       masterGain.connect(audioCtx.destination);
     }
 
+    function chapterAudioSources(node) {
+      if (!node) return [];
+      const sources = node.audioFile ? AUDIO_MIRRORS.map(base => base + node.audioFile) :
+        (node.audioSrc ? [node.audioSrc] : []);
+      if (node.audioOptimized && bgmPlayer.canPlayType('audio/mp4; codecs="mp4a.40.2"')) {
+        sources.unshift(new URL(node.audioOptimized, document.baseURI).href);
+      }
+      return sources;
+    }
+
     function tryNextAudioMirror() {
       clearTimeout(mirrorFallbackTimer);
       externalAudioReady = false;
       const node = ARCHIVE_NODES[currentTrackIdx];
-      if (!node || !node.audioFile) return;
-
-      if (currentMirrorIdx + 1 < AUDIO_MIRRORS.length) {
+      const nextUrl = chapterAudioSources(node)[currentMirrorIdx + 1];
+      if (nextUrl) {
         currentMirrorIdx++;
-        const nextUrl = AUDIO_MIRRORS[currentMirrorIdx] + node.audioFile;
         bgmPlayer.src = nextUrl;
         bgmPlayer.load();
         if (isSpinning && audioEnabled) {
@@ -2584,12 +2597,8 @@
       if (bgmPlayer && !bgmPlayer.dataset.unlocked) {
         bgmPlayer.dataset.unlocked = "1";
         const currentNode = ARCHIVE_NODES[currentTrackIdx] || ARCHIVE_NODES[3];
-        if (currentNode && currentNode.audioFile) {
-          const targetUrl = AUDIO_MIRRORS[currentMirrorIdx] + currentNode.audioFile;
-          if (bgmPlayer.src !== targetUrl) {
-            bgmPlayer.src = targetUrl;
-          }
-        }
+        const targetUrl = chapterAudioSources(currentNode)[currentMirrorIdx];
+        if (targetUrl && bgmPlayer.src !== targetUrl) bgmPlayer.src = targetUrl;
         bgmPlayer.muted = !audioEnabled;
         if (audioEnabled && bgmPlayer.src) {
           updatePlayingUI(true);
@@ -2699,7 +2708,7 @@
         });
       }
 
-      const targetUrl = node.audioFile ? (AUDIO_MIRRORS[currentMirrorIdx] + node.audioFile) : node.audioSrc;
+      const targetUrl = chapterAudioSources(node)[currentMirrorIdx];
       const sourceChanged = Boolean(targetUrl && bgmPlayer.src !== targetUrl);
       if (sourceChanged) {
         externalAudioReady = false;
@@ -3057,6 +3066,17 @@
     const fluidCanvas = partTwoPlay.querySelector(".part-two-fluid");
     const mobileFluidCanvas = partTwoPlay.querySelector(".part-two-fluid-mobile");
     const mobileFluidCtx = mobileFluidCanvas.getContext("2d");
+    function loadDiscCover(image, original, apply = () => {}) {
+      const optimized = original.replace(/\.[^.]+$/, ".webp");
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = original;
+        apply(original);
+      };
+      image.src = optimized;
+      apply(optimized);
+    }
+
     const mobileDisc = matchMedia("(max-width: 740px)");
     const fluidImage = partTwoPlay.querySelector(".part-two-disc img");
     let fluidRenderer;
@@ -3090,15 +3110,7 @@
     function renderPartTwoInk(now) {
       const elapsed = inkTime ? Math.min(.05, (now - inkTime) / 1000) : 0;
       inkTime = now;
-      let beat = 0;
-      if (discAudioBuffer && discAudioUrl === bgmPlayer.currentSrc) {
-        const samples = discAudioBuffer.getChannelData(0);
-        const rate = discAudioBuffer.sampleRate;
-        const position = Math.floor(bgmPlayer.currentTime * rate);
-        const recent = measureBass(samples, rate, position - rate * .05, .05);
-        const baseline = measureBass(samples, rate, position - rate * .27, .20);
-        beat = Math.min(1, Math.max(0, (recent - baseline * 1.1) * 12));
-      }
+      const beat = readChapterBeat(ARCHIVE_NODES[currentTrackIdx].id, bgmPlayer.currentTime);
       const response = beat > inkBeat ? .035 : .24;
       inkBeat += (beat - inkBeat) * (1 - Math.exp(-elapsed / response));
       fluidTime += elapsed * (1 + inkBeat * .12);
@@ -3122,19 +3134,20 @@
       inkFrame = requestAnimationFrame(renderPartTwoInk);
     }
 
-    function measureBass(samples, rate, start, duration) {
-      const stride = Math.max(1, Math.floor(rate / 2200));
-      const end = Math.min(samples.length, Math.floor(start + duration * rate));
-      const smoothing = 1 - Math.exp(-2 * Math.PI * 170 * stride / rate);
-      let bass = 0;
-      let sum = 0;
-      let count = 0;
-      for (let i = Math.max(0, Math.floor(start)); i < end; i += stride) {
-        bass += (samples[i] - bass) * smoothing;
-        sum += bass * bass;
-        count++;
+    const decodedChapterLevels = new Map();
+
+    function readChapterBeat(id, time) {
+      if (typeof PORTFOLIO_AUDIO_LEVELS === "undefined" || !PORTFOLIO_AUDIO_LEVELS[id]) return 0;
+      if (!decodedChapterLevels.has(id)) {
+        decodedChapterLevels.set(id, atob(PORTFOLIO_AUDIO_LEVELS[id]));
       }
-      return count ? Math.sqrt(sum / count) : 0;
+      const levels = decodedChapterLevels.get(id);
+      const frame = Math.min(levels.length - 1, Math.max(0, time * 20 - 1));
+      const index = Math.floor(frame);
+      const levelAt = (sample) => levels.charCodeAt(Math.max(0, Math.min(levels.length - 1, sample))) / 1020;
+      const recent = levelAt(index) + (levelAt(index + 1) - levelAt(index)) * (frame - index);
+      const baseline = (levelAt(index - 2) + levelAt(index - 3) + levelAt(index - 4) + levelAt(index - 5)) / 4;
+      return Math.min(1, Math.max(0, (recent - baseline * 1.1) * 12));
     }
 
     function syncPartTwoInk() {
@@ -3154,9 +3167,6 @@
       }
     }
 
-    let discAudioUrl = "";
-    let discAudioBuffer = null;
-    let discAudioTimer = 0;
     const waterFlow = document.getElementById("part-two-water-flow");
     const waterDepth = document.getElementById("part-two-water-depth");
     let waterEnergy = 0;
@@ -3167,37 +3177,6 @@
       const playing = !bgmPlayer.paused && !bgmPlayer.ended;
       partTwoPlay.setAttribute("aria-label", playing ? "暂停音乐" : "播放音乐");
       partTwoPlay.classList.toggle("is-playing", playing);
-      clearTimeout(discAudioTimer);
-      const url = bgmPlayer.currentSrc;
-      if (partTwoOrbit.hidden || (reducedMotion.matches && !partTwoPlay.classList.contains("motion-enabled")) ||
-        !playing || !externalAudioReady || !url || url === discAudioUrl) return;
-
-      // Give the media stream a head start before fetching audio for visual analysis.
-      const chapter = modalArtIndex;
-      discAudioTimer = setTimeout(async () => {
-        if (partTwoOrbit.hidden || bgmPlayer.paused || bgmPlayer.currentSrc !== url || modalArtIndex !== chapter) return;
-        discAudioUrl = url;
-        discAudioBuffer = null;
-        const track = ARCHIVE_NODES[chapter];
-        const mirrors = track?.audioFile ? AUDIO_MIRRORS.map(mirror => mirror + track.audioFile) : [];
-        const buffer = await decodePartTwoAudio([url, ...mirrors.filter(mirror => mirror !== url)]);
-        if (discAudioUrl === url) discAudioBuffer = buffer;
-      }, 2200);
-    }
-
-    async function decodePartTwoAudio(sources) {
-      for (const source of sources) {
-        try {
-          const response = await fetch(source, { priority: "low", signal: AbortSignal.timeout(9000) });
-          if (!response.ok) continue;
-          const bytes = await response.arrayBuffer();
-          initAudio();
-          return await audioCtx.decodeAudioData(bytes);
-        } catch {
-          // A mirror may work for playback but forbid analysis requests.
-        }
-      }
-      return null;
     }
 
     for (const event of ["play", "playing", "pause", "ended", "emptied", "error"]) {
@@ -3344,16 +3323,18 @@
       waterDepth.setAttribute("scale", (waterEnergy * 58).toFixed(2));
     }
 
-    function renderWorkImage(media, alt, sizes, priority = false) {
+    function renderWorkImage(media, alt, sizes) {
       const escapeAttribute = (value) => String(value)
         .replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
       const dimensions = media.width && media.height
         ? ' width="' + Number(media.width) + '" height="' + Number(media.height) + '"' : "";
-      const loading = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
       const img = '<img src="' + escapeAttribute(media.src) + '" alt="' + escapeAttribute(alt) +
-        '"' + dimensions + ' ' + loading + ' decoding="async">';
+        '"' + dimensions + ' loading="lazy" decoding="async">';
       if (!media.webp) return img;
-      return '<picture><source type="image/webp" srcset="' + escapeAttribute(media.webp) +
+      const mobile = media.mobileWebp
+        ? '<source media="(max-width: 768px)" type="image/webp" srcset="' +
+          escapeAttribute(media.mobileWebp) + '">' : "";
+      return '<picture>' + mobile + '<source type="image/webp" srcset="' + escapeAttribute(media.webp) +
         '" sizes="' + escapeAttribute(sizes) + '">' + img + '</picture>';
     }
 
@@ -3375,7 +3356,7 @@
           </div>
           <p class="miniso-case-summary">${group.goal}</p>
         </header>
-        ${renderWorkImage(cover, "造起来活动主视觉", "(max-width: 740px) 90vw, 960px", true)}
+        ${renderWorkImage(cover, "造起来活动主视觉", "(max-width: 740px) 90vw, 960px")}
         <section class="miniso-case-section miniso-case-strategy">
           <div class="miniso-case-strategy-row">
             <h3>项目背景与目标</h3>
@@ -3461,13 +3442,15 @@
       partTwoOrbit.hidden = !discArt;
       if (discArt) {
         document.getElementById("chapter-hero-copy").append(metaStripEl);
-        if (fluidImage.getAttribute("src") !== discArt) {
+        if (fluidImage.dataset.discArt !== discArt) {
           fluidCanvas.style.opacity = 0;
           mobileFluidCanvas.style.opacity = 0;
-          fluidImage.src = discArt;
-          const artwork = 'url("' + discArt + '")';
-          partTwoOrbit.style.setProperty("--chapter-disc-art", artwork);
-          discDock.style.setProperty("--chapter-disc-art", artwork);
+          fluidImage.dataset.discArt = discArt;
+          loadDiscCover(fluidImage, discArt, (source) => {
+            const artwork = 'url("' + source + '")';
+            partTwoOrbit.style.setProperty("--chapter-disc-art", artwork);
+            discDock.style.setProperty("--chapter-disc-art", artwork);
+          });
         }
       } else {
         hero.after(metaStripEl);
@@ -3758,7 +3741,7 @@
           previewCover.hidden = !hasDisc;
           previewWindow.classList.toggle("has-cover", hasDisc);
           if (hasDisc) {
-            previewCover.src = art.discArt;
+            loadDiscCover(previewCover, art.discArt);
             previewFooter.appendChild(previewBgm);
           } else {
             previewWindow.appendChild(previewBgm);
