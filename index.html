@@ -1920,6 +1920,7 @@
       transition: opacity .45s ease;
       pointer-events: none;
     }
+    .part-two-fluid-mobile { display: none; }
     .part-two-disc::after {
       content: "";
       position: absolute;
@@ -1961,7 +1962,13 @@
         margin-inline: auto;
       }
       .has-disc-cover #chapter-hero-copy { grid-row: 2; }
-      .part-two-disc img { filter: none; }
+      .part-two-disc img {
+        filter: none;
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+      .part-two-fluid:not(.part-two-fluid-mobile) { display: none; }
+      .part-two-fluid-mobile { display: block; }
     }
   </style>
 </head>
@@ -2083,7 +2090,7 @@
             </filter>
           </svg>
           <button type="button" class="part-two-play" id="part-two-play" aria-label="播放音乐">
-            <div class="part-two-disc"><img src="work/hero/1.jpg" alt=""><canvas class="part-two-fluid" width="512" height="512" aria-hidden="true"></canvas></div>
+            <div class="part-two-disc"><img src="work/hero/1.jpg" alt=""><canvas class="part-two-fluid" width="512" height="512" aria-hidden="true"></canvas><canvas class="part-two-fluid part-two-fluid-mobile" width="360" height="360" aria-hidden="true"></canvas></div>
             <span aria-hidden="true"></span>
           </button>
         </div>
@@ -3043,6 +3050,9 @@
     window.addEventListener("resize", queueDiscDock);
 
     const fluidCanvas = partTwoPlay.querySelector(".part-two-fluid");
+    const mobileFluidCanvas = partTwoPlay.querySelector(".part-two-fluid-mobile");
+    const mobileFluidCtx = mobileFluidCanvas.getContext("2d");
+    const mobileDisc = matchMedia("(max-width: 740px)");
     const fluidImage = partTwoPlay.querySelector(".part-two-disc img");
     let fluidRenderer;
     let inkBeat = 0;
@@ -3050,6 +3060,27 @@
     let inkTime = 0;
     let fluidTime = 0;
     let fluidStep = 0;
+
+    function renderMobileDisc(time, beat) {
+      if (!mobileFluidCtx || !fluidImage.complete || !fluidImage.naturalWidth) return false;
+      const size = mobileFluidCanvas.width;
+      const crop = Math.min(fluidImage.naturalWidth, fluidImage.naturalHeight);
+      const left = (fluidImage.naturalWidth - crop) / 2;
+      const top = (fluidImage.naturalHeight - crop) / 2;
+      mobileFluidCtx.clearRect(0, 0, size, size);
+      // Sample a slightly inset area so lateral waves never expose empty edges.
+      const padding = crop * .052;
+      const sampleWidth = crop - padding * 2;
+      const row = 3;
+      for (let y = 0; y < size; y += row) {
+        const position = y / size;
+        const offset = crop * (.022 + beat * .01) * Math.sin(position * 8.5 - time * 1.12) +
+          crop * .012 * Math.sin(position * 15 + time * .68);
+        mobileFluidCtx.drawImage(fluidImage, left + padding + offset,
+          top + crop * position, sampleWidth, crop * row / size, 0, y, size, row);
+      }
+      return true;
+    }
 
     function renderPartTwoInk(now) {
       const elapsed = inkTime ? Math.min(.05, (now - inkTime) / 1000) : 0;
@@ -3067,13 +3098,19 @@
       inkBeat += (beat - inkBeat) * (1 - Math.exp(-elapsed / response));
       fluidTime += elapsed * (1 + inkBeat * .12);
       fluidStep += elapsed;
-      if (fluidRenderer === undefined && typeof createPartTwoFluid === "function" && fluidImage.complete && fluidImage.naturalWidth) {
-        fluidRenderer = createPartTwoFluid(fluidCanvas, fluidImage);
-      }
-      if (fluidRenderer && fluidImage.complete && fluidImage.naturalWidth && fluidStep >= 1 / 30) {
-        const rendered = fluidRenderer(fluidStep, fluidTime, inkBeat);
-        fluidCanvas.style.opacity = rendered ? 1 : 0;
-        if (!rendered) fluidRenderer = null;
+      if (fluidStep >= 1 / 30 && fluidImage.complete && fluidImage.naturalWidth) {
+        if (mobileDisc.matches) {
+          fluidCanvas.style.opacity = 0;
+          mobileFluidCanvas.style.opacity = renderMobileDisc(fluidTime, inkBeat) ? 1 : 0;
+        } else {
+          mobileFluidCanvas.style.opacity = 0;
+          if (fluidRenderer === undefined && typeof createPartTwoFluid === "function") {
+            fluidRenderer = createPartTwoFluid(fluidCanvas, fluidImage);
+          }
+          const rendered = fluidRenderer?.(fluidStep, fluidTime, inkBeat);
+          fluidCanvas.style.opacity = rendered ? 1 : 0;
+          if (rendered === false) fluidRenderer = null;
+        }
         fluidStep = 0;
       }
       partTwoOrbit.style.setProperty("--pulse", (inkBeat * .4).toFixed(3));
@@ -3108,6 +3145,7 @@
         inkBeat = 0;
         fluidStep = 0;
         fluidCanvas.style.opacity = 0;
+        mobileFluidCanvas.style.opacity = 0;
       }
     }
 
@@ -3289,7 +3327,7 @@
       previousWaterFrame = now;
       const motionAllowed = !reducedMotion.matches || partTwoPlay.classList.contains("motion-enabled");
       const playing = motionAllowed && !bgmPlayer.paused && !bgmPlayer.ended;
-      const fallback = playing && !fluidRenderer;
+      const fallback = playing && !mobileDisc.matches && !fluidRenderer;
       const target = fallback ? .58 + inkBeat * .42 : 0;
       waterEnergy += (target - waterEnergy) * (1 - Math.exp(-elapsed / .3));
       waterFlow.setAttribute("dx", (Math.sin(fluidTime * .71) * 23).toFixed(2));
@@ -3401,6 +3439,7 @@
         document.getElementById("chapter-hero-copy").append(metaStripEl);
         if (fluidImage.getAttribute("src") !== discArt) {
           fluidCanvas.style.opacity = 0;
+          mobileFluidCanvas.style.opacity = 0;
           fluidImage.src = discArt;
           const artwork = 'url("' + discArt + '")';
           partTwoOrbit.style.setProperty("--chapter-disc-art", artwork);
